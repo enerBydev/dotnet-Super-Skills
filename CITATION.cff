@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use these skills, cite them as described below."
+title: dotnet-Super-Skills
+abstract: Universal, self-updating .NET knowledge skills for AI coding agents, with a verifiable knowledge pipeline.
+type: software
+version: 0.1.0
+date-released: "2026-12-08"
+authors:
+  - family-names: enerBydev
+    name: enerBydev
+repository-code: https://github.com/enerBydev/dotnet-Super-Skills
+url: https://github.com/enerBydev/dotnet-Super-Skills
+license: MIT
+keywords:
+  - dotnet
+  - aspnetcore
+  - efcore
+  - xunit
+  - ai-agents
+  - skills

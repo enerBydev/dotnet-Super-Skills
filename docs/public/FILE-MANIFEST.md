@@ -14,13 +14,24 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `.github/workflows/refresh.yml` | refresca fuentes semanalmente y abre PR si hay docs drift | mantiene la base viva sin intervención | `gh workflow view refresh` tras el push |
 | `.github/workflows/release.yml` | empaqueta y publica un release al crear un tag | distribución versionada | `gh workflow view release` |
 | `.github/workflows/validate.yml` | corre tests, validación, evals, adaptadores y auditoría en cada push/PR | impide merges roto | `gh workflow view validate` |
+| `.github/CODEOWNERS` | asigna revisión por defecto a @enerBydev | garantiza dueño de cada cambio | revisión de PR |
+| `.github/pull_request_template.md` | checklist de calidad del PR | evita olvidar los gates | revisión manual |
+| `.github/ISSUE_TEMPLATE/bug.yml` | formulario de bug con repro y logs | triaje rápido y completo | `gh issue create` |
+| `.github/ISSUE_TEMPLATE/skill-request.yml` | formulario de nueva skill con tareas concretas | evita peticiones vacías | `gh issue create` |
+| `.github/ISSUE_TEMPLATE/source-drift.yml` | formulario de fuente movida/caída | mantiene la ingesta viva | `gh issue create` |
 | `.gitignore` | excluye artefactos generados | evita commitear output | `git status --ignored` |
 | `.gitmodules` | declara el submódulo de documentación interna | conecta `docs/internal` con su repo | `git submodule status` |
+| `.editorconfig` | estilo de edición común | consistencia entre editores y SO | convención aplicada por el editor |
+| `.gitattributes` | normaliza EOL a LF y marca binarios | evita diffs espurios Windows/Linux | `git check-attr -a -- docs/public/PLAN.md` |
 | `AGENTS.md` | instrucciones para agentes que trabajan en el repo | onboarding de CLIs agénticos | revisión manual |
 | `CHANGELOG.md` | historial de versiones | trazabilidad de cambios | revisión manual |
 | `LICENSE` | licencia MIT del código | obligación legal | revisión manual |
 | `NOTICE` | atribución CC BY 4.0 de la documentación destilada | cumplimiento de licencia | revisión manual |
 | `README.md` | puerta de entrada: qué es, instalación y comandos | descubrimiento y uso | revisión manual |
+| `SECURITY.md` | política de reporte privado de vulnerabilidades | canal responsable y alcance | revisión manual |
+| `SUPPORT.md` | dónde pedir ayuda y qué está soportado | reduce ruido en issues | revisión manual |
+| `CODE_OF_CONDUCT.md` | normas de convivencia (Contributor Covenant 2.1) | comunidad sana y exigible | revisión manual |
+| `CITATION.cff` | metadatos de citación académica | atribución correcta del proyecto | revisión manual |
 | `install.sh` | instala adaptadores en OpenCode/Claude/Codex/Cursor | distribución multi-harness | `bash -n install.sh` + smoke en /tmp |
 | `package.json` | scripts y metadatos sin dependencias | orquesta el pipeline | `npm test` |
 | `docs/public/ARCHITECTURE.md` | capas, flujo de datos y contratos | explica cómo encaja todo | revisión manual |
@@ -62,9 +73,18 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/markdown.test.mjs` | prueba frontmatter, includes, secciones y links | demuestra el parsing | `npm test` |
 | `test/validate.test.mjs` | prueba casos buenos y malos (descripción, link, presupuesto, versión, router) | demuestra los gates | `npm test` |
 | `test/yaml.test.mjs` | prueba el parser YAML y `sources.yaml` | demuestra el contrato del parser | `npm test` |
+| `test/cli-args.test.mjs` | prueba `--key value`, `--key=value`, flags y posicionales | evita regresiones del CLI | `npm test` |
+| `test/install.test.mjs` | valida bash y una instalación real en OpenCode | demuestra la distribución | `npm test` |
+| `test/logger-metrics.test.mjs` | prueba traza JSONL y agregación de métricas | demuestra observabilidad | `npm test` |
+| `test/monikers.test.mjs` | prueba rangos DocFX y comparación de versiones | demuestra el filtrado por versión | `npm test` |
+| `test/report.test.mjs` | prueba la agregación en `health.md` | demuestra el dashboard | `npm test` |
+| `test/retry.test.mjs` | prueba backoff exponencial y agotamiento | demuestra la resiliencia de red | `npm test` |
+| `test/source-lock.test.mjs` | prueba que el lock no cambia sin commit nuevo | demuestra el fix del PR falso | `npm test` |
 | `test/fixtures/docs-repo/aspnetcore/signalr/hubs.md` | página simulada de docs con include y moniker | fixture de ingesta | `test/ingest-build.test.mjs` |
 | `test/fixtures/docs-repo/aspnetcore/signalr/includes/intro.md` | include DocFX | fixture de resolución | `test/ingest-build.test.mjs` |
 | `test/fixtures/docs-repo/aspnetcore/signalr/notes.txt` | archivo no-Markdown | demuestra que se ignora | `test/ingest-build.test.mjs` |
+| `test/fixtures/docs-repo/aspnetcore/signalr/legacy.md` | doc con `monikerRange` antiguo | demuestra el filtrado por versión | `test/ingest-build.test.mjs` |
+| `test/fixtures/fake-eval-runner.mjs` | runner LLM determinista de prueba | demuestra el modo `EVAL_RUNNER` | `test/eval.test.mjs` |
 | `tools/cli.mjs` | entrypoint: despacho, traza y métricas por ejecución | unifica todos los comandos | `npm test` |
 | `tools/commands/adapters.mjs` | genera árboles por harness desde el canónico | portabilidad universal | `test/adapters.test.mjs` |
 | `tools/commands/audit.mjs` | contrasta manifiesto y repo | impide documentación mentirosa | `test/audit.test.mjs` |
@@ -84,3 +104,8 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `tools/lib/router.mjs` | routing léxico determinista | proxy de evaluación | `test/eval.test.mjs` |
 | `tools/lib/skills.mjs` | carga de skills y referencias | contrato único de contenido | `test/validate.test.mjs` |
 | `tools/lib/yaml.mjs` | parser YAML de subconjunto documentado | base sin dependencias | `test/yaml.test.mjs` |
+| `tools/lib/cli-args.mjs` | parsing de argumentos `--key value` | contrato único del CLI | `test/cli-args.test.mjs` |
+| `tools/lib/llm-runner.mjs` | ejecuta un runner LLM opcional vía stdin | sustituye el proxy sin dependencias | `test/eval.test.mjs` |
+| `tools/lib/monikers.mjs` | interpreta `monikerRange` de DocFX | filtra docs por versión objetivo | `test/monikers.test.mjs` |
+| `tools/lib/retry.mjs` | reintentos con backoff exponencial | tolera fallos de red transitorios | `test/retry.test.mjs` |
+| `tools/lib/source-lock.mjs` | fusiona y serializa el lock de fuentes | evita PRs de drift falsos | `test/source-lock.test.mjs` |

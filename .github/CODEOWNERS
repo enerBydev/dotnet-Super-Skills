@@ -1,0 +1,11 @@
+# Default owners for everything in this repository.
+* @enerBydev
+
+# Canonical knowledge: changes need the router and evals to stay consistent.
+/skills/ @enerBydev
+/shared/ @enerBydev
+/evals/ @enerBydev
+
+# Tooling and CI.
+/tools/ @enerBydev
+/.github/ @enerBydev

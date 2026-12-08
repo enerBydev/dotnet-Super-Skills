@@ -1,0 +1,34 @@
+name: Skill request
+description: Propose a new .NET skill or a deeper reference for an existing one
+title: "skill: "
+labels: ["skill-request"]
+body:
+  - type: input
+    id: tech
+    attributes:
+      label: Technology / topic
+      placeholder: "Blazor, SignalR, MAUI, NuGet, Aspire, ML.NET, Semantic Kernel..."
+    validations:
+      required: true
+  - type: textarea
+    id: tasks
+    attributes:
+      label: Tasks the agent should solve
+      description: Concrete prompts or scenarios, not just the technology name.
+      placeholder: |
+        - "My Blazor WASM app re-renders the whole list on every keystroke"
+        - "Which render mode should I pick for a dashboard?"
+    validations:
+      required: true
+  - type: input
+    id: sources
+    attributes:
+      label: Official sources
+      description: learn.microsoft.com / GitHub docs you would trust.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: This topic is not already covered by another skill (check the router table).
+          required: true

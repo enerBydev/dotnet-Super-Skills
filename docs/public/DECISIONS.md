@@ -40,7 +40,8 @@ Notas internas y su razonamiento detallado: submódulo `docs/internal`
 - Decisión: routing léxico (proxy) + cobertura golden QA sin LLM.
 - Razón: CI barato y reproducible; un runner LLM es opcional.
 - Consecuencia: el proxy mide vocabulario de descripciones, no calidad de
-  respuesta; se documenta como límite.
+  respuesta; `EVAL_RUNNER` (o `--runner`) permite sustituirlo por un modelo real
+  sin añadir dependencias al repo.
 
 ## A7 - Documentación híbrida con submódulo interno
 

@@ -1,0 +1,13 @@
+# Normalize line endings everywhere (CI and contributors mix Windows/Linux).
+* text=auto eol=lf
+
+# Binary-ish artifacts that must never be normalized.
+*.tgz binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+
+# Generated trees are ignored anyway, but mark docs as prose for GitHub stats.
+docs/**/*.md linguist-documentation
+skills/**/*.md linguist-documentation

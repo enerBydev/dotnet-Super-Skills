@@ -1,0 +1,31 @@
+name: Source drift
+description: An official documentation source moved, died or changed structure
+title: "source: "
+labels: ["source-drift"]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Source id (shared/sources.yaml)
+      placeholder: "aspnetcore-docs"
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: URL or path that changed
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Error output, 404, moved folder, changed monikers...
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: proposed
+    attributes:
+      label: Proposed fix
+      description: New URL, path or registry entry.

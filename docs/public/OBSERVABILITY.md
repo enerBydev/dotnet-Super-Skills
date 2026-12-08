@@ -35,6 +35,9 @@ Campos: `ts`, `runId`, `command`, `level` (`debug|info|warn|error`), `event`,
 | `golden_passed` | gauge | preguntas con hechos citados presentes |
 | `unmatched_sources` | gauge | URLs sin fuente registrada |
 | `errors` / `warnings` | gauge | hallazgos de validate/eval |
+| `routing_llm_runner` | gauge | 1 si se usó `EVAL_RUNNER`/`--runner`, 0 para el proxy léxico |
+| `files_filtered` | gauge | docs excluidos por moniker para la versión objetivo |
+| `files_deduplicated` | gauge | docs normalizados idénticos descartados |
 | `command` | timing | duración del comando |
 
 ## Umbrales (SLOs del repo)
