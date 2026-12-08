@@ -1,0 +1,23 @@
+{
+  "name": "dotnet-super-skills",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Universal, self-updating .NET knowledge skills for AI coding agents (OpenCode, Claude Code, Codex, Cursor).",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "ingest": "node tools/cli.mjs ingest",
+    "build": "node tools/cli.mjs build",
+    "adapters": "node tools/cli.mjs adapters",
+    "validate": "node tools/cli.mjs validate",
+    "eval": "node tools/cli.mjs eval",
+    "audit": "node tools/cli.mjs audit",
+    "report": "node tools/cli.mjs report",
+    "trace": "node tools/cli.mjs trace",
+    "pipeline": "node tools/cli.mjs pipeline"
+  },
+  "license": "MIT"
+}

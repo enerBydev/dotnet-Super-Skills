@@ -1,0 +1,20 @@
+dotnet-Super-Skills
+Copyright (c) 2026 enerBydev
+
+Code (tools, tests, workflows, install script) is licensed under the MIT License
+(see LICENSE).
+
+Curated skill content (SKILL.md files and references/) is a distillation of
+official documentation and is licensed under CC BY 4.0, with attribution to the
+original authors:
+
+- Microsoft .NET documentation (https://learn.microsoft.com/dotnet/)
+  Copyright (c) Microsoft Corporation. Licensed under CC BY 4.0.
+  Source repositories include dotnet/docs, dotnet/AspNetCore.Docs,
+  dotnet/EntityFramework.Docs, dotnet/docs-maui and NuGet/docs.microsoft.com-nuget.
+- xUnit.net documentation (https://xunit.net/) - Apache 2.0 (software) and the
+  project documentation published by the xUnit team.
+
+Each reference file carries its own `sources:` list in its front matter and a
+"Sources" section at the end linking back to the original pages. No official
+documentation is redistributed verbatim; summaries are derived with attribution.

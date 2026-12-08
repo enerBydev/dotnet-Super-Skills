@@ -1,0 +1,16 @@
+# Generated / transient artifacts (never committed)
+node_modules/
+.cache/
+reports/
+adapters/
+dist/
+coverage/
+
+# Harness install targets when developing in-place
+.opencode/
+.claude/
+.cursor/
+
+# OS / editor noise
+.DS_Store
+*.log
