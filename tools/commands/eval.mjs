@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { runLlmRouter } from '../lib/llm-runner.mjs';
 import { repoPaths } from '../lib/repo.mjs';
 import { routePrompt } from '../lib/router.mjs';
 import { loadSkills } from '../lib/skills.mjs';
@@ -25,16 +26,24 @@ export async function run(ctx) {
   const routing = parseYaml(readFileSync(routingPath, 'utf8')) ?? {};
   const cases = routing.cases ?? [];
   const minAccuracy = args['min-accuracy'] !== undefined ? Number(args['min-accuracy']) : Number(routing.min_accuracy ?? 0.6);
+  const runner = args.runner ?? process.env.EVAL_RUNNER ?? null;
+  const mode = runner ? 'llm-runner' : 'lexical-proxy';
   const covered = new Set();
   let correct = 0;
   const routingDetails = [];
   for (const item of cases) {
     if (!byName.has(item.expect)) errors.push(`routing: unknown expected skill ${item.expect}`);
     covered.add(item.expect);
-    const result = routePrompt(item.prompt, skills);
-    const ok = result.skill === item.expect;
+    let got;
+    if (runner) {
+      got = runLlmRouter(item.prompt, skills, { command: runner, cwd: root });
+      if (!byName.has(got)) errors.push(`routing: runner returned unknown skill "${got}"`);
+    } else {
+      got = routePrompt(item.prompt, skills).skill;
+    }
+    const ok = got === item.expect;
     if (ok) correct++;
-    routingDetails.push({ prompt: item.prompt, expect: item.expect, got: result.skill, ok });
+    routingDetails.push({ prompt: item.prompt, expect: item.expect, got, ok });
   }
   for (const skill of skills) {
     if (skill.name !== 'dotnet' && !covered.has(skill.name)) errors.push(`routing: no case covers ${skill.name}`);
@@ -71,7 +80,7 @@ export async function run(ctx) {
     JSON.stringify(
       {
         generatedAt: new Date().toISOString(),
-        routing: { cases: cases.length, correct, accuracy, minAccuracy, details: routingDetails },
+        routing: { mode, cases: cases.length, correct, accuracy, minAccuracy, details: routingDetails },
         golden: goldenResults,
         errors,
       },
@@ -81,12 +90,13 @@ export async function run(ctx) {
   );
   metrics.gauge('routing_accuracy', accuracy);
   metrics.gauge('routing_min_accuracy', minAccuracy);
+  metrics.gauge('routing_llm_runner', runner ? 1 : 0);
   metrics.gauge('golden_cases', goldenResults.length);
   metrics.gauge('golden_passed', goldenResults.filter((item) => item.ok).length);
   metrics.gauge('errors', errors.length);
   for (const error of errors) log.error('eval.error', { msg: error });
   log.info('eval.summary', {
-    msg: `routing ${(accuracy * 100).toFixed(0)}% (min ${(minAccuracy * 100).toFixed(0)}%), golden ${goldenResults.filter((item) => item.ok).length}/${goldenResults.length}`,
+    msg: `[${mode}] routing ${(accuracy * 100).toFixed(0)}% (min ${(minAccuracy * 100).toFixed(0)}%), golden ${goldenResults.filter((item) => item.ok).length}/${goldenResults.length}`,
   });
   if (errors.length > 0) process.exitCode = 1;
 }

@@ -12,6 +12,7 @@ import * as validate from './commands/validate.mjs';
 import { createLogger } from './lib/logger.mjs';
 import { createMetrics } from './lib/metrics.mjs';
 import { findRepoRoot, repoPaths } from './lib/repo.mjs';
+import { parseArgs } from './lib/cli-args.mjs';
 
 const COMMANDS = {
   ingest: ingest.run,
@@ -40,22 +41,6 @@ Commands:
   pipeline    Run build,validate,eval,adapters,audit,report sequentially (--steps a,b,c)
   help        Show this help
 `;
-
-function parseArgs(argv) {
-  const out = { _: [] };
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    if (arg.startsWith('--')) {
-      const eq = arg.indexOf('=');
-      if (eq !== -1) out[arg.slice(2, eq)] = arg.slice(eq + 1);
-      else if (i + 1 < argv.length && !argv[i + 1].startsWith('--')) out[arg.slice(2)] = argv[++i];
-      else out[arg.slice(2)] = true;
-    } else {
-      out._.push(arg);
-    }
-  }
-  return out;
-}
 
 function runPipeline(root, args) {
   const steps = String(args.steps ?? 'build,validate,eval,adapters,audit,report')

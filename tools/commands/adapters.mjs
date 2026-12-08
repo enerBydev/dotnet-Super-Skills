@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { stringifyFrontmatter } from '../lib/frontmatter.mjs';
 import { repoPaths } from '../lib/repo.mjs';
@@ -15,26 +15,34 @@ export async function run(ctx) {
   const paths = repoPaths(root);
   const skills = loadSkills(root);
   if (skills.length === 0) throw new Error('no skills found');
-  rmSync(paths.adapters, { recursive: true, force: true });
+  // Generate into a private temp dir and swap at the end: a crash never leaves
+  // a half-written adapters/ tree, and concurrent runs don't corrupt each other.
+  const out = join(paths.cache, `adapters-${process.pid}-${Date.now()}`);
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
 
   for (const skill of skills) {
     const description = String(skill.data.description ?? '').trim();
     const targets = [
-      ['opencode', join(paths.adapters, 'opencode', 'skills', skill.name), { id: skill.name, name: skill.name, description }],
-      ['claude', join(paths.adapters, 'claude', 'skills', skill.name), { name: skill.name, description }],
-      ['codex', join(paths.adapters, 'codex', 'dotnet-skills', skill.name), { name: skill.name, description }],
-      ['cursor', join(paths.adapters, 'cursor', 'dotnet-skills', skill.name), { name: skill.name, description }],
+      ['opencode', join(out, 'opencode', 'skills', skill.name), { id: skill.name, name: skill.name, description }],
+      ['claude', join(out, 'claude', 'skills', skill.name), { name: skill.name, description }],
+      ['codex', join(out, 'codex', 'dotnet-skills', skill.name), { name: skill.name, description }],
+      ['cursor', join(out, 'cursor', 'dotnet-skills', skill.name), { name: skill.name, description }],
     ];
     for (const [_harness, dir, frontmatter] of targets) writeSkill(dir, skill, frontmatter);
-    mkdirSync(join(paths.adapters, 'cursor', 'rules'), { recursive: true });
+    mkdirSync(join(out, 'cursor', 'rules'), { recursive: true });
     writeFileSync(
-      join(paths.adapters, 'cursor', 'rules', `${skill.name}.mdc`),
+      join(out, 'cursor', 'rules', `${skill.name}.mdc`),
       `---\ndescription: ${JSON.stringify(description)}\nglobs:\nalwaysApply: false\n---\n\n# ${skill.name}\n\nLoad \`dotnet-skills/${skill.name}/SKILL.md\` before acting, and only the references the task needs.\n`,
     );
     metrics.inc('skills_adapted', HARNESSES.length);
   }
 
-  writeFileSync(join(paths.adapters, 'codex', 'AGENTS.md'), codexAgents(skills));
+  writeFileSync(join(out, 'codex', 'AGENTS.md'), codexAgents(skills));
+
+  rmSync(paths.adapters, { recursive: true, force: true });
+  renameSync(out, paths.adapters);
+
   metrics.gauge('harnesses', HARNESSES.length);
   metrics.gauge('skills', skills.length);
   log.info('adapters.summary', { msg: `${skills.length} skills x ${HARNESSES.length} harnesses` });

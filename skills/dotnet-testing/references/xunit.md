@@ -79,6 +79,14 @@ public sealed class DbCollection : ICollectionFixture<DatabaseFixture> { }
 public sealed class OrderRepositoryTests(DatabaseFixture db) { }
 ```
 
+The `IAsyncLifetime` signatures depend on the major version:
+
+- xUnit v2: `Task InitializeAsync()` and `Task DisposeAsync()`.
+- xUnit v3: the interface returns `ValueTask` instead.
+
+Match the interface of the version referenced in your `.csproj`; the compiler
+will tell you if you copied a snippet from the other major.
+
 Fixtures are for read-only infrastructure. Mutable state belongs to each test or
 to a factory that creates a fresh instance.
 

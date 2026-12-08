@@ -4,6 +4,8 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { walkFiles } from '../lib/files.mjs';
 import { sha256 } from '../lib/manifest.mjs';
 import { repoPaths } from '../lib/repo.mjs';
+import { withRetry } from '../lib/retry.mjs';
+import { mergeSourceLock, serializeSourceLock } from '../lib/source-lock.mjs';
 import { parseYaml } from '../lib/yaml.mjs';
 
 const walkMarkdown = (dir) => walkFiles(dir, { filter: (name) => name.endsWith('.md') });
@@ -17,24 +19,41 @@ function runGit(args, { cwd, timeout = 180000 } = {}) {
   return (result.stdout || '').trim();
 }
 
-function fetchRepo(source, paths, args, log) {
+async function fetchRepo(source, paths, args, log) {
   const dir = join(paths.cache, 'src', source.id);
   const branch = source.branch ?? 'main';
   const timeout = args.timeout ? Number(args.timeout) : 180000;
+  const retry = (label, fn) =>
+    withRetry(fn, {
+      attempts: 3,
+      baseDelayMs: 500,
+      onRetry: ({ attempt, delayMs, error }) =>
+        log.warn('ingest.retry', { msg: `${source.id} ${label} attempt ${attempt} failed (${error.message}); retrying in ${delayMs}ms` }),
+    });
   if (!existsSync(dir)) {
     mkdirSync(dirname(dir), { recursive: true });
     log.info('ingest.clone', { msg: `${source.id} (${branch})` });
-    runGit(
-      ['clone', '--depth', '1', '--filter=blob:none', '--sparse', '--branch', branch, source.url, dir],
-      { timeout },
-    );
+    await retry('clone', () => {
+      rmSync(dir, { recursive: true, force: true });
+      return runGit(
+        ['clone', '--depth', '1', '--filter=blob:none', '--sparse', '--branch', branch, source.url, dir],
+        { timeout },
+      );
+    });
   } else {
     log.info('ingest.fetch', { msg: source.id });
-    runGit(['fetch', '--depth', '1', 'origin', branch], { cwd: dir, timeout });
-    runGit(['reset', '--hard', 'FETCH_HEAD'], { cwd: dir, timeout });
+    await retry('fetch', () => runGit(['fetch', '--depth', '1', 'origin', branch], { cwd: dir, timeout }));
+    await retry('reset', () => runGit(['reset', '--hard', 'FETCH_HEAD'], { cwd: dir, timeout }));
   }
-  if (source.paths?.length) runGit(['sparse-checkout', 'set', ...source.paths], { cwd: dir, timeout });
-  else runGit(['sparse-checkout', 'disable'], { cwd: dir, timeout });
+  if (source.paths?.length) {
+    await retry('sparse', () => runGit(['sparse-checkout', 'set', ...source.paths], { cwd: dir, timeout }));
+  } else {
+    try {
+      runGit(['sparse-checkout', 'disable'], { cwd: dir, timeout });
+    } catch (error) {
+      log.warn('ingest.sparse_fallback', { msg: `${source.id}: ${error.message}` });
+    }
+  }
   return { dir, commit: runGit(['rev-parse', 'HEAD'], { cwd: dir }) };
 }
 
@@ -50,7 +69,7 @@ export async function run(ctx) {
   const offline = Boolean(args.offline);
   const maxFiles = args['max-files'] ? Number(args['max-files']) : 500;
   const lockPath = join(paths.shared, 'source-lock.json');
-  const lock = existsSync(lockPath) ? JSON.parse(readFileSync(lockPath, 'utf8')) : { sources: {} };
+  let lock = existsSync(lockPath) ? JSON.parse(readFileSync(lockPath, 'utf8')) : { sources: {} };
   lock.sources ??= {};
   let changedTotal = 0;
   let addedTotal = 0;
@@ -69,14 +88,9 @@ export async function run(ctx) {
       log.warn('ingest.offline', { msg: `${source.id}: skipped (offline)` });
       continue;
     } else {
-      const fetched = fetchRepo(source, paths, args, log);
+      const fetched = await fetchRepo(source, paths, args, log);
       originDir = fetched.dir;
-      lock.sources[source.id] = {
-        commit: fetched.commit,
-        branch: source.branch ?? 'main',
-        url: source.url,
-        fetchedAt: new Date().toISOString(),
-      };
+      lock = mergeSourceLock(lock, source.id, { commit: fetched.commit, branch: source.branch ?? 'main', url: source.url });
     }
 
     const scopes = source.paths?.length ? source.paths : ['.'];
@@ -123,8 +137,7 @@ export async function run(ctx) {
     });
   }
 
-  const sorted = { sources: Object.fromEntries(Object.entries(lock.sources).sort(([a], [b]) => a.localeCompare(b))) };
-  const rendered = JSON.stringify(sorted, null, 2) + '\n';
+  const rendered = serializeSourceLock(lock);
   if (!existsSync(lockPath) || readFileSync(lockPath, 'utf8') !== rendered) {
     writeFileSync(lockPath, rendered);
     log.info('ingest.lock', { msg: 'shared/source-lock.json updated' });
