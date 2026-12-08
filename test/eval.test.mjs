@@ -20,6 +20,15 @@ test('eval: routing proxy and golden QA pass on the real content', async () => {
   assert.ok(report.golden.every((item) => item.ok));
 });
 
+test('eval: optional LLM runner mode replaces the lexical proxy', async () => {
+  const root = sandbox();
+  const runner = `node ${join(REPO_ROOT, 'test/fixtures/fake-eval-runner.mjs')}`;
+  assert.equal(await exitCodeOf(() => evaluate.run(ctx(root, { runner }))), 0);
+  const report = JSON.parse(readFileSync(join(root, 'reports/evals.json'), 'utf8'));
+  assert.equal(report.routing.mode, 'llm-runner');
+  assert.equal(report.routing.accuracy, 1);
+});
+
 test('eval: removing a fact from a reference breaks golden QA', async () => {
   const root = sandbox();
   const reference = join(root, 'skills/dotnet-testing/references/xunit.md');

@@ -11,11 +11,13 @@ function cli(...args) {
   });
 }
 
-test('e2e: validate, eval and trace pass on the real repository', () => {
+test('e2e: validate, eval, trace, adapters and audit pass on the real repository', () => {
   for (const [command, args] of [
     ['validate', []],
     ['eval', []],
     ['trace', ['--verify']],
+    ['adapters', []],
+    ['audit', []],
   ]) {
     const result = cli(command, ...args);
     assert.equal(result.status, 0, `${command} failed:\n${result.stderr}`);

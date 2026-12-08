@@ -1,0 +1,14 @@
+#!/usr/bin/env node
+// Deterministic fake LLM router used by the eval tests: reads
+// { prompt, skills } from stdin and prints a skill id based on keywords.
+import { readFileSync } from 'node:fs';
+
+const { prompt } = JSON.parse(readFileSync(0, 'utf8'));
+const text = String(prompt);
+let skill = 'dotnet';
+if (/ef core/i.test(text)) skill = 'dotnet-efcore';
+else if (/xunit/i.test(text)) skill = 'dotnet-testing';
+else if (/middleware|asp\.net/i.test(text)) skill = 'dotnet-aspnetcore';
+else if (/async|deadlock|ioptions|dependency/i.test(text)) skill = 'dotnet-core';
+else if (/lts|sts/i.test(text)) skill = 'dotnet';
+process.stdout.write(`${skill}\n`);

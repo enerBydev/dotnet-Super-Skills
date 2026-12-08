@@ -36,7 +36,7 @@ test('ingest -> build: incremental copy, include resolution and index', async ()
   assert.equal(await exitCodeOf(() => ingest.run(first)), 0);
   assert.ok(existsSync(join(root, '.cache/raw/fixture/aspnetcore/signalr/hubs.md')));
   assert.ok(!existsSync(join(root, '.cache/raw/fixture/aspnetcore/signalr/notes.txt')));
-  assert.equal(first.metrics.snapshot().counters.files_added, 2);
+  assert.equal(first.metrics.snapshot().counters.files_added, 3);
 
   const second = ctx(root, { offline: true });
   assert.equal(await exitCodeOf(() => ingest.run(second)), 0);
@@ -56,7 +56,24 @@ test('ingest -> build: incremental copy, include resolution and index', async ()
   assert.match(normalized, /ms_date: "2025-01-15"/);
   assert.match(normalized, /Updated intro\./);
   const index = JSON.parse(readFileSync(join(root, '.cache/index.json'), 'utf8'));
-  assert.equal(index.sources.fixture.files, 2);
+  assert.equal(index.sources.fixture.files, 3);
+});
+
+test('build: filters by moniker and deduplicates identical content', async () => {
+  const root = sandbox();
+  await exitCodeOf(() => ingest.run(ctx(root, { offline: true })));
+  cpSync(join(root, 'docs-fixture/aspnetcore/signalr/legacy.md'), join(root, 'docs-fixture/aspnetcore/signalr/legacy-copy.md'));
+  await exitCodeOf(() => ingest.run(ctx(root, { offline: true })));
+
+  await exitCodeOf(() => build.run(ctx(root, { version: '10.0' })));
+  const filtered = JSON.parse(readFileSync(join(root, '.cache/index.json'), 'utf8'));
+  assert.equal(filtered.totals.filtered, 2); // legacy.md + legacy-copy.md are < 9.0
+  assert.equal(filtered.sources.fixture.files, 2);
+
+  await exitCodeOf(() => build.run(ctx(root)));
+  const deduped = JSON.parse(readFileSync(join(root, '.cache/index.json'), 'utf8'));
+  assert.equal(deduped.totals.duplicates, 1);
+  assert.equal(deduped.sources.fixture.files, 3);
 });
 
 test('ingest: unknown source fails and offline skips network sources', async () => {
