@@ -1,0 +1,1 @@
+This file must be ignored by the ingest step: only Markdown is documentation.

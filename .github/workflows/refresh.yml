@@ -1,0 +1,75 @@
+name: refresh
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Source id (empty = every ingestable source)
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Ingest documentation sources
+        env:
+          SOURCE: ${{ inputs.source }}
+        run: |
+          if [ -n "$SOURCE" ]; then
+            node tools/cli.mjs ingest --source "$SOURCE" --max-files 200
+          else
+            node tools/cli.mjs ingest --max-files 200
+          fi
+
+      - name: Normalize
+        run: node tools/cli.mjs build
+
+      - name: Validate, eval and report
+        run: |
+          node tools/cli.mjs validate
+          node tools/cli.mjs eval
+          node tools/cli.mjs report
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: refresh-reports
+          path: reports/
+          retention-days: 14
+
+      - name: Open docs-drift PR when the source lock changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- shared/source-lock.json; then
+            echo "No docs drift."
+            exit 0
+          fi
+          branch="docs-refresh/$(date -u +%Y%m%d-%H%M%S)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add shared/source-lock.json
+          git commit -m "chore(sources): refresh documentation source lock"
+          git push origin "$branch"
+          gh pr create \
+            --title "chore(sources): docs drift detected" \
+            --body "Automated refresh of the documentation source lock. Review the diff and distill changes into the affected skills." \
+            --head "$branch"

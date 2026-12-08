@@ -1,0 +1,45 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tests
+        run: npm test
+
+      - name: Validate skills and sources
+        run: node tools/cli.mjs validate
+
+      - name: Evals (routing + golden QA)
+        run: node tools/cli.mjs eval
+
+      - name: Generate adapters
+        run: node tools/cli.mjs adapters
+
+      - name: Audit file manifest
+        run: node tools/cli.mjs audit
+
+      - name: Build health report
+        run: node tools/cli.mjs report
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: reports/
+          retention-days: 14

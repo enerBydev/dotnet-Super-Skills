@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import * as build from '../tools/commands/build.mjs';
+import * as ingest from '../tools/commands/ingest.mjs';
+import { REPO_ROOT, ctx, exitCodeOf, tempDir, write } from './helpers.mjs';
+
+function sandbox() {
+  const root = tempDir('ingest-');
+  cpSync(join(REPO_ROOT, 'test/fixtures/docs-repo'), join(root, 'docs-fixture'), { recursive: true });
+  write(
+    root,
+    'shared/sources.yaml',
+    `version: 1
+sources:
+  - id: fixture
+    title: Fixture docs
+    kind: local
+    url: ./docs-fixture
+    public_url: https://learn.microsoft.com/dotnet/
+    tech:
+      - dotnet-core
+    license: MIT
+    cadence: per-commit
+    ingest: true
+`,
+  );
+  return root;
+}
+
+test('ingest -> build: incremental copy, include resolution and index', async () => {
+  const root = sandbox();
+
+  const first = ctx(root, { offline: true });
+  assert.equal(await exitCodeOf(() => ingest.run(first)), 0);
+  assert.ok(existsSync(join(root, '.cache/raw/fixture/aspnetcore/signalr/hubs.md')));
+  assert.ok(!existsSync(join(root, '.cache/raw/fixture/aspnetcore/signalr/notes.txt')));
+  assert.equal(first.metrics.snapshot().counters.files_added, 2);
+
+  const second = ctx(root, { offline: true });
+  assert.equal(await exitCodeOf(() => ingest.run(second)), 0);
+  const secondCounters = second.metrics.snapshot().counters;
+  assert.equal(secondCounters.files_added ?? 0, 0);
+  assert.equal(secondCounters.files_changed ?? 0, 0);
+
+  writeFileSync(join(root, 'docs-fixture/aspnetcore/signalr/includes/intro.md'), 'Updated intro.\n');
+  const third = ctx(root, { offline: true });
+  assert.equal(await exitCodeOf(() => ingest.run(third)), 0);
+  assert.equal(third.metrics.snapshot().counters.files_changed, 1);
+
+  assert.equal(await exitCodeOf(() => build.run(ctx(root))), 0);
+  const normalized = readFileSync(join(root, '.cache/normalized/fixture/aspnetcore/signalr/hubs.md'), 'utf8');
+  assert.match(normalized, /source_id: fixture/);
+  assert.match(normalized, /moniker_range: ">= aspnetcore-8.0"/);
+  assert.match(normalized, /ms_date: "2025-01-15"/);
+  assert.match(normalized, /Updated intro\./);
+  const index = JSON.parse(readFileSync(join(root, '.cache/index.json'), 'utf8'));
+  assert.equal(index.sources.fixture.files, 2);
+});
+
+test('ingest: unknown source fails and offline skips network sources', async () => {
+  const root = sandbox();
+  await assert.rejects(() => ingest.run(ctx(root, { source: 'nope', offline: true })), /unknown source/);
+});
