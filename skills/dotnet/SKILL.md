@@ -1,0 +1,62 @@
+---
+name: dotnet
+description: >
+  Entry point for any .NET task. Pins the target framework and routes to the right
+  stack skill (core, ASP.NET Core, EF Core, testing, and future Blazor, MAUI,
+  SignalR, NuGet, Aspire, AI). Úsala para cualquier trabajo con .NET, C#, un
+  .csproj/.sln, elegir versión LTS/STS o decidir qué skill cargar.
+metadata:
+  tech:
+    - dotnet
+  versions:
+    - "8.0"
+    - "9.0"
+    - "10.0"
+    - "11.0"
+  last_synced: "2026-12-08"
+  license: CC-BY-4.0
+---
+
+# .NET router
+
+Load this skill first, then exactly one domain skill. Load references only when
+the task needs them.
+
+## 1. Pin the context before answering
+
+- Run `dotnet --info` or read `global.json` to know the SDK in use.
+- Read `<TargetFramework>`/`<TargetFrameworks>` from the `.csproj` - it decides
+  which APIs exist.
+- Version matrix (see the project `shared/versions.yaml`, refreshed from the
+  official support policy): .NET 8 and 9 are EOL, .NET 10 is the current LTS,
+  .NET 11 is the current STS. If the project targets an EOL version, say so and
+  propose an upgrade path.
+- Never invent package versions: verify with `dotnet list package --outdated`
+  or https://www.nuget.org.
+
+## 2. Route by task
+
+| Task signal | Load |
+| --- | --- |
+| C#, async/await, Task/ValueTask, DI lifetimes, IOptions, hosting, logging, LINQ, HttpClient | `dotnet-core` |
+| ASP.NET Core: Program.cs, WebApplication, minimal APIs, middleware, routing, auth, OpenAPI, Blazor/SignalR entry points | `dotnet-aspnetcore` |
+| EF Core: DbContext, migrations, LINQ to database, N+1, providers, seeding | `dotnet-efcore` |
+| xUnit, fixtures, theories, integration tests, Testcontainers, dotnet test | `dotnet-testing` |
+
+## 3. No dedicated skill yet (say it, don't fake it)
+
+`dotnet-blazor`, `dotnet-maui`, `dotnet-signalr`, `dotnet-nuget`,
+`dotnet-aspire` and `dotnet-ai` are on the roadmap (see the project docs).
+For those topics, use the official documentation at
+https://learn.microsoft.com/dotnet/ and be explicit about what you did not verify.
+
+## 4. Rules that apply everywhere
+
+1. Match the project's existing style and target framework; don't upgrade
+   silently.
+2. Prefer LTS for new production work unless the project already pinned STS.
+3. When recommending an API, state the minimum .NET version that supports it.
+4. Cite the official docs you used (learn.microsoft.com subdomain) when a
+   claim is version-sensitive.
+5. If two skills overlap, load the one that owns the main artifact (e.g. a
+   `.csproj` with EF queries -> `dotnet-efcore`) and cross-link the other.

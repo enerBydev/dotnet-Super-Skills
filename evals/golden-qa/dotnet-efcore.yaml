@@ -1,0 +1,19 @@
+# Golden QA for dotnet-efcore.
+cases:
+  - skill: dotnet-efcore
+    question: How do I apply migrations in production?
+    must_include:
+      - "migrations bundle"
+      - "dotnet ef migrations script"
+    sources:
+      - https://learn.microsoft.com/ef/core/managing-schemas/migrations/applying
+
+  - skill: dotnet-efcore
+    question: Why is my EF Core query slow?
+    must_include:
+      - "AsNoTracking"
+      - "ToQueryString"
+      - "AsSplitQuery"
+    sources:
+      - https://learn.microsoft.com/ef/core/performance/efficient-querying
+      - https://learn.microsoft.com/ef/core/querying/tracking

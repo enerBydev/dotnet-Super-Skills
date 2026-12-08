@@ -1,0 +1,18 @@
+# Golden QA for dotnet-aspnetcore.
+cases:
+  - skill: dotnet-aspnetcore
+    question: What middleware order should a web app use?
+    must_include:
+      - "UseExceptionHandler"
+      - "UseAuthentication"
+      - "UseAuthorization"
+    sources:
+      - https://learn.microsoft.com/aspnet/core/fundamentals/middleware
+
+  - skill: dotnet-aspnetcore
+    question: How do I return typed results from a minimal API?
+    must_include:
+      - "TypedResults.Ok"
+      - "Results<Ok<T>, NotFound>"
+    sources:
+      - https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis

@@ -1,0 +1,26 @@
+# Supported .NET versions.
+# Source of truth: https://dotnet.microsoft.com/platform/support/policy/dotnet-core
+# Refresh this file when the official policy changes (see F1 in the plan).
+
+as_of: "2026-12-08"
+policy_url: https://dotnet.microsoft.com/platform/support/policy/dotnet-core
+current: "11.0"
+lts: "10.0"
+
+channels:
+  - version: "8.0"
+    release: LTS
+    status: eol
+    eol: "2026-11"
+  - version: "9.0"
+    release: STS
+    status: eol
+    eol: "2026-05"
+  - version: "10.0"
+    release: LTS
+    status: supported
+    eol: "2028-11"
+  - version: "11.0"
+    release: STS
+    status: supported
+    eol: "2028-05"

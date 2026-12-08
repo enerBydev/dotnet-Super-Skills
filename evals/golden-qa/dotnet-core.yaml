@@ -1,0 +1,18 @@
+# Golden QA for dotnet-core: the skill must contain the facts and cite sources.
+cases:
+  - skill: dotnet-core
+    question: How do I avoid deadlocks when mixing sync and async code?
+    must_include:
+      - ".Result"
+      - "async void"
+      - "ConfigureAwait(false)"
+    sources:
+      - https://learn.microsoft.com/dotnet/csharp/asynchronous-programming/
+
+  - skill: dotnet-core
+    question: What is the difference between IOptions and IOptionsMonitor?
+    must_include:
+      - "IOptions<T>"
+      - "IOptionsMonitor<T>"
+    sources:
+      - https://learn.microsoft.com/dotnet/core/extensions/options

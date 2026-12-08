@@ -1,0 +1,51 @@
+import { randomUUID } from 'node:crypto';
+import { appendFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+/**
+ * Structured logger. Every run gets a runId and emits JSONL records so the
+ * pipeline can be traced end to end. Human lines go to stderr.
+ */
+export function createLogger(command, { stream = process.stderr, runId = process.env.DOTNET_SKILLS_RUN_ID } = {}) {
+  const id = runId || `${new Date().toISOString().replace(/[-:.]/g, '').slice(0, 15)}-${randomUUID().slice(0, 8)}`;
+  const startedAt = Date.now();
+  const records = [];
+
+  const emit = (level, event, data = {}) => {
+    const record = { ts: new Date().toISOString(), runId: id, command, level, event, ...data };
+    records.push(record);
+    if (stream && level !== 'debug') {
+      const extra = data.msg ? ` - ${data.msg}` : '';
+      stream.write(`[${command}] ${event}${extra}\n`);
+    }
+    return record;
+  };
+
+  return {
+    runId: id,
+    command,
+    startedAt,
+    records,
+    debug: (event, data) => emit('debug', event, data),
+    info: (event, data) => emit('info', event, data),
+    warn: (event, data) => emit('warn', event, data),
+    error: (event, data) => emit('error', event, data),
+    summary(extra = {}) {
+      return {
+        command,
+        runId: id,
+        startedAt: new Date(startedAt).toISOString(),
+        durationMs: Date.now() - startedAt,
+        ...extra,
+      };
+    },
+    /** Persist this run's records as JSONL. Returns the file path. */
+    flush(traceDir) {
+      if (!traceDir) return null;
+      mkdirSync(traceDir, { recursive: true });
+      const file = join(traceDir, `${id}.jsonl`);
+      appendFileSync(file, records.map((record) => JSON.stringify(record)).join('\n') + '\n');
+      return file;
+    },
+  };
+}

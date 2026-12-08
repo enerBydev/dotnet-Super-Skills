@@ -1,0 +1,9 @@
+# Golden QA for dotnet-testing.
+cases:
+  - skill: dotnet-testing
+    question: When should I use a collection fixture in xUnit?
+    must_include:
+      - "ICollectionFixture<T>"
+      - "IClassFixture<T>"
+    sources:
+      - https://xunit.net/docs/

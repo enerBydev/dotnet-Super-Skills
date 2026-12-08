@@ -1,0 +1,28 @@
+# Routing eval set.
+# Each case is a realistic prompt. `expect` is the skill an agent should load.
+# The lexical router used by `node tools/cli.mjs eval` is a proxy (not an LLM):
+# it only proves the descriptions carry the vocabulary of their prompts.
+
+min_accuracy: 0.7
+
+cases:
+  - prompt: "How do I add a minimal API endpoint with validation in ASP.NET Core?"
+    expect: dotnet-aspnetcore
+  - prompt: "My middleware order is wrong and CORS fails only in the browser"
+    expect: dotnet-aspnetcore
+  - prompt: "EF Core query is slow with N+1 and I need AsNoTracking advice"
+    expect: dotnet-efcore
+  - prompt: "How do I apply EF Core migrations in production with a bundle?"
+    expect: dotnet-efcore
+  - prompt: "Deadlock with async await and .Result in a C# library"
+    expect: dotnet-core
+  - prompt: "How to register IOptionsMonitor and avoid captive dependency in DI?"
+    expect: dotnet-core
+  - prompt: "¿Cómo evito deadlocks usando async/await en C#?"
+    expect: dotnet-core
+  - prompt: "xUnit fixtures: class fixture vs collection fixture for an integration database?"
+    expect: dotnet-testing
+  - prompt: "¿Cómo organizo fixtures en xUnit?"
+    expect: dotnet-testing
+  - prompt: "Is .NET 10 the LTS release or should I target .NET 11 STS?"
+    expect: dotnet

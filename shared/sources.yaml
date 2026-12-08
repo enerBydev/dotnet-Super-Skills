@@ -1,0 +1,219 @@
+# Knowledge sources for the .NET ecosystem.
+# Schema: id, title, kind, url, public_url, tech[], license, cadence,
+#         ingest (bool), paths[], branch, note.
+# kind: docs-repo | api-meta | samples | release-notes | spec | site | feed
+# A source with ingest: false is documented for provenance but not downloaded.
+
+version: 1
+
+sources:
+  - id: dotnet-docs
+    title: .NET, C#, ML.NET and AI documentation
+    kind: docs-repo
+    url: https://github.com/dotnet/docs
+    public_url: https://learn.microsoft.com/dotnet/
+    branch: main
+    paths:
+      - docs/core
+      - docs/csharp
+      - docs/machine-learning
+      - docs/ai
+    tech:
+      - dotnet-core
+      - csharp
+      - ml-dotnet
+      - meai
+    license: CC-BY-4.0
+    cadence: daily
+    ingest: true
+
+  - id: aspnetcore-docs
+    title: ASP.NET Core, Blazor and SignalR documentation
+    kind: docs-repo
+    url: https://github.com/dotnet/AspNetCore.Docs
+    public_url: https://learn.microsoft.com/aspnet/core/
+    branch: main
+    paths:
+      - aspnetcore
+    tech:
+      - aspnetcore
+      - blazor
+      - signalr
+    license: CC-BY-4.0
+    cadence: daily
+    ingest: true
+
+  - id: efcore-docs
+    title: Entity Framework Core documentation
+    kind: docs-repo
+    url: https://github.com/dotnet/EntityFramework.Docs
+    public_url: https://learn.microsoft.com/ef/core/
+    branch: main
+    paths:
+      - entity-framework/core
+    tech:
+      - efcore
+    license: CC-BY-4.0
+    cadence: daily
+    ingest: true
+
+  - id: maui-docs
+    title: .NET MAUI documentation
+    kind: docs-repo
+    url: https://github.com/dotnet/docs-maui
+    public_url: https://learn.microsoft.com/dotnet/maui/
+    branch: main
+    paths:
+      - docs
+    tech:
+      - maui
+    license: CC-BY-4.0
+    cadence: daily
+    ingest: true
+
+  - id: nuget-docs
+    title: NuGet documentation
+    kind: docs-repo
+    url: https://github.com/NuGet/docs.microsoft.com-nuget
+    public_url: https://learn.microsoft.com/nuget/
+    branch: main
+    paths:
+      - docs
+    tech:
+      - nuget
+    license: CC-BY-4.0
+    cadence: weekly
+    ingest: true
+
+  - id: aspire-docs
+    title: .NET Aspire documentation and source
+    kind: docs-repo
+    url: https://github.com/dotnet/aspire
+    public_url: https://learn.microsoft.com/dotnet/aspire/
+    branch: main
+    paths:
+      - docs
+    tech:
+      - aspire
+    license: MIT
+    cadence: daily
+    ingest: true
+    note: Documentation lives next to the product source.
+
+  - id: semantic-kernel
+    title: Semantic Kernel documentation
+    kind: docs-repo
+    url: https://github.com/microsoft/semantic-kernel
+    public_url: https://learn.microsoft.com/semantic-kernel/
+    branch: main
+    paths:
+      - docs
+    tech:
+      - semantic-kernel
+      - meai
+    license: MIT
+    cadence: daily
+    ingest: true
+
+  - id: xunit-site
+    title: xUnit.net documentation site
+    kind: site
+    url: https://xunit.net
+    public_url: https://xunit.net/docs/
+    tech:
+      - xunit
+    license: Apache-2.0
+    cadence: per-release
+    ingest: false
+    note: Curated manually with attribution; the site has no single docs repo.
+
+  - id: dotnet-samples
+    title: Official .NET code samples
+    kind: samples
+    url: https://github.com/dotnet/samples
+    public_url: https://learn.microsoft.com/samples/
+    branch: main
+    tech:
+      - dotnet-core
+    license: MIT
+    cadence: daily
+    ingest: false
+    note: Very large repository; pull specific paths on demand.
+
+  - id: runtime-api
+    title: .NET runtime API reference (XML doc comments)
+    kind: api-meta
+    url: https://github.com/dotnet/runtime
+    public_url: https://learn.microsoft.com/dotnet/api/
+    tech:
+      - dotnet-core
+    license: MIT
+    cadence: per-release
+    ingest: false
+    note: API docs are generated with DocFX from XML comments.
+
+  - id: aspnetcore-api
+    title: ASP.NET Core API reference (XML doc comments)
+    kind: api-meta
+    url: https://github.com/dotnet/aspnetcore
+    public_url: https://learn.microsoft.com/dotnet/api/
+    tech:
+      - aspnetcore
+    license: MIT
+    cadence: per-release
+    ingest: false
+
+  - id: efcore-api
+    title: EF Core API reference (XML doc comments)
+    kind: api-meta
+    url: https://github.com/dotnet/efcore
+    public_url: https://learn.microsoft.com/dotnet/api/
+    tech:
+      - efcore
+    license: MIT
+    cadence: per-release
+    ingest: false
+
+  - id: core-release-notes
+    title: .NET release notes
+    kind: release-notes
+    url: https://github.com/dotnet/core
+    public_url: https://dotnet.microsoft.com/platform/support/policy/dotnet-core
+    branch: main
+    paths:
+      - release-notes
+    tech:
+      - dotnet-core
+    license: MIT
+    cadence: per-release
+    ingest: true
+
+  - id: csharp-spec
+    title: C# language design proposals
+    kind: spec
+    url: https://github.com/dotnet/csharplang
+    public_url: https://learn.microsoft.com/dotnet/csharp/
+    branch: main
+    paths:
+      - proposals
+    tech:
+      - csharp
+    license: MIT
+    cadence: daily
+    ingest: false
+    note: Design proposals are not user documentation; curated summaries only.
+
+  - id: dotnet-blog
+    title: .NET team blog
+    kind: feed
+    url: https://devblogs.microsoft.com/dotnet/
+    public_url: https://devblogs.microsoft.com/dotnet/
+    tech:
+      - dotnet-core
+      - aspnetcore
+      - aspire
+      - meai
+    license: CC-BY-4.0
+    cadence: daily
+    ingest: false
+    note: News layer, not stable knowledge.
