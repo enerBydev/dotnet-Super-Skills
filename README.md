@@ -1,0 +1,81 @@
+# dotnet-Super-Skills
+
+Skills de conocimiento .NET universales y auto-actualizables para agentes de IA
+(OpenCode, Claude Code, Codex, Cursor…) con un pipeline de verificación
+ejecutable: monitorear, medir, trazar, observar y testear.
+
+> Estado: **v0.1.0 (MVP)**. 5 skills operativas y el pipeline completo. El resto
+> del ecosistema se añade con el mismo patrón (ver roadmap).
+
+## Qué incluye
+
+| Skill | Cobre |
+| --- | --- |
+| `dotnet` | Router: fija versión/TFM y decide qué cargar |
+| `dotnet-core` | C#, async/await, DI, options, hosting, LINQ, HttpClient |
+| `dotnet-aspnetcore` | Minimal APIs, middleware, hosting, configuración |
+| `dotnet-efcore` | DbContext, migraciones, rendimiento de consultas |
+| `dotnet-testing` | xUnit: facts/theories, fixtures, colecciones, paralelismo |
+
+Roadmap: Blazor, SignalR, MAUI, NuGet, Aspire, ML.NET + Microsoft.Extensions.AI
++ Semantic Kernel, arquitectura.
+
+## Instalación
+
+Requisitos: Node.js >= 20 y git.
+
+```bash
+git clone https://github.com/enerBydev/dotnet-Super-Skills.git
+cd dotnet-Super-Skills
+./install.sh --harness all            # en el proyecto actual
+./install.sh --harness claude --global
+```
+
+Harnesses soportados: `opencode`, `claude`, `codex`, `cursor` (o `all`).
+
+## Comandos del pipeline
+
+```bash
+npm test                              # suite completa (22 tests)
+node tools/cli.mjs pipeline           # build + validate + eval + adapters + audit + report
+node tools/cli.mjs validate           # schema, presupuestos, links
+node tools/cli.mjs eval               # routing proxy + golden QA
+node tools/cli.mjs trace --verify     # procedencia de cada referencia
+node tools/cli.mjs adapters           # genera adapters/ para los 4 harnesses
+node tools/cli.mjs ingest --source aspnetcore-docs --max-files 50
+node tools/cli.mjs report             # reports/health.md
+```
+
+Los artefactos (`reports/`, `adapters/`, `.cache/`) son generados y no se
+versionan.
+
+## Estructura
+
+```
+skills/        contenido canónico (SKILL.md + references/)
+shared/        sources.yaml, versions.yaml, glossary, source-lock
+evals/         routing + golden QA
+tools/         CLI y pipeline (Node, sin dependencias)
+test/          suite con fixtures
+docs/public/   documentación pública (esta)
+docs/internal/ submódulo privado de documentación interna
+adapters/      generado por harness
+```
+
+## Documentación
+
+- [Arquitectura](docs/public/ARCHITECTURE.md)
+- [Plan de ejecución](docs/public/PLAN.md)
+- [Procedencia y licencias](docs/public/PROVENANCE.md)
+- [Observabilidad](docs/public/OBSERVABILITY.md)
+- [Contribuir](docs/public/CONTRIBUTING.md)
+- [Decisiones](docs/public/DECISIONS.md)
+- [Manifiesto de archivos](docs/public/FILE-MANIFEST.md)
+
+## Procedencia y licencia
+
+Contenido destilado de la documentación oficial de Microsoft (CC BY 4.0) y de
+xUnit, con atribución. Código bajo MIT. Ver [NOTICE](NOTICE) y
+[LICENSE](LICENSE).
+
+No es un producto oficial de Microsoft.

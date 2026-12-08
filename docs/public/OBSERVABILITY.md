@@ -1,0 +1,71 @@
+# Observabilidad: Monitorear, Medir, Trazar, Observar, Testear
+
+Cada pilar es un comando con artefactos, no una intención.
+
+| Pilar | Pregunta | Comando | Artefacto |
+| --- | --- | --- | --- |
+| **Testear** | ¿Funciona? | `npm test` | `test/` + exit code |
+| **Medir** | ¿Cuánto cuesta y cuánto cubre? | `node tools/cli.mjs report` | `reports/metrics/*.json` |
+| **Trazar** | ¿De dónde viene cada dato? | `node tools/cli.mjs trace --verify` | frontmatter + `reports/traces/*.jsonl` |
+| **Observar** | ¿Qué está pasando ahora? | `node tools/cli.mjs report` | `reports/health.md` |
+| **Monitorear** | ¿Qué se degradó? | `node tools/cli.mjs pipeline` + CI | `reports/latest/*.json` |
+
+## Trazas
+
+Cada ejecución del CLI genera un `runId` y escribe JSONL en
+`reports/traces/<runId>.jsonl`:
+
+```json
+{"ts":"2026-12-08T10:00:00.000Z","runId":"...","command":"validate","level":"info","event":"validate.summary","msg":"0 errors, 5 warnings, 5 skills"}
+```
+
+Campos: `ts`, `runId`, `command`, `level` (`debug|info|warn|error`), `event`,
+`msg` y datos específicos (`durationMs`, etc.). Las trazas son efímeras
+(gitignored) y se suben como artifact en CI.
+
+## Métricas
+
+`reports/metrics/<command>.json` agrega contadores, gauges y timings de la
+última ejecución de cada comando:
+
+| Métrica | Tipo | Significado |
+| --- | --- | --- |
+| `tokens.<skill>.total` | gauge | presupuesto estimado de contexto |
+| `routing_accuracy` | gauge | proxy de calidad de descripciones |
+| `golden_passed` | gauge | preguntas con hechos citados presentes |
+| `unmatched_sources` | gauge | URLs sin fuente registrada |
+| `errors` / `warnings` | gauge | hallazgos de validate/eval |
+| `command` | timing | duración del comando |
+
+## Umbrales (SLOs del repo)
+
+| Señal | Objetivo |
+| --- | --- |
+| `validate` errors | 0 |
+| Routing proxy | >= 0.7 |
+| Golden QA | 100% |
+| Procedencia mapeada | 100% |
+| `SKILL.md` / referencia / skill | <= 1500 / 6000 / 40000 tokens |
+| Referencia verificada | <= 90 días (warning), <= 180 (riesgo) |
+
+## Cómo leer `reports/health.md`
+
+1. **Status**: PASS/FAIL por gate (validate, routing, golden, audit).
+2. **Measured skills**: tamaño y frescura por skill.
+3. **Technology coverage**: qué fuentes registradas aún no tienen skill.
+4. **Traceability**: referencias con fuentes y la más antigua.
+5. **Pillars**: recordatorio de comandos.
+
+## Instrumentar código nuevo
+
+Los comandos reciben `{ log, metrics }`:
+
+```js
+log.info('stage.done', { msg: '...', durationMs: 12 });
+metrics.inc('files_processed');
+metrics.observe('query', 12);
+metrics.gauge('skills', 5);
+```
+
+`metrics.save()` y `log.flush()` los hace `tools/cli.mjs` al terminar; no los
+dupliques en el comando.

@@ -1,0 +1,86 @@
+# Manifiesto de archivos
+
+Inventario auditado del repositorio. `node tools/cli.mjs audit` falla si:
+
+- un archivo del repo no aparece aquí,
+- una fila apunta a un archivo que no existe,
+- una fila no declara propósito/razón/validación,
+- una validación cita un test inexistente.
+
+Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
+
+| Archivo | Propósito | Razón de existir | Validación / test |
+| --- | --- | --- | --- |
+| `.github/workflows/refresh.yml` | refresca fuentes semanalmente y abre PR si hay docs drift | mantiene la base viva sin intervención | `gh workflow view refresh` tras el push |
+| `.github/workflows/release.yml` | empaqueta y publica un release al crear un tag | distribución versionada | `gh workflow view release` |
+| `.github/workflows/validate.yml` | corre tests, validación, evals, adaptadores y auditoría en cada push/PR | impide merges roto | `gh workflow view validate` |
+| `.gitignore` | excluye artefactos generados | evita commitear output | `git status --ignored` |
+| `.gitmodules` | declara el submódulo de documentación interna | conecta `docs/internal` con su repo | `git submodule status` |
+| `AGENTS.md` | instrucciones para agentes que trabajan en el repo | onboarding de CLIs agénticos | revisión manual |
+| `CHANGELOG.md` | historial de versiones | trazabilidad de cambios | revisión manual |
+| `LICENSE` | licencia MIT del código | obligación legal | revisión manual |
+| `NOTICE` | atribución CC BY 4.0 de la documentación destilada | cumplimiento de licencia | revisión manual |
+| `README.md` | puerta de entrada: qué es, instalación y comandos | descubrimiento y uso | revisión manual |
+| `install.sh` | instala adaptadores en OpenCode/Claude/Codex/Cursor | distribución multi-harness | `bash -n install.sh` + smoke en /tmp |
+| `package.json` | scripts y metadatos sin dependencias | orquesta el pipeline | `npm test` |
+| `docs/public/ARCHITECTURE.md` | capas, flujo de datos y contratos | explica cómo encaja todo | revisión manual |
+| `docs/public/CONTRIBUTING.md` | cómo añadir fuentes, skills, referencias y tests | mantiene el proyecto extensible | revisión manual |
+| `docs/public/DECISIONS.md` | ADRs públicos | memoria del razonamiento | revisión manual |
+| `docs/public/OBSERVABILITY.md` | pilares, métricas, trazas y SLOs | define qué significa estar sano | `node tools/cli.mjs report` |
+| `docs/public/PLAN.md` | fases y criterios de aceptación | contrato del MVP | revisión manual |
+| `docs/public/PROVENANCE.md` | origen de la documentación y licencias | auditabilidad legal | `node tools/cli.mjs trace --verify` |
+| `docs/public/FILE-MANIFEST.md` | este inventario | demuestra función y existencia de cada archivo | `node tools/cli.mjs audit` |
+| `docs/internal/` | notas internas en submódulo privado | separa audiencias y permisos | `git submodule status` |
+| `evals/golden-qa/dotnet-aspnetcore.yaml` | hechos mínimos que la skill web debe contener | regresión factual | `node tools/cli.mjs eval` |
+| `evals/golden-qa/dotnet-core.yaml` | idem para C#/BCL | regresión factual | `node tools/cli.mjs eval` |
+| `evals/golden-qa/dotnet-efcore.yaml` | idem para EF Core | regresión factual | `node tools/cli.mjs eval` |
+| `evals/golden-qa/dotnet-testing.yaml` | idem para xUnit | regresión factual | `node tools/cli.mjs eval` |
+| `evals/routing.yaml` | casos prompt→skill y umbral mínimo | mide la calidad de las descripciones | `node tools/cli.mjs eval` |
+| `shared/glossary.md` | equivalencias EN→ES de terminología | consistencia de redacción | revisión manual |
+| `shared/source-lock.json` | commit fijado de cada fuente ingerida | detecta docs drift | `node tools/cli.mjs ingest` |
+| `shared/sources.yaml` | registro de fuentes del ecosistema .NET | procedencia central | `node tools/cli.mjs validate` |
+| `shared/versions.yaml` | matriz LTS/STS/EOL | evita responder con versiones muertas | `node tools/cli.mjs validate` |
+| `skills/dotnet/SKILL.md` | router: fija TFM/versión y decide qué skill cargar | punto de entrada único | `node tools/cli.mjs validate` |
+| `skills/dotnet-core/SKILL.md` | dueño de C#, BCL, DI y hosting | evita solape de temas | `node tools/cli.mjs validate` |
+| `skills/dotnet-core/references/async-await.md` | async correcto, cancellation y deadlocks | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-core/references/dependency-injection.md` | lifetimes, options, HttpClient y scopes | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-aspnetcore/SKILL.md` | dueño de ASP.NET Core | evita solape con core | `node tools/cli.mjs validate` |
+| `skills/dotnet-aspnetcore/references/minimal-apis.md` | endpoints, binding, results y OpenAPI | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-aspnetcore/references/middleware-hosting.md` | orden del pipeline, hosting y configuración | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-efcore/SKILL.md` | dueño de EF Core | evita solape con core | `node tools/cli.mjs validate` |
+| `skills/dotnet-efcore/references/migrations.md` | migraciones y despliegue a producción | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-efcore/references/query-performance.md` | N+1, tracking, split queries y bulk | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-testing/SKILL.md` | dueño del testing con xUnit | evita solape con efcore | `node tools/cli.mjs validate` |
+| `skills/dotnet-testing/references/xunit.md` | facts/theories/fixtures/paralelismo | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `test/helpers.mjs` | sandboxes, contexto de comando y captura de exit codes | evita duplicación en la suite | usado por `npm test` |
+| `test/adapters.test.mjs` | prueba generación por harness y frontmatters | demuestra portabilidad | `npm test` |
+| `test/audit.test.mjs` | prueba detección de archivos faltantes/sobrantes | demuestra el control del manifiesto | `npm test` |
+| `test/e2e.test.mjs` | ejecuta validate/eval/trace sobre el repo real | demuestra el pipeline completo | `npm test` |
+| `test/eval.test.mjs` | prueba routing y regresión golden | demuestra que un hecho eliminado falla | `npm test` |
+| `test/ingest-build.test.mjs` | prueba copia incremental, includes y normalización | demuestra la entrada de datos | `npm test` |
+| `test/manifest.test.mjs` | prueba hashes estables, exclusiones y diffs | demuestra la detección de cambios | `npm test` |
+| `test/markdown.test.mjs` | prueba frontmatter, includes, secciones y links | demuestra el parsing | `npm test` |
+| `test/validate.test.mjs` | prueba casos buenos y malos (descripción, link, presupuesto, versión, router) | demuestra los gates | `npm test` |
+| `test/yaml.test.mjs` | prueba el parser YAML y `sources.yaml` | demuestra el contrato del parser | `npm test` |
+| `test/fixtures/docs-repo/aspnetcore/signalr/hubs.md` | página simulada de docs con include y moniker | fixture de ingesta | `test/ingest-build.test.mjs` |
+| `test/fixtures/docs-repo/aspnetcore/signalr/includes/intro.md` | include DocFX | fixture de resolución | `test/ingest-build.test.mjs` |
+| `test/fixtures/docs-repo/aspnetcore/signalr/notes.txt` | archivo no-Markdown | demuestra que se ignora | `test/ingest-build.test.mjs` |
+| `tools/cli.mjs` | entrypoint: despacho, traza y métricas por ejecución | unifica todos los comandos | `npm test` |
+| `tools/commands/adapters.mjs` | genera árboles por harness desde el canónico | portabilidad universal | `test/adapters.test.mjs` |
+| `tools/commands/audit.mjs` | contrasta manifiesto y repo | impide documentación mentirosa | `test/audit.test.mjs` |
+| `tools/commands/build.mjs` | normaliza docs crudos (includes, monikers, procedencia) | convierte fuente en conocimiento | `test/ingest-build.test.mjs` |
+| `tools/commands/eval.mjs` | routing proxy + golden QA | mide calidad del contenido | `test/eval.test.mjs` |
+| `tools/commands/ingest.mjs` | clona/diffea fuentes y actualiza el lock | entrada de datos viva | `test/ingest-build.test.mjs` |
+| `tools/commands/report.mjs` | agrega métricas en `health.md` | observabilidad | `node tools/cli.mjs report` |
+| `tools/commands/trace.mjs` | cadena de procedencia por referencia | trazabilidad | `test/e2e.test.mjs` |
+| `tools/commands/validate.mjs` | contrato estático de fuentes, versiones y skills | gate de calidad | `test/validate.test.mjs` |
+| `tools/lib/files.mjs` | walker recursivo determinista | reutilizado por ingesta y build | `test/ingest-build.test.mjs` |
+| `tools/lib/frontmatter.mjs` | parseo y serialización de frontmatter | contrato común de documentos | `test/markdown.test.mjs` |
+| `tools/lib/logger.mjs` | trazas JSONL con runId | observabilidad de cada ejecución | `node tools/cli.mjs validate` genera traza |
+| `tools/lib/manifest.mjs` | hashes SHA-256 y diffs de manifiestos | ingesta incremental | `test/manifest.test.mjs` |
+| `tools/lib/markdown.mjs` | includes, secciones, links y utilidades | normalización del contenido | `test/markdown.test.mjs` |
+| `tools/lib/metrics.mjs` | contadores, gauges y timings | medición | `node tools/cli.mjs report` |
+| `tools/lib/repo.mjs` | raíz del repo y rutas canónicas | consistencia entre comandos | `test/e2e.test.mjs` |
+| `tools/lib/router.mjs` | routing léxico determinista | proxy de evaluación | `test/eval.test.mjs` |
+| `tools/lib/skills.mjs` | carga de skills y referencias | contrato único de contenido | `test/validate.test.mjs` |
+| `tools/lib/yaml.mjs` | parser YAML de subconjunto documentado | base sin dependencias | `test/yaml.test.mjs` |
