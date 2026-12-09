@@ -1,10 +1,10 @@
 {
   "sources": {
     "core-release-notes": {
-      "commit": "5622e486c7f432309d62c2f9c15dcd7e9aca45c6",
+      "commit": "3e3ae8f925f839e60c74295b871de8b95b5b5baf",
       "branch": "main",
       "url": "https://github.com/dotnet/core",
-      "fetchedAt": "2026-12-08T17:17:06.119Z"
+      "fetchedAt": "2026-12-09T02:28:54.484Z"
     }
   }
 }
