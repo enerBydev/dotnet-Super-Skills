@@ -10,8 +10,6 @@ metadata:
     - dotnet-core
     - csharp
   versions:
-    - "8.0"
-    - "9.0"
     - "10.0"
     - "11.0"
   last_synced: "2026-12-08"

@@ -22,6 +22,7 @@ test('validate: the real skills pass with no errors', async () => {
   const result = findings(root);
   assert.equal(code, 0);
   assert.equal(result.errors.length, 0);
+  assert.equal(result.warnings.length, 0);
   assert.equal(result.checked.skills, 5);
 });
 
@@ -43,6 +44,22 @@ test('validate: reference over the token budget fails', async () => {
   const code = await exitCodeOf(() => validate.run(ctx(root)));
   assert.equal(code, 1);
   assert.ok(findings(root).errors.some((item) => /token budget exceeded/.test(item.msg)));
+});
+
+test('validate: EOL versions yield exactly one aggregated warning', async () => {
+  const root = sandbox();
+  for (const name of ['dotnet-core', 'dotnet-efcore']) {
+    const skill = join(root, `skills/${name}/SKILL.md`);
+    writeFileSync(skill, readFileSync(skill, 'utf8').replace('    - "10.0"', '    - "8.0"\n    - "10.0"'));
+  }
+  const code = await exitCodeOf(() => validate.run(ctx(root)));
+  const result = findings(root);
+  assert.equal(code, 0);
+  assert.equal(result.errors.length, 0);
+  const eolWarnings = result.warnings.filter((item) => /EOL/.test(item.msg));
+  assert.equal(eolWarnings.length, 1);
+  assert.match(eolWarnings[0].msg, /dotnet-core \(8\.0\)/);
+  assert.match(eolWarnings[0].msg, /dotnet-efcore \(8\.0\)/);
 });
 
 test('validate: unknown version and router gap fail', async () => {
