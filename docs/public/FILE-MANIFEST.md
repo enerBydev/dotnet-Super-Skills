@@ -43,6 +43,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `docs/public/FILE-MANIFEST.md` | este inventario | demuestra función y existencia de cada archivo | `node tools/cli.mjs audit` |
 | `docs/internal/` | notas internas en submódulo privado | separa audiencias y permisos | `git submodule status` |
 | `evals/golden-qa/dotnet-aspnetcore.yaml` | hechos mínimos que la skill web debe contener | regresión factual | `node tools/cli.mjs eval` |
+| `evals/golden-qa/dotnet-blazor.yaml` | hechos mínimos que la skill Blazor debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-core.yaml` | idem para C#/BCL | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-efcore.yaml` | idem para EF Core | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-testing.yaml` | idem para xUnit | regresión factual | `node tools/cli.mjs eval` |
@@ -59,6 +60,10 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-aspnetcore/SKILL.md` | dueño de ASP.NET Core | evita solape con core | `node tools/cli.mjs validate` |
 | `skills/dotnet-aspnetcore/references/minimal-apis.md` | endpoints, binding, results y OpenAPI | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-aspnetcore/references/middleware-hosting.md` | orden del pipeline, hosting y configuración | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-blazor/SKILL.md` | dueño de Blazor: componentes, render modes, estado y formularios | evita solape con aspnetcore | `node tools/cli.mjs validate` |
+| `skills/dotnet-blazor/references/render-modes.md` | hosting models, render modes, prerendering y límites entre modos | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-blazor/references/components-and-state.md` | parámetros, ciclo de vida, `@key`, cascading, DI, estado y disposal | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-blazor/references/forms-validation.md` | EditForm, inputs, validación y antiforgery | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-efcore/SKILL.md` | dueño de EF Core | evita solape con core | `node tools/cli.mjs validate` |
 | `skills/dotnet-efcore/references/migrations.md` | migraciones y despliegue a producción | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-efcore/references/query-performance.md` | N+1, tracking, split queries y bulk | material cargable bajo demanda | `node tools/cli.mjs eval` |

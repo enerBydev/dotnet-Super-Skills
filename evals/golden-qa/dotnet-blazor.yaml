@@ -1,0 +1,20 @@
+# Golden QA for dotnet-blazor.
+cases:
+  - skill: dotnet-blazor
+    question: Which Blazor render mode should I use for a page?
+    must_include:
+      - "InteractiveServer"
+      - "InteractiveWebAssembly"
+      - "InteractiveAuto"
+      - "prerender"
+    sources:
+      - https://learn.microsoft.com/aspnet/core/blazor/components/render-modes
+
+  - skill: dotnet-blazor
+    question: How do I validate an EditForm in Blazor?
+    must_include:
+      - "DataAnnotationsValidator"
+      - "ValidationSummary"
+      - "OnValidSubmit"
+    sources:
+      - https://learn.microsoft.com/aspnet/core/blazor/forms/validation

@@ -2,7 +2,7 @@
 name: dotnet
 description: >
   Entry point for any .NET task. Pins the target framework and routes to the right
-  stack skill (core, ASP.NET Core, EF Core, testing, and future Blazor, MAUI,
+  stack skill (core, ASP.NET Core, Blazor, EF Core, testing, and future MAUI,
   SignalR, NuGet, Aspire, AI). Úsala para cualquier trabajo con .NET, C#, un
   .csproj/.sln, elegir versión LTS/STS o decidir qué skill cargar.
 metadata:
@@ -39,14 +39,15 @@ the task needs them.
 | Task signal | Load |
 | --- | --- |
 | C#, async/await, Task/ValueTask, DI lifetimes, IOptions, hosting, logging, LINQ, HttpClient | `dotnet-core` |
-| ASP.NET Core: Program.cs, WebApplication, minimal APIs, middleware, routing, auth, OpenAPI, Blazor/SignalR entry points | `dotnet-aspnetcore` |
+| ASP.NET Core: Program.cs, WebApplication, minimal APIs, middleware, routing, auth, OpenAPI, SignalR entry points | `dotnet-aspnetcore` |
+| Blazor: render modes, components, lifecycle, state, forms/validation, prerendering | `dotnet-blazor` |
 | EF Core: DbContext, migrations, LINQ to database, N+1, providers, seeding | `dotnet-efcore` |
 | xUnit, fixtures, theories, integration tests, Testcontainers, dotnet test | `dotnet-testing` |
 
 ## 3. No dedicated skill yet (say it, don't fake it)
 
-`dotnet-blazor`, `dotnet-maui`, `dotnet-signalr`, `dotnet-nuget`,
-`dotnet-aspire` and `dotnet-ai` are on the roadmap (see the project docs).
+`dotnet-maui`, `dotnet-signalr`, `dotnet-nuget`, `dotnet-aspire` and
+`dotnet-ai` are on the roadmap (see the project docs).
 For those topics, use the official documentation at
 https://learn.microsoft.com/dotnet/ and be explicit about what you did not verify.
 

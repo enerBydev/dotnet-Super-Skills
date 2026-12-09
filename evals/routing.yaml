@@ -26,3 +26,7 @@ cases:
     expect: dotnet-testing
   - prompt: "Is .NET 10 the LTS release or should I target .NET 11 STS?"
     expect: dotnet
+  - prompt: "Blazor render mode InteractiveServer vs InteractiveWebAssembly for a page"
+    expect: dotnet-blazor
+  - prompt: "EditForm validation with DataAnnotationsValidator and ValidationSummary in Blazor"
+    expect: dotnet-blazor
