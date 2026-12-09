@@ -4,6 +4,10 @@
 
 Node.js >= 20 y git. No hay `npm install`: el tooling usa solo la stdlib.
 
+`docs/internal` es un submódulo privado: el clon público se hace **sin**
+`--recurse-submodules`, y cada mantenedor inicializa el submódulo aparte
+(`git submodule update --init docs/internal`, requiere acceso al repo privado).
+
 ```bash
 npm test
 node tools/cli.mjs pipeline
