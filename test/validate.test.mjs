@@ -23,7 +23,7 @@ test('validate: the real skills pass with no errors', async () => {
   assert.equal(code, 0);
   assert.equal(result.errors.length, 0);
   assert.equal(result.warnings.length, 0);
-  assert.equal(result.checked.skills, 5);
+  assert.equal(result.checked.skills, 6);
 });
 
 test('validate: missing description and broken link fail', async () => {

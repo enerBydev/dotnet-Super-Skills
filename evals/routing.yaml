@@ -26,3 +26,7 @@ cases:
     expect: dotnet-testing
   - prompt: "Is .NET 10 the LTS release or should I target .NET 11 STS?"
     expect: dotnet
+  - prompt: "How do I navigate with GoToAsync and pass a query parameter in a .NET MAUI Shell app?"
+    expect: dotnet-maui
+  - prompt: "My .NET MAUI CollectionView scrolls slowly on Android and the XAML bindings are not compiled"
+    expect: dotnet-maui

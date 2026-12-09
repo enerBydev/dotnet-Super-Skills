@@ -1,0 +1,22 @@
+# Golden QA for dotnet-maui.
+cases:
+  - skill: dotnet-maui
+    question: How do I navigate to a detail page and pass data in a Shell app?
+    must_include:
+      - "Routing.RegisterRoute"
+      - "GoToAsync"
+      - "IQueryAttributable"
+      - "ShellNavigationQueryParameters"
+    sources:
+      - https://learn.microsoft.com/dotnet/maui/fundamentals/shell/navigation
+
+  - skill: dotnet-maui
+    question: Why do my bindings fail after enabling trimming or Native AOT?
+    must_include:
+      - "x:DataType"
+      - "compiled bindings"
+      - "IQueryAttributable"
+      - "TrimMode"
+    sources:
+      - https://learn.microsoft.com/dotnet/maui/fundamentals/data-binding/compiled-bindings
+      - https://learn.microsoft.com/dotnet/maui/deployment/trimming

@@ -9,6 +9,7 @@ let skill = 'dotnet';
 if (/ef core/i.test(text)) skill = 'dotnet-efcore';
 else if (/xunit/i.test(text)) skill = 'dotnet-testing';
 else if (/middleware|asp\.net/i.test(text)) skill = 'dotnet-aspnetcore';
+else if (/maui|collectionview|gotoasync|xaml/i.test(text)) skill = 'dotnet-maui';
 else if (/async|deadlock|ioptions|dependency/i.test(text)) skill = 'dotnet-core';
 else if (/lts|sts/i.test(text)) skill = 'dotnet';
 process.stdout.write(`${skill}\n`);
