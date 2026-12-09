@@ -78,7 +78,7 @@ description: >                # obligatorio, triggers EN/ES
   ...
 metadata:
   tech: [efcore]
-  versions: ["8.0", "9.0", "10.0", "11.0"]
+  versions: ["10.0", "11.0"]
   last_synced: "2026-12-08"
   license: CC-BY-4.0
 ```
