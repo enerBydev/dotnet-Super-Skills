@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { appendFileSync, mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
@@ -39,12 +39,17 @@ export function createLogger(command, { stream = process.stderr, runId = process
         ...extra,
       };
     },
-    /** Persist this run's records as JSONL. Returns the file path. */
+    /**
+     * Persist this run's records as JSONL. The file is deterministic per run
+     * and command (`<runId>-<command>.jsonl`) and is truncated on every flush,
+     * so reusing DOTNET_SKILLS_RUN_ID never appends duplicate records. Returns
+     * the file path.
+     */
     flush(traceDir) {
       if (!traceDir) return null;
       mkdirSync(traceDir, { recursive: true });
-      const file = join(traceDir, `${id}.jsonl`);
-      appendFileSync(file, records.map((record) => JSON.stringify(record)).join('\n') + '\n');
+      const file = join(traceDir, `${id}-${command}.jsonl`);
+      writeFileSync(file, records.map((record) => JSON.stringify(record)).join('\n') + '\n');
       return file;
     },
   };
