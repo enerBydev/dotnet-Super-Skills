@@ -9,8 +9,6 @@ metadata:
   tech:
     - dotnet
   versions:
-    - "8.0"
-    - "9.0"
     - "10.0"
     - "11.0"
   last_synced: "2026-12-08"
@@ -28,9 +26,11 @@ the task needs them.
 - Read `<TargetFramework>`/`<TargetFrameworks>` from the `.csproj` - it decides
   which APIs exist.
 - Version matrix (see the project `shared/versions.yaml`, refreshed from the
-  official support policy): .NET 8 and 9 are EOL, .NET 10 is the current LTS,
-  .NET 11 is the current STS. If the project targets an EOL version, say so and
-  propose an upgrade path.
+  official support policy): supported versions are .NET 10 (LTS) and .NET 11
+  (STS). .NET 8 and 9 reached end of support on 2026-11-10: if the project
+  targets them, say they are EOL, give upgrade-first guidance and only then
+  answer. Distinguish "supported" from "technically applicable": the material
+  may still apply to 8/9, but that is not support.
 - Never invent package versions: verify with `dotnet list package --outdated`
   or https://www.nuget.org.
 

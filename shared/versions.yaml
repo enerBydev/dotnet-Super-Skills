@@ -3,7 +3,6 @@
 # verified_at = when a human/agent last checked the official policy page.
 # policy_last_updated = "Last updated" date shown on that page.
 
-as_of: "2026-12-08"
 verified_at: "2026-12-08"
 policy_last_updated: "2026-11-10"
 policy_url: https://dotnet.microsoft.com/platform/support/policy/dotnet-core

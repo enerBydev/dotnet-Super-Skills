@@ -69,6 +69,7 @@ export async function run(ctx) {
   // --- skills ---------------------------------------------------------------
   const skills = loadSkills(root);
   if (skills.length === 0) err('skills/', 'no skills found');
+  const eolDeclarations = [];
   for (const skill of skills) {
     const rel = `skills/${skill.name}/SKILL.md`;
     if (skill.data.name !== skill.name) err(rel, `front matter name "${skill.data.name}" must match directory "${skill.name}"`);
@@ -83,7 +84,7 @@ export async function run(ctx) {
       if (!knownVersions.has(String(version))) err(rel, `unknown .NET version ${version}`);
     }
     const eolDeclared = [].concat(skill.data.metadata?.versions ?? []).map(String).filter((version) => eolVersions.has(version));
-    if (eolDeclared.length > 0) warn(rel, `declares EOL version(s) ${eolDeclared.join(', ')} (see shared/versions.yaml)`);
+    if (eolDeclared.length > 0) eolDeclarations.push({ skill: skill.name, versions: eolDeclared });
     let total = tokens;
     for (const reference of skill.references) {
       const rtokens = estimateTokens(reference.raw);
@@ -108,6 +109,10 @@ export async function run(ctx) {
     }
     metrics.gauge(`tokens.${skill.name}.total`, total);
     if (total > LIMITS.total) err(rel, `skill total budget exceeded (${total} > ${LIMITS.total})`);
+  }
+  if (eolDeclarations.length > 0) {
+    const detail = eolDeclarations.map((item) => `${item.skill} (${item.versions.join(', ')})`).join('; ');
+    warn('skills/', `declares EOL .NET version(s): ${detail}; upgrade-first guidance, not support (see shared/versions.yaml)`);
   }
 
   // Router must point to every sibling skill.
