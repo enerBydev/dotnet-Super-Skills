@@ -24,9 +24,16 @@ export async function run(ctx) {
   rmSync(paths.normalized, { recursive: true, force: true });
   mkdirSync(paths.normalized, { recursive: true });
 
-  const index = { generatedAt: new Date().toISOString(), sources: {}, totals: { files: 0, bytes: 0, filtered: 0, duplicates: 0 } };
+  const index = {
+    generatedAt: new Date().toISOString(),
+    sources: {},
+    duplicates: [],
+    totals: { files: 0, bytes: 0, filtered: 0, duplicates: 0 },
+  };
   const targetVersion = args.version ? String(args.version) : null;
-  const seenDigests = new Set();
+  // Dedupe is only safe within one source and one moniker range: identical
+  // bodies from different sources/tech must all be kept.
+  const seenDigests = new Map();
   if (!existsSync(paths.raw)) {
     log.warn('build.no_raw', { msg: 'no ingested docs yet; run "node tools/cli.mjs ingest" first' });
     writeFileSync(join(paths.cache, 'index.json'), JSON.stringify(index, null, 2) + '\n');
@@ -71,11 +78,15 @@ export async function run(ctx) {
       if (monikerRange) front.moniker_range = monikerRange;
       const rendered = stringifyFrontmatter(front, clean);
       const digest = sha256(clean);
-      if (seenDigests.has(digest)) {
+      const dedupeKey = `${sourceId}\u0000${monikerRange ?? ''}\u0000${digest}`;
+      const duplicateOf = seenDigests.get(dedupeKey);
+      if (duplicateOf) {
         index.totals.duplicates++;
+        index.duplicates.push({ source: sourceId, path: rel, duplicate_of: duplicateOf });
+        log.info('build.duplicate', { msg: `${sourceId}/${rel}: duplicate of ${duplicateOf}` });
         continue;
       }
-      seenDigests.add(digest);
+      seenDigests.set(dedupeKey, rel);
       const outPath = join(paths.normalized, sourceId, rel);
       mkdirSync(dirname(outPath), { recursive: true });
       writeFileSync(outPath, rendered);
