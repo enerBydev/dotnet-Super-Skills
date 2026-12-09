@@ -1,0 +1,31 @@
+# Golden QA for dotnet-ai: one case per reference.
+cases:
+  - skill: dotnet-ai
+    question: How do I train, cross-validate and serve an ML.NET model?
+    must_include:
+      - "TrainTestSplit"
+      - "CrossValidate"
+      - "AppendCacheCheckpoint"
+      - "PredictionEnginePool"
+    sources:
+      - https://learn.microsoft.com/dotnet/machine-learning/how-to-guides/train-machine-learning-model-cross-validation-ml-net
+
+  - skill: dotnet-ai
+    question: How do I call a chat model and add middleware with Microsoft.Extensions.AI?
+    must_include:
+      - "GetResponseAsync"
+      - "ChatClientBuilder"
+      - "UseFunctionInvocation"
+      - "IEmbeddingGenerator"
+    sources:
+      - https://learn.microsoft.com/dotnet/ai/ichatclient
+
+  - skill: dotnet-ai
+    question: How do I define a Semantic Kernel plugin and let the model call it?
+    must_include:
+      - "KernelFunction"
+      - "AddFromType"
+      - "FunctionChoiceBehavior.Auto"
+      - "KernelArguments"
+    sources:
+      - https://learn.microsoft.com/semantic-kernel/concepts/plugins/adding-native-plugins

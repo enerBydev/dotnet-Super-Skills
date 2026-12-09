@@ -26,3 +26,7 @@ cases:
     expect: dotnet-testing
   - prompt: "Is .NET 10 the LTS release or should I target .NET 11 STS?"
     expect: dotnet
+  - prompt: "Train a regression model with MLContext in ML.NET: split with TrainTestSplit, evaluate RSquared and save the model"
+    expect: dotnet-ai
+  - prompt: "Register IChatClient in DI and enable automatic function calling with Semantic Kernel plugins"
+    expect: dotnet-ai

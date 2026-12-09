@@ -64,7 +64,7 @@ test('report --check: metrics within the baseline pass', async () => {
 test('report --check: metrics over the baseline fail with one violation each', async () => {
   const root = sandbox();
   writeMetrics(root, {
-    validate: { errors: 1, warnings: 2, 'tokens.dotnet.total': 9000, 'tokens.dotnet-core.total': 5000 },
+    validate: { errors: 1, warnings: 2, 'tokens.dotnet.total': 15000, 'tokens.dotnet-core.total': 8000 },
     evaluate: { routing_accuracy: 0.5, golden_cases: 7, golden_passed: 5 },
     trace: { unmatched_sources: 2 },
   });
@@ -76,7 +76,7 @@ test('report --check: metrics over the baseline fail with one violation each', a
   for (const metric of ['validate.errors', 'validate.warnings', 'eval.routing_accuracy', 'eval.golden_failures', 'trace.unmatched_sources', 'tokens.total']) {
     assert.ok(violated.includes(metric), `expected a violation for ${metric}`);
   }
-  assert.equal(check.metrics['tokens.total'].value, 14000);
+  assert.equal(check.metrics['tokens.total'].value, 23000);
   assert.equal(check.metrics['eval.golden_failures'].value, 2);
   const health = readFileSync(join(root, 'reports/health.md'), 'utf8');
   assert.match(health, /Gate: FAIL \(6 violation\(s\)\)/);

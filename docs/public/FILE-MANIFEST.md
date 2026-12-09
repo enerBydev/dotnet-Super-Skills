@@ -42,6 +42,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `docs/public/PROVENANCE.md` | origen de la documentación y licencias | auditabilidad legal | `node tools/cli.mjs trace --verify` |
 | `docs/public/FILE-MANIFEST.md` | este inventario | demuestra función y existencia de cada archivo | `node tools/cli.mjs audit` |
 | `docs/internal/` | notas internas en submódulo privado | separa audiencias y permisos | `git submodule status` |
+| `evals/golden-qa/dotnet-ai.yaml` | hechos mínimos que la skill de IA debe contener (ML.NET, MEAI, Semantic Kernel) | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-aspnetcore.yaml` | hechos mínimos que la skill web debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-core.yaml` | idem para C#/BCL | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-efcore.yaml` | idem para EF Core | regresión factual | `node tools/cli.mjs eval` |
@@ -53,6 +54,10 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `shared/sources.yaml` | registro de fuentes del ecosistema .NET | procedencia central | `node tools/cli.mjs validate` |
 | `shared/versions.yaml` | matriz LTS/STS/EOL | evita responder con versiones muertas | `node tools/cli.mjs validate` |
 | `skills/dotnet/SKILL.md` | router: fija TFM/versión y decide qué skill cargar | punto de entrada único | `node tools/cli.mjs validate` |
+| `skills/dotnet-ai/SKILL.md` | dueña de ML.NET, Microsoft.Extensions.AI y Semantic Kernel | evita solape con core y aspnetcore | `node tools/cli.mjs validate` |
+| `skills/dotnet-ai/references/ml-dotnet.md` | MLContext, pipelines, evaluación, guardado, AutoML y ONNX | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-ai/references/microsoft-extensions-ai.md` | IChatClient, IEmbeddingGenerator, middleware y DI | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-ai/references/semantic-kernel.md` | Kernel, plugins, function calling, filtros, vector stores y agentes | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-core/SKILL.md` | dueño de C#, BCL, DI y hosting | evita solape de temas | `node tools/cli.mjs validate` |
 | `skills/dotnet-core/references/async-await.md` | async correcto, cancellation y deadlocks | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-core/references/dependency-injection.md` | lifetimes, options, HttpClient y scopes | material cargable bajo demanda | `node tools/cli.mjs eval` |
