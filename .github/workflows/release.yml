@@ -20,6 +20,16 @@ jobs:
         with:
           node-version: 22
 
+      - name: Guard tag against package.json version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          expected="v${version}"
+          if [ "${GITHUB_REF_NAME}" != "${expected}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match package version (expected ${expected})"
+            exit 1
+          fi
+          echo "tag ${GITHUB_REF_NAME} matches package version ${version}"
+
       - name: Verify
         run: |
           npm test
