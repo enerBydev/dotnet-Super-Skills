@@ -26,3 +26,7 @@ cases:
     expect: dotnet-testing
   - prompt: "Is .NET 10 the LTS release or should I target .NET 11 STS?"
     expect: dotnet
+  - prompt: "My SignalR hub clients keep disconnecting: how do I tune keepalive and enable automatic reconnect?"
+    expect: dotnet-signalr
+  - prompt: "SignalR groups and authorization: how do I protect a hub with [Authorize] and send a message to one user?"
+    expect: dotnet-signalr

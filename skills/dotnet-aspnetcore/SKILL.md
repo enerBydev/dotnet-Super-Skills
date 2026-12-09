@@ -3,7 +3,7 @@ name: dotnet-aspnetcore
 description: >
   ASP.NET Core web development: minimal APIs, middleware pipeline order, hosting,
   routing, model binding, validation, authentication/authorization, OpenAPI, and
-  Blazor/SignalR entry points. Úsala para Program.cs, WebApplication, endpoints,
+  Blazor entry points. Úsala para Program.cs, WebApplication, endpoints,
   middleware, controllers, configuración web y errores de pipeline HTTP.
 metadata:
   tech:
@@ -22,7 +22,8 @@ metadata:
 - Minimal APIs, controllers, routing, binding and validation.
 - Middleware order, hosting, configuration, environments.
 - Authentication/authorization wiring, OpenAPI, static assets.
-- Entry points for Blazor and SignalR (dedicated skills planned).
+- Entry points for Blazor (dedicated skill planned); SignalR is owned by
+  `dotnet-signalr`.
 
 ## Checklist
 

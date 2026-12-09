@@ -45,6 +45,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `evals/golden-qa/dotnet-aspnetcore.yaml` | hechos mínimos que la skill web debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-core.yaml` | idem para C#/BCL | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-efcore.yaml` | idem para EF Core | regresión factual | `node tools/cli.mjs eval` |
+| `evals/golden-qa/dotnet-signalr.yaml` | hechos mínimos que la skill SignalR debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-testing.yaml` | idem para xUnit | regresión factual | `node tools/cli.mjs eval` |
 | `evals/routing.yaml` | casos prompt→skill y umbral mínimo | mide la calidad de las descripciones | `node tools/cli.mjs eval` |
 | `shared/glossary.md` | equivalencias EN→ES de terminología | consistencia de redacción | revisión manual |
@@ -62,6 +63,10 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-efcore/SKILL.md` | dueño de EF Core | evita solape con core | `node tools/cli.mjs validate` |
 | `skills/dotnet-efcore/references/migrations.md` | migraciones y despliegue a producción | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-efcore/references/query-performance.md` | N+1, tracking, split queries y bulk | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-signalr/SKILL.md` | dueño de SignalR: hubs, clientes, auth, escala y reconexión | evita solape con aspnetcore | `node tools/cli.mjs validate` |
+| `skills/dotnet-signalr/references/hubs-and-clients.md` | hubs, `IHubContext`, clientes .NET/JS y streaming | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-signalr/references/auth-and-groups.md` | autenticación, autorización, identidad y grupos | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-signalr/references/scale-and-reliability.md` | backplane, sticky sessions, reconexión, keepalive y límites | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-testing/SKILL.md` | dueño del testing con xUnit | evita solape con efcore | `node tools/cli.mjs validate` |
 | `skills/dotnet-testing/references/xunit.md` | facts/theories/fixtures/paralelismo | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `test/helpers.mjs` | sandboxes, contexto de comando y captura de exit codes | evita duplicación en la suite | usado por `npm test` |

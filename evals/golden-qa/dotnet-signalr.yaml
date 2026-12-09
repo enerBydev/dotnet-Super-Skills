@@ -1,0 +1,23 @@
+# Golden QA for dotnet-signalr.
+cases:
+  - skill: dotnet-signalr
+    question: How do I scale SignalR across multiple servers?
+    must_include:
+      - "sticky sessions"
+      - "Azure SignalR Service"
+      - "Redis backplane"
+      - "SkipNegotiation"
+    sources:
+      - https://learn.microsoft.com/aspnet/core/signalr/scale
+      - https://learn.microsoft.com/aspnet/core/signalr/redis-backplane
+
+  - skill: dotnet-signalr
+    question: How do I authorize a SignalR hub and manage group membership?
+    must_include:
+      - "[Authorize]"
+      - "IUserIdProvider"
+      - "AddToGroupAsync"
+      - "access_token"
+    sources:
+      - https://learn.microsoft.com/aspnet/core/signalr/authn-and-authz
+      - https://learn.microsoft.com/aspnet/core/signalr/groups
