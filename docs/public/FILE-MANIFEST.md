@@ -66,6 +66,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/helpers.mjs` | sandboxes, contexto de comando y captura de exit codes | evita duplicación en la suite | usado por `npm test` |
 | `test/adapters.test.mjs` | prueba generación por harness y frontmatters | demuestra portabilidad | `npm test` |
 | `test/audit.test.mjs` | prueba detección de archivos faltantes/sobrantes | demuestra el control del manifiesto | `npm test` |
+| `test/citation.test.mjs` | prueba que CITATION.cff no derive de package.json | mantiene la citación alineada con el release | `npm test` |
 | `test/e2e.test.mjs` | ejecuta validate/eval/trace sobre el repo real | demuestra el pipeline completo | `npm test` |
 | `test/eval.test.mjs` | prueba routing y regresión golden | demuestra que un hecho eliminado falla | `npm test` |
 | `test/ingest-build.test.mjs` | prueba copia incremental, includes y normalización | demuestra la entrada de datos | `npm test` |
