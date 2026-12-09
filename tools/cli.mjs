@@ -38,7 +38,7 @@ Commands:
   trace       Provenance chain per reference (--skill name, --json, --verify)
   audit       Verify docs/public/FILE-MANIFEST.md against the repository
   report      Aggregate everything into reports/health.md (--check enforces shared/metrics-baseline.json)
-  pipeline    Run build,validate,eval,trace,adapters,audit,report sequentially (--steps a,b,c)
+  pipeline    Run build,validate,eval,trace,adapters,audit,report sequentially (--steps a,b,c; report runs with --check)
   help        Show this help
 `;
 
@@ -49,7 +49,8 @@ function runPipeline(root, args) {
     .filter(Boolean);
   for (const step of steps) {
     console.error(`\n==> pipeline: ${step}`);
-    const child = spawnSync(process.execPath, [join(root, 'tools', 'cli.mjs'), step], { stdio: 'inherit', cwd: root, env: process.env });
+    const extra = step === 'report' ? ['--check'] : [];
+    const child = spawnSync(process.execPath, [join(root, 'tools', 'cli.mjs'), step, ...extra], { stdio: 'inherit', cwd: root, env: process.env });
     if (child.status !== 0) {
       console.error(`pipeline: step "${step}" failed`);
       process.exitCode = 1;
