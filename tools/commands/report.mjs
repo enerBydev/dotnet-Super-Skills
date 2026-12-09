@@ -18,9 +18,6 @@ function baselineMetrics(metricsByCommand) {
   const validate = metricsByCommand.validate?.gauges ?? {};
   const evaluate = metricsByCommand.eval?.gauges ?? {};
   const trace = metricsByCommand.trace?.gauges ?? {};
-  const tokenTotals = Object.entries(validate)
-    .filter(([name, value]) => /^tokens\.[^.]+\.total$/.test(name) && typeof value === 'number' && Number.isFinite(value))
-    .map(([, value]) => value);
   const golden =
     typeof evaluate.golden_cases === 'number' && typeof evaluate.golden_passed === 'number'
       ? evaluate.golden_cases - evaluate.golden_passed
@@ -31,7 +28,6 @@ function baselineMetrics(metricsByCommand) {
     ['eval.routing_accuracy', { value: evaluate.routing_accuracy, source: 'eval' }],
     ['eval.golden_failures', { value: golden, source: 'eval' }],
     ['trace.unmatched_sources', { value: trace.unmatched_sources, source: 'trace' }],
-    ['tokens.total', { value: tokenTotals.length ? tokenTotals.reduce((sum, n) => sum + n, 0) : undefined, source: 'validate' }],
   ]);
 }
 

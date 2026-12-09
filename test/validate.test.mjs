@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { appendFileSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as validate from '../tools/commands/validate.mjs';
 import { REPO_ROOT, ctx, exitCodeOf, tempDir } from './helpers.mjs';
@@ -23,7 +23,9 @@ test('validate: the real skills pass with no errors', async () => {
   assert.equal(code, 0);
   assert.equal(result.errors.length, 0);
   assert.equal(result.warnings.length, 0);
-  assert.equal(result.checked.skills, 6);
+  const expectedSkills = readdirSync(join(REPO_ROOT, 'skills'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(join(REPO_ROOT, 'skills', entry.name, 'SKILL.md'))).length;
+  assert.equal(result.checked.skills, expectedSkills);
 });
 
 test('validate: missing description and broken link fail', async () => {

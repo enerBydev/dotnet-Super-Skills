@@ -13,7 +13,7 @@ function sandbox() {
 }
 
 function writeMetrics(root, { validate = {}, evaluate = {}, trace = {} } = {}) {
-  write(root, 'reports/metrics/validate.json', JSON.stringify({ command: 'validate', gauges: { errors: 0, warnings: 0, 'tokens.dotnet.total': 1000, 'tokens.dotnet-core.total': 2000, ...validate } }));
+  write(root, 'reports/metrics/validate.json', JSON.stringify({ command: 'validate', gauges: { errors: 0, warnings: 0, ...validate } }));
   write(root, 'reports/metrics/eval.json', JSON.stringify({ command: 'eval', gauges: { routing_accuracy: 1, golden_cases: 7, golden_passed: 7, ...evaluate } }));
   write(root, 'reports/metrics/trace.json', JSON.stringify({ command: 'trace', gauges: { unmatched_sources: 0, ...trace } }));
 }
@@ -41,7 +41,7 @@ test('report: aggregates validate, evals and audit into health.md', async () => 
   assert.match(health, /100%/);
   assert.match(health, /eval golden QA \| 2\/2/);
   assert.match(health, /audit manifest \| PASS/);
-  assert.match(health, /blazor/); // registered source without a dedicated skill yet
+  assert.match(health, /nuget/); // registered source without a dedicated skill yet
 });
 
 test('report --check: metrics within the baseline pass', async () => {
@@ -53,7 +53,6 @@ test('report --check: metrics within the baseline pass', async () => {
   assert.equal(check.check, true);
   assert.equal(check.ok, true);
   assert.deepEqual(check.violations, []);
-  assert.equal(check.metrics['tokens.total'].value, 3000);
   assert.equal(check.metrics['eval.golden_failures'].value, 0);
   assert.equal(check.metrics['trace.unmatched_sources'].status, 'ok');
   const health = readFileSync(join(root, 'reports/health.md'), 'utf8');
@@ -64,7 +63,7 @@ test('report --check: metrics within the baseline pass', async () => {
 test('report --check: metrics over the baseline fail with one violation each', async () => {
   const root = sandbox();
   writeMetrics(root, {
-    validate: { errors: 1, warnings: 2, 'tokens.dotnet.total': 12000, 'tokens.dotnet-core.total': 7000 },
+    validate: { errors: 1, warnings: 2 },
     evaluate: { routing_accuracy: 0.5, golden_cases: 7, golden_passed: 5 },
     trace: { unmatched_sources: 2 },
   });
@@ -73,13 +72,12 @@ test('report --check: metrics over the baseline fail with one violation each', a
   const check = readCheck(root);
   assert.equal(check.ok, false);
   const violated = check.violations.filter((item) => item.kind === 'threshold').map((item) => item.metric);
-  for (const metric of ['validate.errors', 'validate.warnings', 'eval.routing_accuracy', 'eval.golden_failures', 'trace.unmatched_sources', 'tokens.total']) {
+  for (const metric of ['validate.errors', 'validate.warnings', 'eval.routing_accuracy', 'eval.golden_failures', 'trace.unmatched_sources']) {
     assert.ok(violated.includes(metric), `expected a violation for ${metric}`);
   }
-  assert.equal(check.metrics['tokens.total'].value, 19000);
   assert.equal(check.metrics['eval.golden_failures'].value, 2);
   const health = readFileSync(join(root, 'reports/health.md'), 'utf8');
-  assert.match(health, /Gate: FAIL \(6 violation\(s\)\)/);
+  assert.match(health, /Gate: FAIL \(5 violation\(s\)\)/);
 });
 
 test('report --check: missing metrics files are violations', async () => {

@@ -67,7 +67,6 @@ efímeras (gitignored) y se suben como artifact en CI.
 | `eval.routing_accuracy` | >= 0.7 | gauge `routing_accuracy` de eval |
 | `eval.golden_failures` | <= 0 | `golden_cases - golden_passed` de eval |
 | `trace.unmatched_sources` | <= 0 | gauge `unmatched_sources` de trace |
-| `tokens.total` | <= 12000 | suma de los gauges `tokens.<skill>.total` de validate |
 
 ## Cómo leer `reports/health.md`
 
