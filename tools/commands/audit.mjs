@@ -3,6 +3,18 @@ import { join } from 'node:path';
 import { listFiles } from '../lib/manifest.mjs';
 import { repoPaths } from '../lib/repo.mjs';
 
+/** Submodule paths declared in .gitmodules: their directories may be absent until initialized. */
+function declaredSubmodules(root) {
+  const gitmodules = join(root, '.gitmodules');
+  if (!existsSync(gitmodules)) return new Set();
+  const paths = new Set();
+  for (const line of readFileSync(gitmodules, 'utf8').split('\n')) {
+    const match = /^\s*path\s*=\s*(.+?)\s*$/.exec(line);
+    if (match) paths.add(match[1].replace(/\/+$/, ''));
+  }
+  return paths;
+}
+
 /**
  * Enforce that docs/public/FILE-MANIFEST.md and the repository cannot lie to
  * each other: every tracked file is listed and every listed path exists.
@@ -12,6 +24,7 @@ export async function run(ctx) {
   const paths = repoPaths(root);
   const manifestPath = join(paths.publicDocs, 'FILE-MANIFEST.md');
   if (!existsSync(manifestPath)) throw new Error('docs/public/FILE-MANIFEST.md missing');
+  const submodules = declaredSubmodules(root);
 
   const rows = [];
   for (const line of readFileSync(manifestPath, 'utf8').split('\n')) {
@@ -29,7 +42,8 @@ export async function run(ctx) {
     listed.add(row.file);
     if (row.cells.filter(Boolean).length < 3) problems.push(`row without purpose/reason/validation: ${row.file}`);
     if (row.file.endsWith('/')) {
-      if (!existsSync(join(root, row.file))) problems.push(`directory does not exist: ${row.file}`);
+      const dir = row.file.replace(/\/+$/, '');
+      if (!existsSync(join(root, dir)) && !submodules.has(dir)) problems.push(`directory does not exist: ${row.file}`);
       continue;
     }
     if (!existsSync(join(root, row.file))) problems.push(`listed file does not exist: ${row.file}`);
