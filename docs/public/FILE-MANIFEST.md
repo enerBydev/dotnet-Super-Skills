@@ -80,6 +80,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/report.test.mjs` | prueba la agregación en `health.md` | demuestra el dashboard | `npm test` |
 | `test/retry.test.mjs` | prueba backoff exponencial y agotamiento | demuestra la resiliencia de red | `npm test` |
 | `test/source-lock.test.mjs` | prueba que el lock no cambia sin commit nuevo | demuestra el fix del PR falso | `npm test` |
+| `test/workflows.test.mjs` | prueba que refresh tiene concurrencia sin cancelar runs en curso | evita carreras sobre el lock y la rama de drift | `npm test` |
 | `test/fixtures/docs-repo/aspnetcore/signalr/hubs.md` | página simulada de docs con include y moniker | fixture de ingesta | `test/ingest-build.test.mjs` |
 | `test/fixtures/docs-repo/aspnetcore/signalr/includes/intro.md` | include DocFX | fixture de resolución | `test/ingest-build.test.mjs` |
 | `test/fixtures/docs-repo/aspnetcore/signalr/notes.txt` | archivo no-Markdown | demuestra que se ignora | `test/ingest-build.test.mjs` |
