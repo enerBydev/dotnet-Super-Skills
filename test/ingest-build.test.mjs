@@ -29,6 +29,22 @@ sources:
   return root;
 }
 
+function addLocalSource(root, id, dir, tech) {
+  const file = join(root, 'shared/sources.yaml');
+  const entry = `  - id: ${id}
+    title: Fixture docs (${id})
+    kind: local
+    url: ./${dir}
+    public_url: https://learn.microsoft.com/dotnet/
+    tech:
+      - ${tech}
+    license: MIT
+    cadence: per-commit
+    ingest: true
+`;
+  writeFileSync(file, readFileSync(file, 'utf8') + entry);
+}
+
 test('ingest -> build: incremental copy, include resolution and index', async () => {
   const root = sandbox();
 
@@ -69,11 +85,38 @@ test('build: filters by moniker and deduplicates identical content', async () =>
   const filtered = JSON.parse(readFileSync(join(root, '.cache/index.json'), 'utf8'));
   assert.equal(filtered.totals.filtered, 2); // legacy.md + legacy-copy.md are < 9.0
   assert.equal(filtered.sources.fixture.files, 2);
+  assert.deepEqual(filtered.duplicates, []);
 
   await exitCodeOf(() => build.run(ctx(root)));
   const deduped = JSON.parse(readFileSync(join(root, '.cache/index.json'), 'utf8'));
   assert.equal(deduped.totals.duplicates, 1);
   assert.equal(deduped.sources.fixture.files, 3);
+  assert.equal(deduped.duplicates.length, 1);
+  const [duplicate] = deduped.duplicates;
+  assert.equal(duplicate.source, 'fixture');
+  assert.deepEqual(
+    [duplicate.path, duplicate.duplicate_of].sort(),
+    ['aspnetcore/signalr/legacy-copy.md', 'aspnetcore/signalr/legacy.md'],
+  );
+});
+
+test('build: keeps identical content from different sources', async () => {
+  const root = sandbox();
+  cpSync(join(root, 'docs-fixture'), join(root, 'docs-fixture-b'), { recursive: true });
+  addLocalSource(root, 'fixture-b', 'docs-fixture-b', 'dotnet-aspnetcore');
+
+  await exitCodeOf(() => ingest.run(ctx(root, { offline: true })));
+  await exitCodeOf(() => build.run(ctx(root)));
+
+  const index = JSON.parse(readFileSync(join(root, '.cache/index.json'), 'utf8'));
+  assert.equal(index.totals.duplicates, 0);
+  assert.deepEqual(index.duplicates, []);
+  assert.equal(index.sources.fixture.files, 3);
+  assert.equal(index.sources['fixture-b'].files, 3);
+  assert.equal(index.totals.files, 6);
+  for (const source of ['fixture', 'fixture-b']) {
+    assert.ok(existsSync(join(root, `.cache/normalized/${source}/aspnetcore/signalr/hubs.md`)));
+  }
 });
 
 test('ingest: unknown source fails and offline skips network sources', async () => {
