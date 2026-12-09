@@ -12,16 +12,21 @@ Cada pilar es un comando con artefactos, no una intención.
 
 ## Trazas
 
-Cada ejecución del CLI genera un `runId` y escribe JSONL en
-`reports/traces/<runId>.jsonl`:
+Cada ejecución del CLI genera un `runId` (o reutiliza `DOTNET_SKILLS_RUN_ID`) y
+escribe JSONL en `reports/traces/<runId>-<command>.jsonl`:
 
 ```json
 {"ts":"2026-12-08T10:00:00.000Z","runId":"...","command":"validate","level":"info","event":"validate.summary","msg":"0 errors, 5 warnings, 5 skills"}
 ```
 
 Campos: `ts`, `runId`, `command`, `level` (`debug|info|warn|error`), `event`,
-`msg` y datos específicos (`durationMs`, etc.). Las trazas son efímeras
-(gitignored) y se suben como artifact en CI.
+`msg` y datos específicos (`durationMs`, etc.). El nombre del archivo es
+determinista por ejecución y comando, y cada `flush` **trunca** el archivo en
+lugar de hacer append: repetir un comando con el mismo `runId` no duplica
+registros (queda la última ejecución), mientras que comandos distintos con el
+mismo `runId` generan archivos separados que se correlacionan por `runId`. Para
+conservar histórico de varias ejecuciones, usa `runId` distintos. Las trazas son
+efímeras (gitignored) y se suben como artifact en CI.
 
 ## Métricas
 

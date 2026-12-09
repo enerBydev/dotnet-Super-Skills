@@ -1,21 +1,66 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { createLogger } from '../tools/lib/logger.mjs';
 import { createMetrics } from '../tools/lib/metrics.mjs';
 import { tempDir } from './helpers.mjs';
+
+function readLines(file) {
+  return readFileSync(file, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+}
 
 test('logger: emits a JSONL trace with runId and command', () => {
   const dir = tempDir('trace-');
   const log = createLogger('unit', { stream: null, runId: 'run-1' });
   log.info('step', { msg: 'hello' });
   const file = log.flush(dir);
-  const lines = readFileSync(file, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+  const lines = readLines(file);
   assert.equal(lines[0].runId, 'run-1');
   assert.equal(lines[0].command, 'unit');
   assert.equal(lines[0].event, 'step');
   assert.equal(lines[0].level, 'info');
+});
+
+test('logger: reusing a runId for the same command does not append duplicates', () => {
+  const dir = tempDir('trace-');
+  const first = createLogger('unit', { stream: null, runId: 'run-dup' });
+  first.info('step.one');
+  first.flush(dir);
+  const second = createLogger('unit', { stream: null, runId: 'run-dup' });
+  second.info('step.two');
+  const file = second.flush(dir);
+  const lines = readLines(file);
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].event, 'step.two');
+});
+
+test('logger: the same runId across commands writes one file per command', () => {
+  const dir = tempDir('trace-');
+  const validate = createLogger('validate', { stream: null, runId: 'run-shared' });
+  validate.info('validate.done');
+  const validateFile = validate.flush(dir);
+  const evaluate = createLogger('eval', { stream: null, runId: 'run-shared' });
+  evaluate.info('eval.done');
+  const evaluateFile = evaluate.flush(dir);
+  assert.notEqual(validateFile, evaluateFile);
+  assert.equal(basename(validateFile), 'run-shared-validate.jsonl');
+  assert.equal(basename(evaluateFile), 'run-shared-eval.jsonl');
+  const validateLines = readLines(validateFile);
+  const evaluateLines = readLines(evaluateFile);
+  assert.equal(validateLines[0].command, 'validate');
+  assert.equal(evaluateLines[0].command, 'eval');
+  assert.equal(validateLines[0].runId, evaluateLines[0].runId);
+});
+
+test('logger: generates a runId when none is provided', () => {
+  const dir = tempDir('trace-');
+  const log = createLogger('unit', { stream: null });
+  log.info('step');
+  const file = log.flush(dir);
+  assert.ok(log.runId.length > 0);
+  assert.equal(basename(file), `${log.runId}-unit.jsonl`);
+  assert.equal(readLines(file)[0].runId, log.runId);
 });
 
 test('metrics: counters, gauges, aggregated timings and save', () => {
