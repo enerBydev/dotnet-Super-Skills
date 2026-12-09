@@ -3,7 +3,7 @@ name: dotnet
 description: >
   Entry point for any .NET task. Pins the target framework and routes to the right
   stack skill (core, ASP.NET Core, Blazor, EF Core, SignalR, testing, AI, and
-  future MAUI, NuGet, Aspire). Úsala para cualquier trabajo con .NET, C#, un
+  future NuGet, Aspire). Úsala para cualquier trabajo con .NET, C#, un
   .csproj/.sln, elegir versión LTS/STS o decidir qué skill cargar.
 metadata:
   tech:
@@ -44,12 +44,12 @@ the task needs them.
 | EF Core: DbContext, migrations, LINQ to database, N+1, providers, seeding | `dotnet-efcore` |
 | SignalR: hubs, clients, groups, hub auth, streaming, scale-out, reconnect | `dotnet-signalr` |
 | xUnit, fixtures, theories, integration tests, Testcontainers, dotnet test | `dotnet-testing` |
+| .NET MAUI: XAML/MVVM, Shell navigation, DI, handlers, CollectionView, trimming/AOT, mobile deployment | `dotnet-maui` |
 | ML.NET, Microsoft.Extensions.AI, IChatClient, embeddings, Semantic Kernel, plugins, function calling, agents | `dotnet-ai` |
 
 ## 3. No dedicated skill yet (say it, don't fake it)
 
-`dotnet-maui`, `dotnet-nuget` and `dotnet-aspire` are on the roadmap (see the
-project docs).
+`dotnet-nuget` and `dotnet-aspire` are on the roadmap (see the project docs).
 For those topics, use the official documentation at
 https://learn.microsoft.com/dotnet/ and be explicit about what you did not verify.
 

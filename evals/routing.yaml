@@ -38,3 +38,7 @@ cases:
     expect: dotnet-ai
   - prompt: "Register IChatClient in DI and enable automatic function calling with Semantic Kernel plugins"
     expect: dotnet-ai
+  - prompt: "How do I navigate with GoToAsync and pass a query parameter in a .NET MAUI Shell app?"
+    expect: dotnet-maui
+  - prompt: "My .NET MAUI CollectionView scrolls slowly on Android and the XAML bindings are not compiled"
+    expect: dotnet-maui

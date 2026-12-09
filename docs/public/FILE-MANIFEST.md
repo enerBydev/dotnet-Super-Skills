@@ -49,6 +49,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `evals/golden-qa/dotnet-efcore.yaml` | idem para EF Core | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-signalr.yaml` | hechos mínimos que la skill SignalR debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-testing.yaml` | idem para xUnit | regresión factual | `node tools/cli.mjs eval` |
+| `evals/golden-qa/dotnet-maui.yaml` | idem para .NET MAUI | regresión factual | `node tools/cli.mjs eval` |
 | `evals/routing.yaml` | casos prompt→skill y umbral mínimo | mide la calidad de las descripciones | `node tools/cli.mjs eval` |
 | `shared/glossary.md` | equivalencias EN→ES de terminología | consistencia de redacción | revisión manual |
 | `shared/metrics-baseline.json` | umbrales de regresión que aplica `report --check` | convierte las métricas en un gate | `test/report.test.mjs` |
@@ -79,6 +80,10 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-signalr/references/scale-and-reliability.md` | backplane, sticky sessions, reconexión, keepalive y límites | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-testing/SKILL.md` | dueño del testing con xUnit | evita solape con efcore | `node tools/cli.mjs validate` |
 | `skills/dotnet-testing/references/xunit.md` | facts/theories/fixtures/paralelismo | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-maui/SKILL.md` | dueño de .NET MAUI (XAML, Shell, DI, rendimiento) | evita solape con core | `node tools/cli.mjs validate` |
+| `skills/dotnet-maui/references/xaml-and-mvvm.md` | XAML, bindings compilados, MVVM y estilos | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-maui/references/navigation-shell.md` | Shell, rutas, parámetros, modales y back button | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-maui/references/di-platform-performance.md` | DI, plataformas, handlers, trimming/AOT y despliegue | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `test/helpers.mjs` | sandboxes, contexto de comando y captura de exit codes | evita duplicación en la suite | usado por `npm test` |
 | `test/adapters.test.mjs` | prueba generación por harness y frontmatters | demuestra portabilidad | `npm test` |
 | `test/audit.test.mjs` | prueba detección de archivos faltantes/sobrantes | demuestra el control del manifiesto | `npm test` |
