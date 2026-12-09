@@ -48,6 +48,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `evals/golden-qa/dotnet-testing.yaml` | idem para xUnit | regresión factual | `node tools/cli.mjs eval` |
 | `evals/routing.yaml` | casos prompt→skill y umbral mínimo | mide la calidad de las descripciones | `node tools/cli.mjs eval` |
 | `shared/glossary.md` | equivalencias EN→ES de terminología | consistencia de redacción | revisión manual |
+| `shared/metrics-baseline.json` | umbrales de regresión que aplica `report --check` | convierte las métricas en un gate | `test/report.test.mjs` |
 | `shared/source-lock.json` | commit fijado de cada fuente ingerida | detecta docs drift | `node tools/cli.mjs ingest` |
 | `shared/sources.yaml` | registro de fuentes del ecosistema .NET | procedencia central | `node tools/cli.mjs validate` |
 | `shared/versions.yaml` | matriz LTS/STS/EOL | evita responder con versiones muertas | `node tools/cli.mjs validate` |

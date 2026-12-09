@@ -27,6 +27,9 @@ jobs:
       - name: Evals (routing + golden QA)
         run: node tools/cli.mjs eval
 
+      - name: Trace provenance
+        run: node tools/cli.mjs trace --verify
+
       - name: Generate adapters
         run: node tools/cli.mjs adapters
 
@@ -34,7 +37,7 @@ jobs:
         run: node tools/cli.mjs audit
 
       - name: Build health report
-        run: node tools/cli.mjs report
+        run: node tools/cli.mjs report --check
 
       - name: Upload reports
         if: always()

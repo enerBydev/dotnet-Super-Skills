@@ -37,13 +37,13 @@ Commands:
   eval        Routing proxy + golden QA coverage evals
   trace       Provenance chain per reference (--skill name, --json, --verify)
   audit       Verify docs/public/FILE-MANIFEST.md against the repository
-  report      Aggregate everything into reports/health.md
-  pipeline    Run build,validate,eval,adapters,audit,report sequentially (--steps a,b,c)
+  report      Aggregate everything into reports/health.md (--check enforces shared/metrics-baseline.json)
+  pipeline    Run build,validate,eval,trace,adapters,audit,report sequentially (--steps a,b,c)
   help        Show this help
 `;
 
 function runPipeline(root, args) {
-  const steps = String(args.steps ?? 'build,validate,eval,adapters,audit,report')
+  const steps = String(args.steps ?? 'build,validate,eval,trace,adapters,audit,report')
     .split(',')
     .map((step) => step.trim())
     .filter(Boolean);

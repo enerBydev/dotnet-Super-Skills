@@ -8,7 +8,7 @@ Cada pilar es un comando con artefactos, no una intención.
 | **Medir** | ¿Cuánto cuesta y cuánto cubre? | `node tools/cli.mjs report` | `reports/metrics/*.json` |
 | **Trazar** | ¿De dónde viene cada dato? | `node tools/cli.mjs trace --verify` | frontmatter + `reports/traces/*.jsonl` |
 | **Observar** | ¿Qué está pasando ahora? | `node tools/cli.mjs report` | `reports/health.md` |
-| **Monitorear** | ¿Qué se degradó? | `node tools/cli.mjs pipeline` + CI | `reports/latest/*.json` |
+| **Monitorear** | ¿Qué se degradó? | `node tools/cli.mjs report --check` + CI | `reports/latest/baseline-check.json` |
 
 ## Trazas
 
@@ -51,13 +51,27 @@ Campos: `ts`, `runId`, `command`, `level` (`debug|info|warn|error`), `event`,
 | `SKILL.md` / referencia / skill | <= 1500 / 6000 / 40000 tokens |
 | Referencia verificada | <= 90 días (warning), <= 180 (riesgo) |
 
+## Baseline (regression gate)
+
+`shared/metrics-baseline.json` fija los umbrales numéricos. `node tools/cli.mjs report --check` lee `reports/metrics/{validate,eval,trace}.json`, compara cada métrica contra el baseline, escribe `reports/latest/baseline-check.json`, añade la sección **Baseline** a `reports/health.md` y sale con código 1 si algo se viola. Si falta un archivo de métricas también es violación: el pipeline garantiza el orden (`build,validate,eval,trace,adapters,audit,report`) y CI corre `trace --verify` antes de `report --check`.
+
+| Métrica | Umbral | Origen |
+| --- | --- | --- |
+| `validate.errors` | <= 0 | gauge `errors` de validate |
+| `validate.warnings` | <= 0 | gauge `warnings` de validate |
+| `eval.routing_accuracy` | >= 0.7 | gauge `routing_accuracy` de eval |
+| `eval.golden_failures` | <= 0 | `golden_cases - golden_passed` de eval |
+| `trace.unmatched_sources` | <= 0 | gauge `unmatched_sources` de trace |
+| `tokens.total` | <= 12000 | suma de los gauges `tokens.<skill>.total` de validate |
+
 ## Cómo leer `reports/health.md`
 
 1. **Status**: PASS/FAIL por gate (validate, routing, golden, audit).
-2. **Measured skills**: tamaño y frescura por skill.
-3. **Technology coverage**: qué fuentes registradas aún no tienen skill.
-4. **Traceability**: referencias con fuentes y la más antigua.
-5. **Pillars**: recordatorio de comandos.
+2. **Baseline**: PASS/FAIL por umbral de regresión y violaciones concretas.
+3. **Measured skills**: tamaño y frescura por skill.
+4. **Technology coverage**: qué fuentes registradas aún no tienen skill.
+5. **Traceability**: referencias con fuentes y la más antigua.
+6. **Pillars**: recordatorio de comandos.
 
 ## Instrumentar código nuevo
 

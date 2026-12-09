@@ -10,12 +10,81 @@ function readJson(path) {
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
 }
 
+/** Metrics files the baseline depends on; the pipeline guarantees they run first. */
+const BASELINE_SOURCES = ['validate', 'eval', 'trace'];
+
+/** Extract the values named by shared/metrics-baseline.json from metrics files. */
+function baselineMetrics(metricsByCommand) {
+  const validate = metricsByCommand.validate?.gauges ?? {};
+  const evaluate = metricsByCommand.eval?.gauges ?? {};
+  const trace = metricsByCommand.trace?.gauges ?? {};
+  const tokenTotals = Object.entries(validate)
+    .filter(([name, value]) => /^tokens\.[^.]+\.total$/.test(name) && typeof value === 'number' && Number.isFinite(value))
+    .map(([, value]) => value);
+  const golden =
+    typeof evaluate.golden_cases === 'number' && typeof evaluate.golden_passed === 'number'
+      ? evaluate.golden_cases - evaluate.golden_passed
+      : undefined;
+  return new Map([
+    ['validate.errors', { value: validate.errors, source: 'validate' }],
+    ['validate.warnings', { value: validate.warnings, source: 'validate' }],
+    ['eval.routing_accuracy', { value: evaluate.routing_accuracy, source: 'eval' }],
+    ['eval.golden_failures', { value: golden, source: 'eval' }],
+    ['trace.unmatched_sources', { value: trace.unmatched_sources, source: 'trace' }],
+    ['tokens.total', { value: tokenTotals.length ? tokenTotals.reduce((sum, n) => sum + n, 0) : undefined, source: 'validate' }],
+  ]);
+}
+
+/** Compare measured metrics against the baseline; violations only count with --check. */
+function checkBaseline({ metricsByCommand, baseline, check }) {
+  const thresholds = baseline?.thresholds ?? {};
+  const measured = baselineMetrics(metricsByCommand);
+  const missingFiles = BASELINE_SOURCES.filter((command) => !metricsByCommand[command]).map((command) => `reports/metrics/${command}.json`);
+  const metrics = {};
+  const violations = [];
+  if (check && !baseline) violations.push({ kind: 'missing-baseline', metric: 'shared/metrics-baseline.json', msg: 'missing baseline file: shared/metrics-baseline.json' });
+  for (const [metric, limit] of Object.entries(thresholds)) {
+    const entry = measured.get(metric) ?? {};
+    const value = typeof entry.value === 'number' && Number.isFinite(entry.value) ? entry.value : null;
+    const reasons = [];
+    if (value !== null) {
+      if (limit.max !== undefined && value > Number(limit.max)) reasons.push(`above max ${limit.max}`);
+      if (limit.min !== undefined && value < Number(limit.min)) reasons.push(`below min ${limit.min}`);
+    }
+    metrics[metric] = { value, min: limit.min ?? null, max: limit.max ?? null, status: value === null ? 'missing' : reasons.length ? 'fail' : 'ok' };
+    if (!check) continue;
+    if (value === null) {
+      if (!missingFiles.includes(`reports/metrics/${entry.source}.json`)) violations.push({ kind: 'missing-metric', metric, msg: `missing metric: ${metric}` });
+    } else if (reasons.length) {
+      violations.push({ kind: 'threshold', metric, value, min: limit.min ?? null, max: limit.max ?? null, msg: `${metric}=${value} ${reasons.join(', ')}` });
+    }
+  }
+  if (check) {
+    for (const file of missingFiles) violations.push({ kind: 'missing-file', metric: file, msg: `missing metrics file: ${file}` });
+  }
+  return {
+    generatedAt: new Date().toISOString(),
+    check: Boolean(check),
+    ok: violations.length === 0,
+    baseline: 'shared/metrics-baseline.json',
+    thresholds,
+    metrics,
+    missingFiles,
+    violations,
+  };
+}
+
 /** Aggregate metrics, validation, evals and audit into reports/health.md. */
 export async function run(ctx) {
-  const { root, log, metrics } = ctx;
+  const { root, args, log, metrics } = ctx;
   const paths = repoPaths(root);
   const skills = loadSkills(root);
   const metricsByCommand = readMetrics(paths.metrics);
+  const baseline = checkBaseline({
+    metricsByCommand,
+    baseline: readJson(join(paths.shared, 'metrics-baseline.json')),
+    check: Boolean(args.check),
+  });
   const validate = readJson(join(paths.latest, 'validate.json'));
   const audit = readJson(join(paths.latest, 'audit.json'));
   const evals = readJson(join(paths.reports, 'evals.json'));
@@ -56,6 +125,15 @@ export async function run(ctx) {
       : '| audit | pending | `reports/latest/audit.json` |',
   );
 
+  lines.push('', '## Baseline', '', '| Metric | Value | Threshold | Result |', '| --- | --- | --- | --- |');
+  for (const [metric, entry] of Object.entries(baseline.metrics)) {
+    const threshold = [entry.min !== null ? `>= ${entry.min}` : '', entry.max !== null ? `<= ${entry.max}` : ''].filter(Boolean).join(' and ') || '-';
+    lines.push(`| \`${metric}\` | ${entry.value ?? '-'} | ${threshold} | ${entry.status.toUpperCase()} |`);
+  }
+  lines.push('');
+  lines.push(`- Gate: ${baseline.check ? (baseline.ok ? 'PASS' : `FAIL (${baseline.violations.length} violation(s))`) : 'not enforced (run with --check)'}`);
+  for (const violation of baseline.violations) lines.push(`- Violation: ${violation.msg}`);
+
   lines.push('', '## Measured skills', '', '| Skill | .NET versions | References | Est. tokens | Last synced |', '| --- | --- | --- | --- | --- |');
   for (const row of skillRows) lines.push(`| \`${row.name}\` | ${row.versions} | ${row.refs} | ${row.tokens} | ${row.lastSynced} |`);
 
@@ -78,9 +156,14 @@ export async function run(ctx) {
   lines.push('', `Commands with metrics in this window: ${Object.keys(metricsByCommand).sort().join(', ') || 'none'}`, '');
 
   mkdirSync(paths.reports, { recursive: true });
+  mkdirSync(paths.latest, { recursive: true });
   writeFileSync(join(paths.reports, 'health.md'), lines.join('\n'));
+  writeFileSync(join(paths.latest, 'baseline-check.json'), JSON.stringify(baseline, null, 2) + '\n');
   metrics.gauge('skills', skills.length);
   metrics.gauge('references', allRefs.length);
   metrics.gauge('pending_tech', pendingTech.length);
+  metrics.gauge('baseline_violations', baseline.violations.length);
+  for (const violation of baseline.violations) log.error('baseline.violation', { msg: violation.msg });
   log.info('report.written', { msg: 'reports/health.md' });
+  if (baseline.check && !baseline.ok) process.exitCode = 1;
 }

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "description": "Regression gate for `node tools/cli.mjs report --check`. Read from reports/metrics/{validate,eval,trace}.json: `max` is an upper bound, `min` is a lower bound. `eval.golden_failures` is golden_cases - golden_passed; `tokens.total` is the sum of the `tokens.<skill>.total` gauges recorded by validate.",
+  "basis": "Initial measurement: validate 0 errors / 0 warnings, eval routing 1.0 with 7/7 golden, trace 0 unmatched sources, tokens.total 8583. Correctness signals stay pinned at zero, routing keeps the documented 0.7 floor, and tokens.total leaves ~40% growth headroom.",
+  "thresholds": {
+    "validate.errors": { "max": 0 },
+    "validate.warnings": { "max": 0 },
+    "eval.routing_accuracy": { "min": 0.7 },
+    "eval.golden_failures": { "max": 0 },
+    "trace.unmatched_sources": { "max": 0 },
+    "tokens.total": { "max": 12000 }
+  }
+}
