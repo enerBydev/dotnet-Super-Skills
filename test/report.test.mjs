@@ -101,3 +101,28 @@ test('report: without --check missing metrics do not fail', async () => {
   assert.equal(check.check, false);
   assert.deepEqual(check.violations, []);
 });
+
+test('report: freshness section for normalized source docs', async () => {
+  const root = sandbox();
+  const today = new Date().toISOString().slice(0, 10);
+  write(root, '.cache/normalized/fixture/old.md', `---\nsource_id: fixture\nms_date: "2000-01-01"\n---\n\n# Old\n`);
+  write(root, '.cache/normalized/fixture/ancient.md', `---\nsource_id: fixture\nms_date: "1999-01-01"\n---\n\n# Ancient\n`);
+  write(root, '.cache/normalized/fixture/fresh.md', `---\nsource_id: fixture\nms_date: "${today}"\n---\n\n# Fresh\n`);
+  write(root, '.cache/normalized/fixture/undated.md', `---\nsource_id: fixture\n---\n\n# Undated\n`);
+
+  const run = ctx(root);
+  assert.equal(await exitCodeOf(() => report.run(run)), 0);
+  const health = readFileSync(join(root, 'reports/health.md'), 'utf8');
+  assert.match(health, /## Source freshness/);
+  assert.match(health, /Normalized source docs: 4 \(dated: 3, undated: 1, invalid ms_date: 0\)/);
+  assert.match(health, /Older than 365 days: 2/);
+  // Oldest first: 1999 before 2000.
+  assert.ok(health.indexOf('fixture/ancient.md') < health.indexOf('fixture/old.md'));
+  assert.equal(run.metrics.snapshot().gauges.stale_sources, 2);
+});
+
+test('report: no freshness section without a normalized cache', async () => {
+  const root = sandbox();
+  assert.equal(await exitCodeOf(() => report.run(ctx(root))), 0);
+  assert.doesNotMatch(readFileSync(join(root, 'reports/health.md'), 'utf8'), /## Source freshness/);
+});

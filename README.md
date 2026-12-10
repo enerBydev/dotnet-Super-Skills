@@ -51,7 +51,10 @@ Harnesses soportados: `opencode`, `claude`, `codex`, `cursor` (o `all`).
 ```bash
 npm test                              # suite completa (22 tests)
 node tools/cli.mjs pipeline           # build + validate + eval + adapters + audit + report
-node tools/cli.mjs validate           # schema, presupuestos, links
+node tools/cli.mjs validate           # schema, presupuestos, frescura, links
+node tools/cli.mjs validate --today 2026-12-31  # frescura contra una fecha fija
+node tools/cli.mjs validate --online  # además comprueba los links remotos (warnings)
+node tools/cli.mjs validate --online-strict  # links remotos caídos = error
 node tools/cli.mjs eval               # routing proxy + golden QA
 node tools/cli.mjs trace --verify     # procedencia de cada referencia
 node tools/cli.mjs adapters           # genera adapters/ para los 4 harnesses
