@@ -51,13 +51,14 @@ the task needs them.
 | ML.NET, Microsoft.Extensions.AI, IChatClient, embeddings, Semantic Kernel, plugins, function calling, agents | `dotnet-ai` |
 | NuGet: pack/push, package versions, feeds, symbols, NuGet.Config, central package management | `dotnet-nuget` |
 | .NET Aspire: AppHost, resource model, service discovery, integrations, ServiceDefaults, dashboard, deployment | `dotnet-aspire` |
+| Azure hosting and operations: App Service, Container Apps, Functions, managed identity, Key Vault, deployment slots, Application Insights, scaling and cost | `dotnet-cloud` |
 
 ## 3. No dedicated skill yet (say it, don't fake it)
 
-There is no dedicated skill yet for Azure/cloud deployment or for data access
-beyond EF Core (Dapper, ADO.NET). For those topics, use the official
-documentation at https://learn.microsoft.com/dotnet/ and be explicit about what
-you did not verify.
+There is no dedicated skill yet for data access beyond EF Core (Dapper,
+ADO.NET). For those topics, use the official documentation at
+https://learn.microsoft.com/dotnet/ and be explicit about what you did not
+verify.
 
 ## 4. Rules that apply everywhere
 
