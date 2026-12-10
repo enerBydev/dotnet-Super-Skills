@@ -16,3 +16,13 @@ cases:
       - "Results<Ok<T>, NotFound>"
     sources:
       - https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis
+
+  - skill: dotnet-aspnetcore
+    question: How do I generate and customize an OpenAPI document with the built-in ASP.NET Core support?
+    must_include:
+      - "AddOpenApi"
+      - "MapOpenApi"
+      - "IOpenApiDocumentTransformer"
+      - "AddOpenApiOperationTransformer"
+    sources:
+      - https://learn.microsoft.com/aspnet/core/fundamentals/openapi/aspnetcore-openapi

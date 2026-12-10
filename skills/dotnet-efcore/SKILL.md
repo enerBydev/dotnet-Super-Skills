@@ -43,6 +43,7 @@ For DI lifetime wiring of `DbContext` load `dotnet-core`; for test projects
 | --- | --- |
 | [references/migrations.md](references/migrations.md) | Creating/applying migrations, production deploys, team conflicts |
 | [references/query-performance.md](references/query-performance.md) | Slow queries, N+1, tracking, split queries, bulk operations |
+| [references/transactions-and-concurrency.md](references/transactions-and-concurrency.md) | Transactions, execution strategies, savepoints, isolation, concurrency tokens |
 
 ## Golden rules
 
