@@ -1,5 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { classifyFreshness, parseDate } from '../lib/freshness.mjs';
+import { checkLinks } from '../lib/link-check.mjs';
 import { classifyLink, estimateTokens, extractLinks } from '../lib/markdown.mjs';
 import { repoPaths } from '../lib/repo.mjs';
 import { loadSkills } from '../lib/skills.mjs';
@@ -13,12 +15,20 @@ const KINDS = new Set(['docs-repo', 'api-meta', 'samples', 'release-notes', 'spe
  * schema, budgets, provenance fields and local links.
  */
 export async function run(ctx) {
-  const { root, log, metrics } = ctx;
+  const { root, args, log, metrics } = ctx;
   const paths = repoPaths(root);
   const errors = [];
   const warnings = [];
   const err = (file, msg) => errors.push({ file, msg });
   const warn = (file, msg) => warnings.push({ file, msg });
+
+  // --- freshness window -----------------------------------------------------
+  const todayArg = args.today === undefined ? null : String(args.today);
+  const parsedToday = todayArg === null ? null : parseDate(todayArg);
+  if (todayArg !== null && !parsedToday) err('--today', `invalid date (expected YYYY-MM-DD): ${todayArg}`);
+  const today = parsedToday ?? new Date();
+  let staleReferences = 0;
+  const remoteLinks = new Map();
 
   // --- sources registry -----------------------------------------------------
   const sources = [];
@@ -80,6 +90,7 @@ export async function run(ctx) {
     if (tokens > LIMITS.skill) err(rel, `token budget exceeded (${tokens} > ${LIMITS.skill})`);
     checkLocalLinks(rel, dirname(skill.path), skill.body, err);
     if (/\b(TODO|FIXME|TBD)\b/.test(skill.body)) warn(rel, 'contains TODO/FIXME/TBD marker');
+    collectRemoteLinks(rel, skill.body, remoteLinks);
     for (const version of skill.data.metadata?.versions ?? []) {
       if (!knownVersions.has(String(version))) err(rel, `unknown .NET version ${version}`);
     }
@@ -96,12 +107,29 @@ export async function run(ctx) {
         err(reference.file, 'missing sources[]');
       } else {
         for (const url of reference.data.sources) {
-          if (!/^https?:\/\//.test(String(url))) err(reference.file, `invalid source url: ${url}`);
+          if (!/^https?:\/\//.test(String(url))) {
+            err(reference.file, `invalid source url: ${url}`);
+          } else {
+            remoteLinks.set(String(url), remoteLinks.get(String(url)) ?? reference.file);
+          }
         }
       }
-      if (!reference.data.last_verified) err(reference.file, 'missing last_verified');
+      if (!reference.data.last_verified) {
+        err(reference.file, 'missing last_verified');
+      } else if (!parseDate(reference.data.last_verified)) {
+        err(reference.file, `invalid last_verified: ${reference.data.last_verified} (expected YYYY-MM-DD)`);
+      } else {
+        const freshness = classifyFreshness(reference.data.last_verified, today);
+        if (freshness.level !== 'ok') staleReferences++;
+        if (freshness.level === 'error') {
+          err(reference.file, `stale last_verified: ${reference.data.last_verified} (${freshness.ageDays} days old, > 180)`);
+        } else if (freshness.level === 'warn') {
+          warn(reference.file, `aging last_verified: ${reference.data.last_verified} (${freshness.ageDays} days old, > 90)`);
+        }
+      }
       if (!reference.data.license) err(reference.file, 'missing license');
       checkLocalLinks(reference.file, dirname(reference.path), reference.body, err);
+      collectRemoteLinks(reference.file, reference.body, remoteLinks);
       if (/\b(TODO|FIXME|TBD)\b/.test(reference.body)) warn(reference.file, 'contains TODO/FIXME/TBD marker');
       if (!skill.body.includes(`references/${reference.file.split('/').pop()}`)) {
         warn(reference.file, 'not linked from SKILL.md');
@@ -127,6 +155,22 @@ export async function run(ctx) {
     err('skills/dotnet', 'router skill is required');
   }
 
+  // --- online link check (opt-in) --------------------------------------------
+  const online = Boolean(args.online || args['online-strict']);
+  const onlineStrict = Boolean(args['online-strict']);
+  let onlineLinks = [];
+  if (online) {
+    onlineLinks = await checkLinks([...remoteLinks.keys()]);
+    for (const result of onlineLinks) {
+      if (result.ok) continue;
+      const where = remoteLinks.get(result.url) ?? 'links';
+      const detail = `unreachable link: ${result.url} (${result.error ?? `HTTP ${result.status}`})`;
+      if (onlineStrict) err(where, detail);
+      else warn(where, detail);
+    }
+  }
+  const onlineFailed = onlineLinks.filter((result) => !result.ok).length;
+
   // --- report ---------------------------------------------------------------
   mkdirSync(paths.latest, { recursive: true });
   writeFileSync(
@@ -144,6 +188,9 @@ export async function run(ctx) {
   );
   metrics.gauge('skills', skills.length);
   metrics.gauge('references', skills.reduce((n, s) => n + s.references.length, 0));
+  metrics.gauge('stale_references', staleReferences);
+  metrics.gauge('online_links_checked', online ? onlineLinks.length : 0);
+  metrics.gauge('online_links_failed', onlineFailed);
   metrics.gauge('errors', errors.length);
   metrics.gauge('warnings', warnings.length);
   for (const item of errors) log.error('validate.error', { msg: `${item.file}: ${item.msg}` });
@@ -160,3 +207,12 @@ function checkLocalLinks(display, baseDir, body, err) {
     if (!existsSync(resolve(baseDir, clean))) err(display, `broken local link: ${target}`);
   }
 }
+
+/** Collect http(s) links from a markdown body, keeping the first file that mentions each URL. */
+function collectRemoteLinks(display, body, remoteLinks) {
+  for (const target of extractLinks(body)) {
+    if (classifyLink(target) !== 'remote' || !/^https?:\/\//.test(target)) continue;
+    remoteLinks.set(target, remoteLinks.get(target) ?? display);
+  }
+}
+

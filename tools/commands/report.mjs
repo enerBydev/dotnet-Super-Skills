@@ -1,5 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { walkFiles } from '../lib/files.mjs';
+import { splitFrontmatter } from '../lib/frontmatter.mjs';
+import { summarizeSourceFreshness } from '../lib/freshness.mjs';
 import { estimateTokens } from '../lib/markdown.mjs';
 import { readMetrics } from '../lib/metrics.mjs';
 import { repoPaths } from '../lib/repo.mjs';
@@ -8,6 +11,16 @@ import { parseYaml } from '../lib/yaml.mjs';
 
 function readJson(path) {
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
+}
+
+/** ms_date per normalized source doc; empty when the cache has not been built. */
+function readNormalizedDocs(normalizedDir) {
+  if (!existsSync(normalizedDir)) return null;
+  return walkFiles(normalizedDir, { filter: (name) => name.endsWith('.md') }).map((abs) => {
+    const { data } = splitFrontmatter(readFileSync(abs, 'utf8'));
+    const msDate = data.ms_date ?? data['ms.date'] ?? null;
+    return { path: abs.slice(normalizedDir.length + 1).split('\\').join('/'), msDate: msDate === null ? null : String(msDate) };
+  });
 }
 
 /** Metrics files the baseline depends on; the pipeline guarantees they run first. */
@@ -111,6 +124,10 @@ export async function run(ctx) {
     .filter((item) => item.date)
     .sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
 
+  // Freshness of normalized source docs (only when the cache exists).
+  const normalizedDocs = readNormalizedDocs(paths.normalized);
+  const sourceFreshness = normalizedDocs === null ? null : summarizeSourceFreshness(normalizedDocs, new Date());
+
   const lines = ['# Health report', '', `Generated: ${new Date().toISOString()}`, '', '## Status', '', '| Check | Result | Artifact |', '| --- | --- | --- |'];
   lines.push(validate ? `| validate | ${validate.errors.length === 0 ? 'PASS' : 'FAIL'} (${validate.errors.length} errors, ${validate.warnings.length} warnings) | \`reports/latest/validate.json\` |` : '| validate | pending | `reports/latest/validate.json` |');
   lines.push(evals ? `| eval routing (proxy) | ${(evals.routing.accuracy * 100).toFixed(0)}% (min ${(evals.routing.minAccuracy * 100).toFixed(0)}%) | \`reports/evals.json\` |` : '| eval | pending | `reports/evals.json` |');
@@ -143,6 +160,16 @@ export async function run(ctx) {
   const eolSkills = skillRows.filter((row) => row.eolUsed.length > 0);
   if (eolSkills.length) lines.push(`- Skills declaring EOL versions: ${eolSkills.map((row) => `${row.name} (${row.eolUsed.join(', ')})`).join('; ')}`);
 
+  if (sourceFreshness) {
+    lines.push('', '## Source freshness', '');
+    lines.push(`- Normalized source docs: ${sourceFreshness.total} (dated: ${sourceFreshness.dated}, undated: ${sourceFreshness.undated}, invalid ms_date: ${sourceFreshness.invalid})`);
+    lines.push(`- Older than 365 days: ${sourceFreshness.stale}`);
+    if (sourceFreshness.oldest.length) {
+      lines.push('', '| Oldest source docs | ms_date | Age (days) |', '| --- | --- | --- |');
+      for (const doc of sourceFreshness.oldest) lines.push(`| \`${doc.path}\` | ${doc.msDate} | ${doc.ageDays} |`);
+    }
+  }
+
   lines.push('', '## Pillars', '', '| Pillar | Command | Artifact |', '| --- | --- | --- |');
   lines.push('| Test | `npm test` | `test/` |');
   lines.push('| Measure | `node tools/cli.mjs report` | `reports/metrics/*.json` |');
@@ -158,6 +185,7 @@ export async function run(ctx) {
   metrics.gauge('skills', skills.length);
   metrics.gauge('references', allRefs.length);
   metrics.gauge('pending_tech', pendingTech.length);
+  metrics.gauge('stale_sources', sourceFreshness?.stale ?? 0);
   metrics.gauge('baseline_violations', baseline.violations.length);
   for (const violation of baseline.violations) log.error('baseline.violation', { msg: violation.msg });
   log.info('report.written', { msg: 'reports/health.md' });

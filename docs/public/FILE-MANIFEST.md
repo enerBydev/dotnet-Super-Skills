@@ -150,7 +150,9 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/citation.test.mjs` | prueba que CITATION.cff no derive de package.json | mantiene la citación alineada con el release | `npm test` |
 | `test/e2e.test.mjs` | ejecuta validate/eval/trace sobre el repo real | demuestra el pipeline completo | `npm test` |
 | `test/eval.test.mjs` | prueba routing y regresión golden | demuestra que un hecho eliminado falla | `npm test` |
+| `test/freshness.test.mjs` | prueba parseo estricto de fechas, umbrales 90/180 y resumen de docs normalizados | demuestra la detección de contenido envejecido | `npm test` |
 | `test/ingest-build.test.mjs` | prueba copia incremental, includes y normalización | demuestra la entrada de datos | `npm test` |
+| `test/link-check.test.mjs` | prueba dedupe, concurrencia acotada, timeout, reintentos y fallos aislados | demuestra que un link roto nunca tumba la validación | `npm test` |
 | `test/manifest.test.mjs` | prueba hashes estables, exclusiones y diffs | demuestra la detección de cambios | `npm test` |
 | `test/markdown.test.mjs` | prueba frontmatter, includes, secciones y links | demuestra el parsing | `npm test` |
 | `test/mcp.test.mjs` | prueba índice BM25, búsqueda y el servidor MCP por stdio | demuestra el servidor de búsqueda | `npm test` |
@@ -179,7 +181,9 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `tools/commands/trace.mjs` | cadena de procedencia por referencia | trazabilidad | `test/e2e.test.mjs` |
 | `tools/commands/validate.mjs` | contrato estático de fuentes, versiones y skills | gate de calidad | `test/validate.test.mjs` |
 | `tools/lib/files.mjs` | walker recursivo determinista | reutilizado por ingesta y build | `test/ingest-build.test.mjs` |
+| `tools/lib/freshness.mjs` | parseo estricto `YYYY-MM-DD`, clasificación 90/180 días y resumen de docs normalizados | convierte la frescura en un gate ejecutable | `test/freshness.test.mjs` |
 | `tools/lib/frontmatter.mjs` | parseo y serialización de frontmatter | contrato común de documentos | `test/markdown.test.mjs` |
+| `tools/lib/link-check.mjs` | comprobación HTTP con concurrencia acotada, dedupe, timeout y reintentos | verifica links reales sin tumbar la validación | `test/link-check.test.mjs` |
 | `tools/lib/logger.mjs` | trazas JSONL con runId | observabilidad de cada ejecución | `node tools/cli.mjs validate` genera traza |
 | `tools/lib/manifest.mjs` | hashes SHA-256 y diffs de manifiestos | ingesta incremental | `test/manifest.test.mjs` |
 | `tools/lib/markdown.mjs` | includes, secciones, links y utilidades | normalización del contenido | `test/markdown.test.mjs` |

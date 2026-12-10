@@ -41,6 +41,10 @@ efímeras (gitignored) y se suben como artifact en CI.
 | `unmatched_sources` | gauge | URLs sin fuente registrada |
 | `errors` / `warnings` | gauge | hallazgos de validate/eval |
 | `routing_llm_runner` | gauge | 1 si se usó `EVAL_RUNNER`/`--runner`, 0 para el proxy léxico |
+| `stale_references` | gauge | referencias con `last_verified` de más de 90 días (validate) |
+| `online_links_checked` | gauge | URLs remotas únicas comprobadas con `validate --online` |
+| `online_links_failed` | gauge | URLs remotas caídas en la última comprobación online |
+| `stale_sources` | gauge | docs normalizados con `ms_date` de más de 365 días (report) |
 | `files_filtered` | gauge | docs excluidos por moniker para la versión objetivo |
 | `files_deduplicated` | gauge | docs normalizados idénticos descartados |
 | `command` | timing | duración del comando |
@@ -55,6 +59,12 @@ efímeras (gitignored) y se suben como artifact en CI.
 | Procedencia mapeada | 100% |
 | `SKILL.md` / referencia / skill | <= 1500 / 6000 / 40000 tokens |
 | Referencia verificada | <= 90 días (warning), <= 180 (riesgo) |
+
+`validate` acepta `--today YYYY-MM-DD` para fijar la fecha de referencia del
+cálculo de frescura (por defecto, hoy). Con `--online` comprueba además cada
+link remoto (fuentes de las referencias y links del cuerpo) con concurrencia
+acotada, timeout y un reintento; los fallos son warnings, y con
+`--online-strict` pasan a errores. Sin esos flags, `validate` no toca la red.
 
 ## Baseline (regression gate)
 
@@ -75,7 +85,9 @@ efímeras (gitignored) y se suben como artifact en CI.
 3. **Measured skills**: tamaño y frescura por skill.
 4. **Technology coverage**: qué fuentes registradas aún no tienen skill.
 5. **Traceability**: referencias con fuentes y la más antigua.
-6. **Pillars**: recordatorio de comandos.
+6. **Source freshness**: solo si existe `.cache/normalized`; cuenta docs con
+   `ms_date` de más de 365 días y lista los más antiguos.
+7. **Pillars**: recordatorio de comandos.
 
 ## Instrumentar código nuevo
 
