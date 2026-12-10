@@ -40,6 +40,8 @@ metadata:
 | File | Load when |
 | --- | --- |
 | [references/xunit.md](references/xunit.md) | Facts, theories, fixtures, collections, assertions, async, parallelization |
+| [references/testcontainers-integration.md](references/testcontainers-integration.md) | Real dependencies: container builders, wait strategies, fixtures, Ryuk, `WebApplicationFactory`, parallel databases, CI without Docker |
+| [references/mocking-and-fakes.md](references/mocking-and-fakes.md) | Fakes vs mocks vs stubs, NSubstitute or Moq, hand-written fakes, `TimeProvider`/`FakeTimeProvider`, `HttpMessageHandler` fakes, over-mocking |
 
 ## Golden rules
 

@@ -116,6 +116,8 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-signalr/references/scale-and-reliability.md` | backplane, sticky sessions, reconexión, keepalive y límites | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-testing/SKILL.md` | dueño del testing con xUnit | evita solape con efcore | `node tools/cli.mjs validate` |
 | `skills/dotnet-testing/references/xunit.md` | facts/theories/fixtures/paralelismo | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-testing/references/testcontainers-integration.md` | contenedores Docker reales: builders, wait strategies, fixtures, Ryuk, `WebApplicationFactory`, bases de datos por colección y CI sin Docker | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-testing/references/mocking-and-fakes.md` | dobles de prueba: fakes/mocks/stubs, NSubstitute o Moq, `TimeProvider`/`FakeTimeProvider` y fakes de `HttpMessageHandler` | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-perf/SKILL.md` | dueña de rendimiento: medición, profiling, allocations y tuning de GC | evita solape con core y efcore | `node tools/cli.mjs validate` |
 | `skills/dotnet-perf/references/benchmarking.md` | BenchmarkDotNet, metodología de medición y comparación antes/después | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-perf/references/profiling-diagnostics.md` | dotnet-counters/trace/dump/gcdump, EventPipe, OpenTelemetry y flame graphs | material cargable bajo demanda | `node tools/cli.mjs eval` |
