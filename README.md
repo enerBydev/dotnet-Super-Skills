@@ -30,7 +30,7 @@ ejecutable: monitorear, medir, trazar, observar y testear.
 | `dotnet-cloud` | Azure: App Service, Container Apps, Functions, identidad, Key Vault |
 
 Roadmap: arquitectura; y profundizar las existentes (LINQ, auth, OpenAPI,
-transacciones, Testcontainers, mocking) con ejemplos xUnit v2/v3.
+transacciones, Testcontainers, mocking).
 
 ## Instalación
 
