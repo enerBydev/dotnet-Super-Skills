@@ -1,0 +1,22 @@
+# Golden QA for dotnet-grpc.
+cases:
+  - skill: dotnet-grpc
+    question: How do I reuse a gRPC channel and configure retries?
+    must_include:
+      - "GrpcChannel.ForAddress"
+      - "EnableMultipleHttp2Connections"
+      - "MaxAttempts"
+      - "DeadlineExceeded"
+    sources:
+      - https://learn.microsoft.com/aspnet/core/grpc/retries
+      - https://learn.microsoft.com/aspnet/core/grpc/performance
+
+  - skill: dotnet-grpc
+    question: Can I call a gRPC service from a browser?
+    must_include:
+      - "UseGrpcWeb"
+      - "GrpcWebHandler"
+      - "line-delimited JSON"
+    sources:
+      - https://learn.microsoft.com/aspnet/core/grpc/grpcweb
+      - https://learn.microsoft.com/aspnet/core/grpc/json-transcoding
