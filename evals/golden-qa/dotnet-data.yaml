@@ -1,0 +1,20 @@
+# Golden QA for dotnet-data.
+cases:
+  - skill: dotnet-data
+    question: How do I stream a large blob column with ADO.NET?
+    must_include:
+      - "CommandBehavior.SequentialAccess"
+      - "GetStream"
+      - "DBNull.Value"
+    sources:
+      - https://learn.microsoft.com/dotnet/api/system.data.commandbehavior
+      - https://learn.microsoft.com/dotnet/api/system.data.common.dbdatareader
+
+  - skill: dotnet-data
+    question: How do I map a joined row to two objects with Dapper?
+    must_include:
+      - "splitOn"
+      - "QueryMultiple"
+      - "QueryAsync"
+    sources:
+      - https://github.com/DapperLib/Dapper

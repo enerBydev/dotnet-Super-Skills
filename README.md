@@ -4,7 +4,7 @@ Skills de conocimiento .NET universales y auto-actualizables para agentes de IA
 (OpenCode, Claude Code, Codex, Cursor…) con un pipeline de verificación
 ejecutable: monitorear, medir, trazar, observar y testear.
 
-> Estado: **v0.1.0 (MVP+)**. 13 skills operativas y el pipeline completo. El resto
+> Estado: **v0.1.0 (MVP+)**. 14 skills operativas y el pipeline completo. El resto
 > del ecosistema se añade con el mismo patrón (ver roadmap).
 
 ## Qué incluye
@@ -18,6 +18,7 @@ ejecutable: monitorear, medir, trazar, observar y testear.
 | `dotnet-signalr` | Hubs, clientes, grupos, auth, streaming, scale-out |
 | `dotnet-maui` | XAML/MVVM, Shell, DI, handlers, trimming/AOT |
 | `dotnet-efcore` | DbContext, migraciones, rendimiento de consultas |
+| `dotnet-data` | ADO.NET, Dapper, SQL crudo, pooling, transacciones |
 | `dotnet-testing` | xUnit: facts/theories, fixtures, colecciones, paralelismo |
 | `dotnet-ai` | ML.NET, Microsoft.Extensions.AI, Semantic Kernel |
 | `dotnet-nuget` | Empaquetado, versionado, feeds, publicación |
@@ -25,9 +26,9 @@ ejecutable: monitorear, medir, trazar, observar y testear.
 | `dotnet-security` | Authn/authz, secretos, data protection, hardening |
 | `dotnet-aspire` | AppHost, service discovery, ServiceDefaults, dashboard |
 
-Roadmap: Azure/cloud, workers, perf, data (Dapper/ADO.NET), arquitectura; y
-profundizar las existentes (LINQ, auth, OpenAPI, transacciones, Testcontainers,
-mocking) con ejemplos xUnit v2/v3.
+Roadmap: Azure/cloud, workers, perf, arquitectura; y profundizar las existentes
+(LINQ, auth, OpenAPI, transacciones, Testcontainers, mocking) con ejemplos
+xUnit v2/v3.
 
 ## Instalación
 

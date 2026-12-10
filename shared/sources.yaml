@@ -127,6 +127,18 @@ sources:
     ingest: false
     note: Curated manually with attribution; the site has no single docs repo.
 
+  - id: dapper
+    title: Dapper micro-ORM documentation and source
+    kind: site
+    url: https://github.com/DapperLib/Dapper
+    public_url: https://github.com/DapperLib/Dapper
+    tech:
+      - data
+    license: Apache-2.0
+    cadence: per-release
+    ingest: false
+    note: README, docs folder and source are canonical; the docs site is generated from docs/.
+
   - id: dotnet-samples
     title: Official .NET code samples
     kind: samples
