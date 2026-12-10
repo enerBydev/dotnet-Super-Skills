@@ -7,3 +7,46 @@ cases:
       - "IClassFixture<T>"
     sources:
       - https://xunit.net/docs/
+
+  - skill: dotnet-testing
+    question: What changed in IAsyncLifetime between xUnit v2 and v3?
+    must_include:
+      - "IAsyncLifetime"
+      - "ValueTask"
+      - "IAsyncDisposable"
+    sources:
+      - https://xunit.net/docs/
+
+  - skill: dotnet-testing
+    question: Which NuGet packages does an xUnit v2 test project need?
+    must_include:
+      - "xunit.runner.visualstudio"
+      - "Microsoft.NET.Test.Sdk"
+      - "xunit.abstractions"
+    sources:
+      - https://xunit.net/docs/
+
+  - skill: dotnet-testing
+    question: How is an xUnit v3 test project packaged and run?
+    must_include:
+      - "xunit.v3"
+      - "<OutputType>Exe</OutputType>"
+    sources:
+      - https://xunit.net/docs/
+
+  - skill: dotnet-testing
+    question: How do I skip a test at runtime in xUnit v3?
+    must_include:
+      - "Assert.Skip"
+      - "SkipUnless"
+      - "SkipWhen"
+    sources:
+      - https://xunit.net/docs/
+
+  - skill: dotnet-testing
+    question: How do I write output from an xUnit test, and where does ITestOutputHelper live?
+    must_include:
+      - "ITestOutputHelper"
+      - "Xunit.Abstractions"
+    sources:
+      - https://xunit.net/docs/
