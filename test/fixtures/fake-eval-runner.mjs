@@ -15,6 +15,7 @@ else if (/dapper|ado\.net|dbconnection|micro-orm|commandbehavior/i.test(text)) s
 else if (/ef core/i.test(text)) skill = 'dotnet-efcore';
 else if (/xunit/i.test(text)) skill = 'dotnet-testing';
 else if (/aspire|apphost/i.test(text)) skill = 'dotnet-aspire';
+else if (/architecture|ddd|aggregate|bounded context|arquitectura|cqrs/i.test(text)) skill = 'dotnet-architecture';
 else if (/app service|container apps|azure functions|cold start|deployment slot/i.test(text)) skill = 'dotnet-cloud';
 else if (/middleware|asp\.net/i.test(text)) skill = 'dotnet-aspnetcore';
 else if (/jwt|oidc|authorize|secrets?|key vault|data protection|cors|csrf|antiforgery|hsts|rate limit/i.test(text)) skill = 'dotnet-security';
