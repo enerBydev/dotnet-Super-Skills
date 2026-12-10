@@ -42,3 +42,7 @@ cases:
     expect: dotnet-maui
   - prompt: "My .NET MAUI CollectionView scrolls slowly on Android and the XAML bindings are not compiled"
     expect: dotnet-maui
+  - prompt: "JWT bearer authentication and policy authorization for an API: how do I protect endpoints with [Authorize]?"
+    expect: dotnet-security
+  - prompt: "¿Cómo gestiono secretos con user secrets o Key Vault y persisto las claves de Data Protection?"
+    expect: dotnet-security

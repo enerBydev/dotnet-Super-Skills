@@ -1,0 +1,21 @@
+# Golden QA for dotnet-security.
+cases:
+  - skill: dotnet-security
+    question: How do I configure JWT bearer authentication and a fallback authorization policy?
+    must_include:
+      - "AddJwtBearer"
+      - "SetFallbackPolicy"
+      - "ValidateIssuer"
+    sources:
+      - https://learn.microsoft.com/aspnet/core/security/authentication/configure-jwt-bearer-authentication
+
+  - skill: dotnet-security
+    question: Where should I store secrets and how do I persist the data protection key ring?
+    must_include:
+      - "dotnet user-secrets"
+      - "PersistKeysToAzureBlobStorage"
+      - "ProtectKeysWithAzureKeyVault"
+      - "CryptographicException"
+    sources:
+      - https://learn.microsoft.com/aspnet/core/security/app-secrets
+      - https://learn.microsoft.com/aspnet/core/security/data-protection/implementation/key-storage-providers

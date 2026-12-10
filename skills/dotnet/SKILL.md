@@ -40,6 +40,7 @@ the task needs them.
 | --- | --- |
 | C#, async/await, Task/ValueTask, DI lifetimes, IOptions, hosting, logging, LINQ, HttpClient | `dotnet-core` |
 | ASP.NET Core: Program.cs, WebApplication, minimal APIs, middleware, routing, auth, OpenAPI | `dotnet-aspnetcore` |
+| Authentication/authorization, JWT/OIDC, policies, secrets, data protection, CORS/CSRF, security headers, rate limiting, HTTPS/HSTS | `dotnet-security` |
 | Blazor: render modes, components, lifecycle, state, forms/validation, prerendering | `dotnet-blazor` |
 | EF Core: DbContext, migrations, LINQ to database, N+1, providers, seeding | `dotnet-efcore` |
 | SignalR: hubs, clients, groups, hub auth, streaming, scale-out, reconnect | `dotnet-signalr` |
