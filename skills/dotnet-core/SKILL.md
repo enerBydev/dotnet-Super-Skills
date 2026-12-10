@@ -43,6 +43,8 @@ For web-specific concerns (middleware, endpoints, auth model binding) load
 | --- | --- |
 | [references/async-await.md](references/async-await.md) | Deadlocks, `async void`, `ValueTask`, cancellation, parallelism |
 | [references/dependency-injection.md](references/dependency-injection.md) | Lifetimes, `IOptions`, keyed services, `IHttpClientFactory`, scopes |
+| [references/hosting-configuration-logging.md](references/hosting-configuration-logging.md) | Generic host, configuration precedence, options validation, logging, graceful shutdown |
+| [references/linq.md](references/linq.md) | Deferred execution, `IQueryable`, `Any` vs `Count`, grouping, projection, N+1 |
 
 ## Golden rules
 

@@ -74,6 +74,8 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-core/SKILL.md` | dueño de C#, BCL, DI y hosting | evita solape de temas | `node tools/cli.mjs validate` |
 | `skills/dotnet-core/references/async-await.md` | async correcto, cancellation y deadlocks | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-core/references/dependency-injection.md` | lifetimes, options, HttpClient y scopes | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-core/references/hosting-configuration-logging.md` | generic host, precedencia de configuración, validación de options, logging y shutdown | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-core/references/linq.md` | ejecución diferida, IQueryable, Any vs Count, GroupBy/Lookup, proyección y N+1 | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-aspnetcore/SKILL.md` | dueño de ASP.NET Core | evita solape con core | `node tools/cli.mjs validate` |
 | `skills/dotnet-aspnetcore/references/minimal-apis.md` | endpoints, binding, results y OpenAPI | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-aspnetcore/references/middleware-hosting.md` | orden del pipeline, hosting y configuración | material cargable bajo demanda | `node tools/cli.mjs eval` |
