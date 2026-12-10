@@ -16,3 +16,29 @@ cases:
       - "IOptionsMonitor<T>"
     sources:
       - https://learn.microsoft.com/dotnet/core/extensions/options
+
+  - skill: dotnet-core
+    question: Why does my LINQ query run twice, and should I test emptiness with Any() or Count()?
+    must_include:
+      - "deferred execution"
+      - "multiple enumeration"
+      - "ToList"
+      - "AsEnumerable"
+      - "IQueryable"
+      - "Any()"
+      - "Count()"
+    sources:
+      - https://learn.microsoft.com/dotnet/csharp/linq/get-started/introduction-to-linq-queries
+      - https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1851
+
+  - skill: dotnet-core
+    question: How does the generic host merge configuration, and how do I fail fast when options are invalid?
+    must_include:
+      - "appsettings.{Environment}.json"
+      - "command line"
+      - "last one wins"
+      - "ValidateOnStart"
+      - "ShutdownTimeout"
+    sources:
+      - https://learn.microsoft.com/dotnet/core/extensions/configuration
+      - https://learn.microsoft.com/dotnet/core/extensions/options
