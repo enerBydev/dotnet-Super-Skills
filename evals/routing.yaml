@@ -58,3 +58,7 @@ cases:
     expect: dotnet-security
   - prompt: "¿Cómo gestiono secretos con user secrets o Key Vault y persisto las claves de Data Protection?"
     expect: dotnet-security
+  - prompt: "My BackgroundService keeps running after shutdown: how do I handle cancellation, exceptions and graceful shutdown in a hosted worker service?"
+    expect: dotnet-workers
+  - prompt: "¿Cómo programo un job periódico con PeriodicTimer y lo pruebo con TimeProvider en un servicio en segundo plano?"
+    expect: dotnet-workers

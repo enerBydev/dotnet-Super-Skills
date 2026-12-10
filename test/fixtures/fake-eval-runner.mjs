@@ -17,6 +17,7 @@ else if (/aspire|apphost/i.test(text)) skill = 'dotnet-aspire';
 else if (/middleware|asp\.net/i.test(text)) skill = 'dotnet-aspnetcore';
 else if (/jwt|oidc|authorize|secrets?|key vault|data protection|cors|csrf|antiforgery|hsts|rate limit/i.test(text)) skill = 'dotnet-security';
 else if (/async|deadlock|ioptions|dependency/i.test(text)) skill = 'dotnet-core';
+else if (/worker|backgroundservice|hosted service|periodictimer|timeprovider|segundo plano/i.test(text)) skill = 'dotnet-workers';
 else if (/nuget|nupkg/i.test(text)) skill = 'dotnet-nuget';
 else if (/lts|sts/i.test(text)) skill = 'dotnet';
 process.stdout.write(`${skill}\n`);

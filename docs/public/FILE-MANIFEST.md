@@ -53,6 +53,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `evals/golden-qa/dotnet-testing.yaml` | idem para xUnit | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-maui.yaml` | idem para .NET MAUI | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-nuget.yaml` | hechos mínimos que la skill NuGet debe contener | regresión factual | `node tools/cli.mjs eval` |
+| `evals/golden-qa/dotnet-workers.yaml` | hechos mínimos que la skill de workers debe contener (shutdown, canales, backpressure) | regresión factual | `node tools/cli.mjs eval` |
 | `evals/routing.yaml` | casos prompt→skill y umbral mínimo | mide la calidad de las descripciones | `node tools/cli.mjs eval` |
 | `shared/glossary.md` | equivalencias EN→ES de terminología | consistencia de redacción | revisión manual |
 | `shared/metrics-baseline.json` | umbrales de regresión que aplica `report --check` | convierte las métricas en un gate | `test/report.test.mjs` |
@@ -104,6 +105,10 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-nuget/references/packaging.md` | metadata de pack, nuspec vs csproj, símbolos y CPM | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-nuget/references/versioning.md` | SemVer, rangos, floating, lock files y resolución | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-nuget/references/publishing.md` | feeds, API keys, trusted publishing, push y deprecación | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-workers/SKILL.md` | dueña del procesamiento en segundo plano: BackgroundService, colas y despliegue de workers | evita solape con core y aspnetcore | `node tools/cli.mjs validate` |
+| `skills/dotnet-workers/references/background-services.md` | IHostedService vs BackgroundService, ciclo de vida, shutdown, excepciones y DI con scopes | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-workers/references/queues-and-channels.md` | colas con Channel<T>, capacidad, backpressure, idempotencia y mensajes venenosos | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-workers/references/scheduling-and-deployment.md` | PeriodicTimer, TimeProvider, plantilla Worker, Windows/systemd/contenedor, health checks y telemetría | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `test/helpers.mjs` | sandboxes, contexto de comando y captura de exit codes | evita duplicación en la suite | usado por `npm test` |
 | `test/adapters.test.mjs` | prueba generación por harness y frontmatters | demuestra portabilidad | `npm test` |
 | `test/audit.test.mjs` | prueba detección de archivos faltantes/sobrantes | demuestra el control del manifiesto | `npm test` |

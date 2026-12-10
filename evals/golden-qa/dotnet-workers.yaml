@@ -1,0 +1,20 @@
+# Golden QA for dotnet-workers.
+cases:
+  - skill: dotnet-workers
+    question: How do I stop a BackgroundService cleanly on shutdown?
+    must_include:
+      - "ShutdownTimeout"
+      - "BackgroundServiceExceptionBehavior.StopHost"
+      - "await base.StopAsync"
+    sources:
+      - https://learn.microsoft.com/dotnet/api/microsoft.extensions.hosting.hostoptions.shutdowntimeout
+
+  - skill: dotnet-workers
+    question: How do I build a bounded background queue with Channel<T>?
+    must_include:
+      - "BoundedChannelFullMode.Wait"
+      - "backpressure"
+      - "ChannelClosedException"
+    sources:
+      - https://learn.microsoft.com/dotnet/core/extensions/channels
+      - https://learn.microsoft.com/dotnet/core/extensions/queue-service
