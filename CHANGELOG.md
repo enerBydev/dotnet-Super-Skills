@@ -9,8 +9,9 @@ semántico.
 
 - Skills `dotnet-blazor`, `dotnet-signalr`, `dotnet-maui`, `dotnet-ai`
   (ML.NET + Microsoft.Extensions.AI + Semantic Kernel), `dotnet-nuget`,
-  `dotnet-grpc`, `dotnet-security` y `dotnet-aspire`, con 24 referencias
-  destiladas de documentación oficial y procedencia verificada (URLs HTTP 200).
+  `dotnet-grpc`, `dotnet-security`, `dotnet-aspire`, `dotnet-workers`,
+  `dotnet-perf`, `dotnet-data` y `dotnet-cloud`, con referencias destiladas de
+  documentación oficial y procedencia verificada (URLs HTTP 200).
 - Runner LLM opcional de routing (`EVAL_RUNNER`) y filtrado/dedupe en `build`.
 
 ### Changed

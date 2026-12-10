@@ -107,6 +107,11 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-signalr/references/scale-and-reliability.md` | backplane, sticky sessions, reconexión, keepalive y límites | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-testing/SKILL.md` | dueño del testing con xUnit | evita solape con efcore | `node tools/cli.mjs validate` |
 | `skills/dotnet-testing/references/xunit.md` | facts/theories/fixtures/paralelismo | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-perf/SKILL.md` | dueña de rendimiento: medición, profiling, allocations y tuning de GC | evita solape con core y efcore | `node tools/cli.mjs validate` |
+| `skills/dotnet-perf/references/benchmarking.md` | BenchmarkDotNet, metodología de medición y comparación antes/después | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-perf/references/profiling-diagnostics.md` | dotnet-counters/trace/dump/gcdump, EventPipe, OpenTelemetry y flame graphs | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-perf/references/allocations-and-gc.md` | reducir allocations (Span, ArrayPool, boxing), modos de GC, LOH y pooling | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `evals/golden-qa/dotnet-perf.yaml` | hechos mínimos que la skill de rendimiento debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `skills/dotnet-maui/SKILL.md` | dueño de .NET MAUI (XAML, Shell, DI, rendimiento) | evita solape con core | `node tools/cli.mjs validate` |
 | `skills/dotnet-maui/references/xaml-and-mvvm.md` | XAML, bindings compilados, MVVM y estilos | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-maui/references/navigation-shell.md` | Shell, rutas, parámetros, modales y back button | material cargable bajo demanda | `node tools/cli.mjs eval` |

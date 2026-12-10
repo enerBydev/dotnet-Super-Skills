@@ -62,3 +62,15 @@ cases:
     expect: dotnet-workers
   - prompt: "¿Cómo programo un job periódico con PeriodicTimer y lo pruebo con TimeProvider en un servicio en segundo plano?"
     expect: dotnet-workers
+  - prompt: "Deploy an ASP.NET Core API to Azure App Service with a staging deployment slot and a health check before swapping"
+    expect: dotnet-cloud
+  - prompt: "¿App Service, Container Apps o Functions para una API .NET con cold start y escalado a cero?"
+    expect: dotnet-cloud
+  - prompt: "BenchmarkDotNet shows my new parser is 10% faster: how do I confirm the baseline and check allocations?"
+    expect: dotnet-perf
+  - prompt: "High CPU and GC pauses in my .NET service: collect a dotnet-trace and read the flame graph"
+    expect: dotnet-perf
+  - prompt: "Dapper QueryMultiple vs multi-mapping: how do I map a joined row to two objects with splitOn?"
+    expect: dotnet-data
+  - prompt: "ADO.NET ExecuteReader with CommandBehavior.SequentialAccess for a large blob column"
+    expect: dotnet-data
