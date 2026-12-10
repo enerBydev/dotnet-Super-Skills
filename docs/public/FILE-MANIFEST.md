@@ -33,6 +33,9 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `CODE_OF_CONDUCT.md` | normas de convivencia (Contributor Covenant 2.1) | comunidad sana y exigible | revisión manual |
 | `CITATION.cff` | metadatos de citación académica | atribución correcta del proyecto | revisión manual |
 | `install.sh` | instala adaptadores en OpenCode/Claude/Codex/Cursor | distribución multi-harness | `bash -n install.sh` + smoke en /tmp |
+| `mcp/build-index.mjs` | indexa skills y docs normalizados en secciones H2 con estadísticas BM25 | base del servidor MCP sin dependencias | `test/mcp.test.mjs` |
+| `mcp/search.mjs` | carga el índice y expone `search(query, {limit})` con ranking BM25 y snippets | búsqueda local reutilizable por el servidor | `test/mcp.test.mjs` |
+| `mcp/server.mjs` | servidor MCP JSON-RPC por stdio con la tool `search_dotnet_docs` | expone el conocimiento .NET a agentes MCP | `test/mcp.test.mjs` |
 | `package.json` | scripts y metadatos sin dependencias | orquesta el pipeline | `npm test` |
 | `docs/public/ARCHITECTURE.md` | capas, flujo de datos y contratos | explica cómo encaja todo | revisión manual |
 | `docs/public/CONTRIBUTING.md` | cómo añadir fuentes, skills, referencias y tests | mantiene el proyecto extensible | revisión manual |
@@ -150,6 +153,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/ingest-build.test.mjs` | prueba copia incremental, includes y normalización | demuestra la entrada de datos | `npm test` |
 | `test/manifest.test.mjs` | prueba hashes estables, exclusiones y diffs | demuestra la detección de cambios | `npm test` |
 | `test/markdown.test.mjs` | prueba frontmatter, includes, secciones y links | demuestra el parsing | `npm test` |
+| `test/mcp.test.mjs` | prueba índice BM25, búsqueda y el servidor MCP por stdio | demuestra el servidor de búsqueda | `npm test` |
 | `test/validate.test.mjs` | prueba casos buenos y malos (descripción, link, presupuesto, versión, router) | demuestra los gates | `npm test` |
 | `test/yaml.test.mjs` | prueba el parser YAML y `sources.yaml` | demuestra el contrato del parser | `npm test` |
 | `test/cli-args.test.mjs` | prueba `--key value`, `--key=value`, flags y posicionales | evita regresiones del CLI | `npm test` |
