@@ -1,0 +1,21 @@
+# Golden QA for dotnet-aspire.
+cases:
+  - skill: dotnet-aspire
+    question: How do I connect a service to a PostgreSQL database in the AppHost?
+    must_include:
+      - "WithReference"
+      - "WaitFor"
+      - "ConnectionStrings__"
+    sources:
+      - https://learn.microsoft.com/dotnet/aspire/fundamentals/app-host-overview
+      - https://learn.microsoft.com/dotnet/aspire/database/postgresql-component
+
+  - skill: dotnet-aspire
+    question: Where do logs, traces and metrics from my services go when I run the app locally?
+    must_include:
+      - "OTLP"
+      - "OTEL_EXPORTER_OTLP_ENDPOINT"
+      - "Aspire dashboard"
+    sources:
+      - https://learn.microsoft.com/dotnet/aspire/fundamentals/telemetry/
+      - https://learn.microsoft.com/dotnet/aspire/dashboard/

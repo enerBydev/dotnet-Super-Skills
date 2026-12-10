@@ -3,7 +3,7 @@ name: dotnet
 description: >
   Entry point for any .NET task. Pins the target framework and routes to the right
   stack skill (core, ASP.NET Core, Blazor, EF Core, SignalR, testing, AI, NuGet,
-  and future Aspire). Úsala para cualquier trabajo con .NET, C#, un
+  Aspire). Úsala para cualquier trabajo con .NET, C#, un
   .csproj/.sln, elegir versión LTS/STS o decidir qué skill cargar.
 metadata:
   tech:
@@ -49,12 +49,14 @@ the task needs them.
 | .NET MAUI: XAML/MVVM, Shell navigation, DI, handlers, CollectionView, trimming/AOT, mobile deployment | `dotnet-maui` |
 | ML.NET, Microsoft.Extensions.AI, IChatClient, embeddings, Semantic Kernel, plugins, function calling, agents | `dotnet-ai` |
 | NuGet: pack/push, package versions, feeds, symbols, NuGet.Config, central package management | `dotnet-nuget` |
+| .NET Aspire: AppHost, resource model, service discovery, integrations, ServiceDefaults, dashboard, deployment | `dotnet-aspire` |
 
 ## 3. No dedicated skill yet (say it, don't fake it)
 
-`dotnet-aspire` is on the roadmap (see the project docs). For that topic, use
-the official documentation at https://learn.microsoft.com/dotnet/ and be
-explicit about what you did not verify.
+There is no dedicated skill yet for Azure/cloud deployment or for data access
+beyond EF Core (Dapper, ADO.NET). For those topics, use the official
+documentation at https://learn.microsoft.com/dotnet/ and be explicit about what
+you did not verify.
 
 ## 4. Rules that apply everywhere
 
