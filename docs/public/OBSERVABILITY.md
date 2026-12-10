@@ -47,6 +47,8 @@ efímeras (gitignored) y se suben como artifact en CI.
 | `stale_sources` | gauge | docs normalizados con `ms_date` de más de 365 días (report) |
 | `files_filtered` | gauge | docs excluidos por moniker para la versión objetivo |
 | `files_deduplicated` | gauge | docs normalizados idénticos descartados |
+| `api_members` | gauge | miembros de API ingestados desde XML doc comments |
+| `graph_nodes` / `graph_broken` | gauge | documentos del grafo de links y links locales rotos |
 | `command` | timing | duración del comando |
 
 ## Umbrales (SLOs del repo)

@@ -94,7 +94,7 @@ Fuente (`shared/sources.yaml`): `id`, `title`, `kind`, `url`, `public_url`,
 | Comando | Entrada | Salida | Lo consume |
 | --- | --- | --- | --- |
 | `ingest` | sources.yaml + repos | `.cache/raw`, `source-lock.json` | build, CI refresh |
-| `build` | `.cache/raw` | `.cache/normalized`, `index.json` | destilación |
+| `build` | `.cache/raw` (+ `--api-xml <dir>`) | `.cache/normalized`, `index.json`, `graph.json` | destilación |
 | `adapters` | `skills/` | `adapters/<harness>/` | install.sh, release |
 | `validate` | sources, versions, skills | `reports/latest/validate.json` | CI, report |
 | `eval` | evals + skills | `reports/evals.json` | CI, report |
@@ -120,5 +120,7 @@ frontmatter y el layout:
 - La destilación no es automática: el pipeline detecta drift y prepara material,
   pero la revisión es humana (o de un agente con eval como gate).
 - El proxy de routing es léxico, no un LLM: mide vocabulario de descripciones.
-- La referencia de API (XML comments) está registrada como fuente pero su
-  ingesta queda para post-MVP.
+- La referencia de API (XML comments) se ingesta con `build --api-xml <dir>`:
+  el XML sale de una ref assembly compilada (`dotnet build` con
+  `GenerateDocumentationFile=true`) o de un paquete NuGet (`lib/<tfm>/*.xml`),
+  nunca del sitio renderizado. Genera `.cache/normalized/api/<assembly>/`.

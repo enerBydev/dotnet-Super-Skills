@@ -68,6 +68,23 @@ Reglas: hechos versionados ("desde .NET 9"), sin volcar páginas enteras, sin
 - Si añades o borras un archivo, actualiza `docs/public/FILE-MANIFEST.md`
   (`audit` falla si no coinciden).
 
+## Ingestar referencia de API (XML doc comments)
+
+`build --api-xml <dir>` lee cada `*.xml` del directorio y escribe un markdown
+por miembro en `.cache/normalized/api/<assembly>/<member-slug>.md`. El XML es el
+que produce el compilador de C# junto a una assembly:
+
+- ref assembly compilada: `dotnet build -p:GenerateDocumentationFile=true` y
+  apunta `--api-xml` al directorio de salida (`bin/<config>/<tfm>/`);
+- paquete NuGet: descomprime el `.nupkg` y usa los `lib/<tfm>/*.xml`.
+
+El sitio de Learn no se scrapea: la procedencia es la assembly y el
+`source_url` canónico `https://learn.microsoft.com/dotnet/api/`.
+
+`build` también escribe `.cache/graph.json` con el grafo de links locales entre
+documentos normalizados (`nodes`, `edges`, `broken`), útil para detectar
+referencias rotas antes de destilar.
+
 ## Checklist de PR
 
 - [ ] `npm test` verde.

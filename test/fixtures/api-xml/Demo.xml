@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<doc>
+  <assembly>
+    <name>Demo</name>
+  </assembly>
+  <members>
+    <member name="T:Demo.Widget">
+      <summary>
+        A widget that does &lt;useful&gt; things &amp; more.
+      </summary>
+      <remarks>
+        Created with <see cref="M:Demo.Widget.#ctor"/>.
+      </remarks>
+    </member>
+    <member name="M:Demo.Widget.Run(System.String,System.Int32)">
+      <summary>
+        Runs the widget with <paramref name="label"/> and a count.
+      </summary>
+      <param name="label">The label shown by <see cref="T:Demo.Widget"/>.</param>
+      <param name="count">How many <c>iterations</c> to run.</param>
+      <returns>True when the run finished.</returns>
+      <remarks>
+        The widget stays idle until it runs.
+      </remarks>
+      <example>
+        <code>
+          var widget = new Widget();
+          widget.Run("demo", 3);
+        </code>
+      </example>
+      <seealso cref="T:Demo.Widget"/>
+      <seealso href="https://learn.microsoft.com/dotnet/api/"/>
+    </member>
+  </members>
+</doc>
