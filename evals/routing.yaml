@@ -42,3 +42,7 @@ cases:
     expect: dotnet-maui
   - prompt: "My .NET MAUI CollectionView scrolls slowly on Android and the XAML bindings are not compiled"
     expect: dotnet-maui
+  - prompt: "dotnet pack produces a nupkg without the readme and license: how do I fix my csproj package metadata?"
+    expect: dotnet-nuget
+  - prompt: "¿Cómo publico mi paquete en nuget.org con dotnet nuget push y una API key?"
+    expect: dotnet-nuget

@@ -1,0 +1,21 @@
+# Golden QA for dotnet-nuget.
+cases:
+  - skill: dotnet-nuget
+    question: How do I pack a library and push it to nuget.org?
+    must_include:
+      - "PackageId"
+      - "dotnet pack"
+      - "dotnet nuget push"
+    sources:
+      - https://learn.microsoft.com/nuget/reference/msbuild-targets
+      - https://learn.microsoft.com/nuget/nuget-org/publish-a-package
+
+  - skill: dotnet-nuget
+    question: How do I pin package versions across a solution?
+    must_include:
+      - "Directory.Packages.props"
+      - "ManagePackageVersionsCentrally"
+      - "packages.lock.json"
+    sources:
+      - https://learn.microsoft.com/nuget/consume-packages/central-package-management
+      - https://learn.microsoft.com/nuget/consume-packages/package-references-in-project-files
