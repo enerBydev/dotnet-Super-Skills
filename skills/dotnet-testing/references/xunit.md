@@ -95,10 +95,12 @@ public static IEnumerable<TheoryDataRow<int, int, int>> DivisionCases =>
 | `[assembly: AssemblyFixture(typeof(T))]` (v3) | whole assembly | setup shared by every class |
 
 ```csharp
-public sealed class DatabaseFixture : IDisposable
+// v3 signatures; in v2 the IAsyncLifetime members return Task (see below)
+public sealed class DatabaseFixture : IAsyncLifetime
 {
     public PostgreSqlContainer Container { get; } = new PostgreSqlBuilder().Build();
-    public void Dispose() => Container.Dispose();
+    public async ValueTask InitializeAsync() => await Container.StartAsync();
+    public async ValueTask DisposeAsync() => await Container.StopAsync();
 }
 
 [CollectionDefinition("db")]
