@@ -12,6 +12,7 @@ else if (/ml\.net|mlcontext|semantic kernel|ichatclient|iembeddinggenerator/i.te
 else if (/maui|collectionview|gotoasync|xaml/i.test(text)) skill = 'dotnet-maui';
 else if (/ef core/i.test(text)) skill = 'dotnet-efcore';
 else if (/xunit/i.test(text)) skill = 'dotnet-testing';
+else if (/aspire|apphost/i.test(text)) skill = 'dotnet-aspire';
 else if (/middleware|asp\.net/i.test(text)) skill = 'dotnet-aspnetcore';
 else if (/async|deadlock|ioptions|dependency/i.test(text)) skill = 'dotnet-core';
 else if (/lts|sts/i.test(text)) skill = 'dotnet';

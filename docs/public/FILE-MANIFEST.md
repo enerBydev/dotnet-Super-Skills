@@ -43,6 +43,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `docs/public/FILE-MANIFEST.md` | este inventario | demuestra función y existencia de cada archivo | `node tools/cli.mjs audit` |
 | `docs/internal/` | notas internas en submódulo privado | separa audiencias y permisos | `git submodule status` |
 | `evals/golden-qa/dotnet-ai.yaml` | hechos mínimos que la skill de IA debe contener (ML.NET, MEAI, Semantic Kernel) | regresión factual | `node tools/cli.mjs eval` |
+| `evals/golden-qa/dotnet-aspire.yaml` | hechos mínimos que la skill Aspire debe contener (AppHost, service discovery, telemetría) | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-aspnetcore.yaml` | hechos mínimos que la skill web debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-blazor.yaml` | hechos mínimos que la skill Blazor debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-core.yaml` | idem para C#/BCL | regresión factual | `node tools/cli.mjs eval` |
@@ -61,6 +62,10 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-ai/references/ml-dotnet.md` | MLContext, pipelines, evaluación, guardado, AutoML y ONNX | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-ai/references/microsoft-extensions-ai.md` | IChatClient, IEmbeddingGenerator, middleware y DI | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-ai/references/semantic-kernel.md` | Kernel, plugins, function calling, filtros, vector stores y agentes | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-aspire/SKILL.md` | dueña de Aspire: AppHost, service discovery, ServiceDefaults, dashboard y despliegue | evita solape con aspnetcore y core | `node tools/cli.mjs validate` |
+| `skills/dotnet-aspire/references/app-host.md` | modelo de recursos, referencias, parámetros, run vs publish y red | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-aspire/references/service-defaults.md` | OpenTelemetry, health checks, resiliencia y cuándo modificarlo | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-aspire/references/integrations-deploy.md` | integraciones, manifiesto, despliegue, dashboard y telemetría | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-core/SKILL.md` | dueño de C#, BCL, DI y hosting | evita solape de temas | `node tools/cli.mjs validate` |
 | `skills/dotnet-core/references/async-await.md` | async correcto, cancellation y deadlocks | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-core/references/dependency-injection.md` | lifetimes, options, HttpClient y scopes | material cargable bajo demanda | `node tools/cli.mjs eval` |

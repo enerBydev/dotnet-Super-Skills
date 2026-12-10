@@ -42,3 +42,7 @@ cases:
     expect: dotnet-maui
   - prompt: "My .NET MAUI CollectionView scrolls slowly on Android and the XAML bindings are not compiled"
     expect: dotnet-maui
+  - prompt: "My Aspire AppHost won't start the API: how do I wire WithReference and WaitFor for a PostgreSQL resource?"
+    expect: dotnet-aspire
+  - prompt: "How do I read logs, traces and metrics from every service in the Aspire dashboard?"
+    expect: dotnet-aspire
