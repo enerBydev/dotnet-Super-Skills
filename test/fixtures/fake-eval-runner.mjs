@@ -20,5 +20,6 @@ else if (/jwt|oidc|authorize|secrets?|key vault|data protection|cors|csrf|antifo
 else if (/async|deadlock|ioptions|dependency/i.test(text)) skill = 'dotnet-core';
 else if (/worker|backgroundservice|hosted service|periodictimer|timeprovider|segundo plano/i.test(text)) skill = 'dotnet-workers';
 else if (/nuget|nupkg/i.test(text)) skill = 'dotnet-nuget';
+else if (/benchmark|dotnet-trace|dotnet-counters|dotnet-dump|dotnet-gcdump|flame graph|gc pause|allocation|profil/i.test(text)) skill = 'dotnet-perf';
 else if (/lts|sts/i.test(text)) skill = 'dotnet';
 process.stdout.write(`${skill}\n`);

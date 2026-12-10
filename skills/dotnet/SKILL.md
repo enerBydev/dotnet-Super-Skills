@@ -45,6 +45,7 @@ the task needs them.
 | Blazor: render modes, components, lifecycle, state, forms/validation, prerendering | `dotnet-blazor` |
 | EF Core: DbContext, migrations, LINQ to database, N+1, providers, seeding | `dotnet-efcore` |
 | SignalR: hubs, clients, groups, hub auth, streaming, scale-out, reconnect | `dotnet-signalr` |
+| Performance: benchmarking, profiling (dotnet-counters/trace/dump/gcdump), allocations, GC tuning, flame graphs | `dotnet-perf` |
 | gRPC: proto/protobuf, Grpc.Tools, services, interceptors, RpcException, channels, deadlines, retries, gRPC-Web, transcoding | `dotnet-grpc` |
 | xUnit, fixtures, theories, integration tests, Testcontainers, dotnet test | `dotnet-testing` |
 | .NET MAUI: XAML/MVVM, Shell navigation, DI, handlers, CollectionView, trimming/AOT, mobile deployment | `dotnet-maui` |
