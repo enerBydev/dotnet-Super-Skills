@@ -7,6 +7,7 @@ const { prompt } = JSON.parse(readFileSync(0, 'utf8'));
 const text = String(prompt);
 let skill = 'dotnet';
 if (/signalr/i.test(text)) skill = 'dotnet-signalr';
+else if (/grpc|protobuf/i.test(text)) skill = 'dotnet-grpc';
 else if (/blazor|editform/i.test(text)) skill = 'dotnet-blazor';
 else if (/ml\.net|mlcontext|semantic kernel|ichatclient|iembeddinggenerator/i.test(text)) skill = 'dotnet-ai';
 else if (/maui|collectionview|gotoasync|xaml/i.test(text)) skill = 'dotnet-maui';
