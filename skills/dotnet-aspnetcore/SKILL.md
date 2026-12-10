@@ -40,6 +40,7 @@ metadata:
 | File | Load when |
 | --- | --- |
 | [references/minimal-apis.md](references/minimal-apis.md) | Endpoints, binding, validation, results, OpenAPI |
+| [references/openapi.md](references/openapi.md) | Built-in OpenAPI, AddOpenApi/MapOpenApi, transformers, XML comments, Swashbuckle migration |
 | [references/middleware-hosting.md](references/middleware-hosting.md) | Pipeline order, hosting, configuration, background services |
 
 ## Golden rules

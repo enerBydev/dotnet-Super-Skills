@@ -17,3 +17,14 @@ cases:
     sources:
       - https://learn.microsoft.com/ef/core/performance/efficient-querying
       - https://learn.microsoft.com/ef/core/querying/tracking
+
+  - skill: dotnet-efcore
+    question: How do I run several EF Core operations in one transaction and handle a concurrency conflict?
+    must_include:
+      - "BeginTransactionAsync"
+      - "CreateExecutionStrategy"
+      - "DbUpdateConcurrencyException"
+      - "ExecuteUpdate"
+    sources:
+      - https://learn.microsoft.com/ef/core/saving/transactions
+      - https://learn.microsoft.com/ef/core/saving/concurrency

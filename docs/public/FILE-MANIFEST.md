@@ -78,6 +78,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-core/references/linq.md` | ejecución diferida, IQueryable, Any vs Count, GroupBy/Lookup, proyección y N+1 | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-aspnetcore/SKILL.md` | dueño de ASP.NET Core | evita solape con core | `node tools/cli.mjs validate` |
 | `skills/dotnet-aspnetcore/references/minimal-apis.md` | endpoints, binding, results y OpenAPI | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-aspnetcore/references/openapi.md` | OpenAPI integrado: AddOpenApi/MapOpenApi, transformers, TypedResults, comentarios XML, migración desde Swashbuckle y UI solo en desarrollo | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-aspnetcore/references/middleware-hosting.md` | orden del pipeline, hosting y configuración | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-security/SKILL.md` | dueña de seguridad: authn/authz, secretos, data protection y hardening web | evita solape con aspnetcore | `node tools/cli.mjs validate` |
 | `skills/dotnet-security/references/authentication-authorization.md` | schemes, JWT/OIDC, políticas, requirements/handlers y claims | material cargable bajo demanda | `node tools/cli.mjs eval` |
@@ -95,6 +96,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-efcore/SKILL.md` | dueño de EF Core | evita solape con core | `node tools/cli.mjs validate` |
 | `skills/dotnet-efcore/references/migrations.md` | migraciones y despliegue a producción | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-efcore/references/query-performance.md` | N+1, tracking, split queries y bulk | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-efcore/references/transactions-and-concurrency.md` | transacciones implícitas y explícitas, execution strategies, savepoints, niveles de aislamiento y tokens de concurrencia | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-data/SKILL.md` | dueña de ADO.NET y micro-ORMs (Dapper): SQL crudo, pooling y transacciones | evita solape con efcore | `node tools/cli.mjs validate` |
 | `skills/dotnet-data/references/ado-net.md` | DbConnection/DbCommand/DbDataReader, parámetros, execute shapes y CommandBehavior | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-data/references/dapper.md` | APIs de Dapper, multi-mapping, QueryMultiple, type handlers y comparación con EF Core | material cargable bajo demanda | `node tools/cli.mjs eval` |
