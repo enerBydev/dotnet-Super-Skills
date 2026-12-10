@@ -39,6 +39,7 @@ the task needs them.
 | Task signal | Load |
 | --- | --- |
 | C#, async/await, Task/ValueTask, DI lifetimes, IOptions, hosting, logging, LINQ, HttpClient | `dotnet-core` |
+| Background jobs: BackgroundService/IHostedService, queue workers with Channel<T>, PeriodicTimer, Windows service/systemd/container | `dotnet-workers` |
 | ASP.NET Core: Program.cs, WebApplication, minimal APIs, middleware, routing, auth, OpenAPI | `dotnet-aspnetcore` |
 | Authentication/authorization, JWT/OIDC, policies, secrets, data protection, CORS/CSRF, security headers, rate limiting, HTTPS/HSTS | `dotnet-security` |
 | Blazor: render modes, components, lifecycle, state, forms/validation, prerendering | `dotnet-blazor` |
