@@ -50,3 +50,11 @@ cases:
     expect: dotnet-aspire
   - prompt: "How do I read logs, traces and metrics from every service in the Aspire dashboard?"
     expect: dotnet-aspire
+  - prompt: "gRPC service in ASP.NET Core: how do I implement a server streaming method from my proto file?"
+    expect: dotnet-grpc
+  - prompt: "¿Por qué mi cliente gRPC con Grpc.Net.Client lanza RpcException DeadlineExceeded y cómo configuro reintentos?"
+    expect: dotnet-grpc
+  - prompt: "JWT bearer authentication and policy authorization for an API: how do I protect endpoints with [Authorize]?"
+    expect: dotnet-security
+  - prompt: "¿Cómo gestiono secretos con user secrets o Key Vault y persisto las claves de Data Protection?"
+    expect: dotnet-security

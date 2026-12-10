@@ -3,6 +3,33 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/) y versionado
 semántico.
 
+## [Unreleased]
+
+### Added
+
+- Skills `dotnet-blazor`, `dotnet-signalr`, `dotnet-maui`, `dotnet-ai`
+  (ML.NET + Microsoft.Extensions.AI + Semantic Kernel), `dotnet-nuget`,
+  `dotnet-grpc`, `dotnet-security` y `dotnet-aspire`, con 24 referencias
+  destiladas de documentación oficial y procedencia verificada (URLs HTTP 200).
+- Runner LLM opcional de routing (`EVAL_RUNNER`) y filtrado/dedupe en `build`.
+
+### Changed
+
+- Soporte declarado: solo .NET 10 (LTS) y 11 (STS); 8/9 son EOL y reciben guía
+  de upgrade. Matriz verificada contra la política oficial.
+- El baseline de métricas ya no mide el tamaño total del corpus: los
+  presupuestos de contexto se imponen por skill en `validate`.
+- La suite corre en paralelo (instalación de `install.sh` en sandbox).
+
+### Fixed
+
+- D1: `monikerRange` con OR se evaluaba como AND.
+- D2: dedupe global podía colapsar documentos distintos.
+- D3: `audit` fallaba con el submódulo no inicializado.
+- D4-D9: aislamiento de tests, versiones, `parseArgs`, trazas, concurrencia de
+  refresh y versión de CITATION.
+- D10: ciclo real de `refresh` → PR de docs drift → merge.
+
 ## [0.1.0] - 2026-12-08
 
 ### Added
