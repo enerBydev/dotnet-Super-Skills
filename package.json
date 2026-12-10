@@ -9,6 +9,8 @@
   },
   "scripts": {
     "test": "node --test \"test/**/*.test.mjs\"",
+    "index": "node mcp/build-index.mjs",
+    "mcp": "node mcp/server.mjs",
     "ingest": "node tools/cli.mjs ingest",
     "build": "node tools/cli.mjs build",
     "adapters": "node tools/cli.mjs adapters",
