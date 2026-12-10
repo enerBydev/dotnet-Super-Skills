@@ -1,0 +1,21 @@
+# Golden QA for dotnet-perf.
+cases:
+  - skill: dotnet-perf
+    question: How do I benchmark a change before and after?
+    must_include:
+      - "BenchmarkDotNet"
+      - "Baseline = true"
+      - "warmup"
+    sources:
+      - https://learn.microsoft.com/dotnet/csharp/advanced-topics/performance/
+
+  - skill: dotnet-perf
+    question: Which diagnostics tool do I use for high CPU or a memory leak?
+    must_include:
+      - "dotnet-counters"
+      - "dotnet-trace"
+      - "dotnet-gcdump"
+      - "dotnet-dump"
+    sources:
+      - https://learn.microsoft.com/dotnet/core/diagnostics/dotnet-counters
+      - https://learn.microsoft.com/dotnet/core/diagnostics/dotnet-gcdump

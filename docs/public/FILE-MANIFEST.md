@@ -104,6 +104,11 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-nuget/references/packaging.md` | metadata de pack, nuspec vs csproj, símbolos y CPM | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-nuget/references/versioning.md` | SemVer, rangos, floating, lock files y resolución | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-nuget/references/publishing.md` | feeds, API keys, trusted publishing, push y deprecación | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-perf/SKILL.md` | dueña de rendimiento: medición, profiling, allocations y tuning de GC | evita solape con core y efcore | `node tools/cli.mjs validate` |
+| `skills/dotnet-perf/references/benchmarking.md` | BenchmarkDotNet, metodología de medición y comparación antes/después | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-perf/references/profiling-diagnostics.md` | dotnet-counters/trace/dump/gcdump, EventPipe, OpenTelemetry y flame graphs | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-perf/references/allocations-and-gc.md` | reducir allocations (Span, ArrayPool, boxing), modos de GC, LOH y pooling | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `evals/golden-qa/dotnet-perf.yaml` | hechos mínimos que la skill de rendimiento debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `test/helpers.mjs` | sandboxes, contexto de comando y captura de exit codes | evita duplicación en la suite | usado por `npm test` |
 | `test/adapters.test.mjs` | prueba generación por harness y frontmatters | demuestra portabilidad | `npm test` |
 | `test/audit.test.mjs` | prueba detección de archivos faltantes/sobrantes | demuestra el control del manifiesto | `npm test` |

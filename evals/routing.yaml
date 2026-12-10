@@ -58,3 +58,7 @@ cases:
     expect: dotnet-security
   - prompt: "¿Cómo gestiono secretos con user secrets o Key Vault y persisto las claves de Data Protection?"
     expect: dotnet-security
+  - prompt: "BenchmarkDotNet shows my new parser is 10% faster: how do I confirm the baseline and check allocations?"
+    expect: dotnet-perf
+  - prompt: "High CPU and GC pauses in my .NET service: collect a dotnet-trace and read the flame graph"
+    expect: dotnet-perf
