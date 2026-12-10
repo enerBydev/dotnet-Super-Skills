@@ -4,7 +4,7 @@ Skills de conocimiento .NET universales y auto-actualizables para agentes de IA
 (OpenCode, Claude Code, Codex, Cursor…) con un pipeline de verificación
 ejecutable: monitorear, medir, trazar, observar y testear.
 
-> Estado: **v0.1.0 (MVP+)**. 17 skills operativas y el pipeline completo. El resto
+> Estado: **v0.1.0 (MVP+)**. 18 skills operativas y el pipeline completo. El resto
 > del ecosistema se añade con el mismo patrón (ver roadmap).
 
 ## Qué incluye
@@ -28,6 +28,7 @@ ejecutable: monitorear, medir, trazar, observar y testear.
 | `dotnet-workers` | BackgroundService, colas Channel<T>, PeriodicTimer, despliegue |
 | `dotnet-perf` | Benchmarks, profiling, allocations, tuning de GC |
 | `dotnet-cloud` | Azure: App Service, Container Apps, Functions, identidad, Key Vault |
+| `dotnet-architecture` | DDD, clean architecture, CQRS, monolito modular vs microservicios, resiliencia |
 
 Roadmap: arquitectura; y profundizar las existentes (LINQ, auth, OpenAPI,
 transacciones, Testcontainers, mocking).

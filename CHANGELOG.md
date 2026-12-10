@@ -13,6 +13,9 @@ semántico.
   `dotnet-perf`, `dotnet-data` y `dotnet-cloud`, con referencias destiladas de
   documentación oficial y procedencia verificada (URLs HTTP 200).
 - Runner LLM opcional de routing (`EVAL_RUNNER`) y filtrado/dedupe en `build`.
+- Profundización de skills existentes: LINQ, hosting/configuración/logging,
+  OpenAPI, transacciones/concurrencia EF, Testcontainers, mocking, C# avanzado
+  (spans, generics, source generators, memoria) y matriz xUnit v2/v3.
 
 ### Changed
 
