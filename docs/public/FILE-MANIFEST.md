@@ -74,6 +74,11 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-core/SKILL.md` | dueño de C#, BCL, DI y hosting | evita solape de temas | `node tools/cli.mjs validate` |
 | `skills/dotnet-core/references/async-await.md` | async correcto, cancellation y deadlocks | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-core/references/dependency-injection.md` | lifetimes, options, HttpClient y scopes | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-core/references/csharp-language-features.md` | nullable flow analysis, records, patrones, primary constructors y collection expressions | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-core/references/spans-and-memory.md` | Span vs Memory, reglas de ref struct, stackalloc, parsing, async e IMemoryOwner | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-core/references/generics.md` | constraints, varianza, generic math e inferencia | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-core/references/source-generators.md` | generador vs analyzer, IIncrementalGenerator, generadores reales y debugging | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-core/references/memory-management.md` | GC, generaciones, raíces, finalizers, WeakReference y KeepAlive | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-aspnetcore/SKILL.md` | dueño de ASP.NET Core | evita solape con core | `node tools/cli.mjs validate` |
 | `skills/dotnet-aspnetcore/references/minimal-apis.md` | endpoints, binding, results y OpenAPI | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-aspnetcore/references/middleware-hosting.md` | orden del pipeline, hosting y configuración | material cargable bajo demanda | `node tools/cli.mjs eval` |

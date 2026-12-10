@@ -16,3 +16,33 @@ cases:
       - "IOptionsMonitor<T>"
     sources:
       - https://learn.microsoft.com/dotnet/core/extensions/options
+
+  - skill: dotnet-core
+    question: When should I use Span<T> instead of Memory<T> in a C# API?
+    must_include:
+      - "Span<T>"
+      - "Memory<T>"
+      - "ref struct"
+      - "IMemoryOwner<T>"
+    sources:
+      - https://learn.microsoft.com/dotnet/standard/memory-and-spans/memory-t-usage-guidelines
+
+  - skill: dotnet-core
+    question: How do I write an incremental source generator and inspect its output?
+    must_include:
+      - "IIncrementalGenerator"
+      - "RegisterPostInitializationOutput"
+      - "EmitCompilerGeneratedFiles"
+      - "[GeneratedRegex]"
+    sources:
+      - https://learn.microsoft.com/dotnet/api/microsoft.codeanalysis.iincrementalgenerator
+      - https://learn.microsoft.com/dotnet/core/project-sdk/msbuild-props
+
+  - skill: dotnet-core
+    question: What is the difference between a record primary constructor and a class primary constructor?
+    must_include:
+      - "positional property"
+      - "primary constructor"
+      - "value equality"
+    sources:
+      - https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/record
