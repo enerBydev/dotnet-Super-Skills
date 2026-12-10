@@ -43,6 +43,8 @@ efímeras (gitignored) y se suben como artifact en CI.
 | `routing_llm_runner` | gauge | 1 si se usó `EVAL_RUNNER`/`--runner`, 0 para el proxy léxico |
 | `files_filtered` | gauge | docs excluidos por moniker para la versión objetivo |
 | `files_deduplicated` | gauge | docs normalizados idénticos descartados |
+| `api_members` | gauge | miembros de API ingestados desde XML doc comments |
+| `graph_nodes` / `graph_broken` | gauge | documentos del grafo de links y links locales rotos |
 | `command` | timing | duración del comando |
 
 ## Umbrales (SLOs del repo)

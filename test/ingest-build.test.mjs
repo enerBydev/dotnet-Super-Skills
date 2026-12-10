@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as build from '../tools/commands/build.mjs';
 import * as ingest from '../tools/commands/ingest.mjs';
@@ -119,7 +119,98 @@ test('build: keeps identical content from different sources', async () => {
   }
 });
 
+test('build: without raw docs writes an empty index and graph', async () => {
+  const root = sandbox();
+  assert.equal(await exitCodeOf(() => build.run(ctx(root))), 0);
+  const index = JSON.parse(readFileSync(join(root, '.cache/index.json'), 'utf8'));
+  assert.equal(index.totals.files, 0);
+  const graph = JSON.parse(readFileSync(join(root, '.cache/graph.json'), 'utf8'));
+  assert.deepEqual(graph.nodes, []);
+  assert.deepEqual(graph.edges, []);
+  assert.deepEqual(graph.broken, []);
+});
+
 test('ingest: unknown source fails and offline skips network sources', async () => {
   const root = sandbox();
   await assert.rejects(() => ingest.run(ctx(root, { source: 'nope', offline: true })), /unknown source/);
+});
+
+test('build --api-xml: one markdown file per member with provenance front matter', async () => {
+  const root = sandbox();
+  cpSync(join(REPO_ROOT, 'test/fixtures/api-xml'), join(root, 'api-xml'), { recursive: true });
+
+  const first = ctx(root, { 'api-xml': 'api-xml' });
+  assert.equal(await exitCodeOf(() => build.run(first)), 0);
+  const dir = join(root, '.cache/normalized/api/Demo');
+  const files = readdirSync(dir).sort();
+  assert.deepEqual(files, ['m-demo-widget-run-system-string-system-int32.md', 't-demo-widget.md']);
+  const method = readFileSync(join(dir, 'm-demo-widget-run-system-string-system-int32.md'), 'utf8');
+  assert.match(method, /^---\n/);
+  assert.match(method, /source_id: api/);
+  assert.match(method, /source_url: https:\/\/learn\.microsoft\.com\/dotnet\/api\//);
+  assert.match(method, /assembly: Demo/);
+  assert.match(method, /member: M:Demo\.Widget\.Run\(System\.String,System\.Int32\)/);
+  assert.match(method, /title: Demo\.Widget\.Run\(System\.String,System\.Int32\)/);
+  assert.match(method, /## Parameters/);
+  assert.equal(first.metrics.snapshot().gauges.api_members, 2);
+  const index = JSON.parse(readFileSync(join(root, '.cache/index.json'), 'utf8'));
+  assert.equal(index.sources['api:Demo'].files, 2);
+
+  // Idempotent: the same XML produces byte-identical files.
+  const before = readFileSync(join(dir, 't-demo-widget.md'), 'utf8');
+  assert.equal(await exitCodeOf(() => build.run(ctx(root, { 'api-xml': 'api-xml' }))), 0);
+  assert.equal(readFileSync(join(dir, 't-demo-widget.md'), 'utf8'), before);
+  assert.deepEqual(readdirSync(dir).sort(), files);
+});
+
+test('build --api-xml: a missing directory fails loudly', async () => {
+  const root = sandbox();
+  await assert.rejects(() => build.run(ctx(root, { 'api-xml': 'nope' })), /API XML directory not found/);
+});
+
+test('build: link graph records resolved and broken local links', async () => {
+  const root = sandbox();
+  await exitCodeOf(() => ingest.run(ctx(root, { offline: true })));
+  const signalr = join(root, 'docs-fixture/aspnetcore/signalr');
+  writeFileSync(join(signalr, 'links.md'), '# Links\n\n[hub](hubs.md) [gone](missing.md) [remote](https://example.com) [anchor](#top)\n');
+  await exitCodeOf(() => ingest.run(ctx(root, { offline: true })));
+
+  const run = ctx(root);
+  assert.equal(await exitCodeOf(() => build.run(run)), 0);
+  const graph = JSON.parse(readFileSync(join(root, '.cache/graph.json'), 'utf8'));
+  assert.ok(graph.generatedAt);
+  assert.ok(graph.nodes.includes('fixture/aspnetcore/signalr/links.md'));
+  assert.ok(graph.nodes.includes('fixture/aspnetcore/signalr/hubs.md'));
+  const sibling = graph.edges.find((edge) => edge.from === 'fixture/aspnetcore/signalr/links.md' && edge.target === 'hubs.md');
+  assert.deepEqual(sibling, {
+    from: 'fixture/aspnetcore/signalr/links.md',
+    to: 'fixture/aspnetcore/signalr/hubs.md',
+    target: 'hubs.md',
+    resolved: true,
+  });
+  const missing = graph.edges.find((edge) => edge.from === 'fixture/aspnetcore/signalr/links.md' && edge.target === 'missing.md');
+  assert.equal(missing.resolved, false);
+  assert.equal(missing.to, 'fixture/aspnetcore/signalr/missing.md');
+  assert.deepEqual(graph.broken, [{ from: 'fixture/aspnetcore/signalr/links.md', target: 'missing.md' }]);
+  // Remote links and anchors are not part of the local graph.
+  assert.ok(!graph.edges.some((edge) => edge.target === 'https://example.com' || edge.target === '#top'));
+  assert.equal(run.metrics.snapshot().gauges.graph_nodes, graph.nodes.length);
+  assert.equal(run.metrics.snapshot().gauges.graph_broken, 1);
+});
+
+test('build: duplicates stay recorded in index.duplicates and the graph only has kept files', async () => {
+  const root = sandbox();
+  await exitCodeOf(() => ingest.run(ctx(root, { offline: true })));
+  cpSync(join(root, 'docs-fixture/aspnetcore/signalr/legacy.md'), join(root, 'docs-fixture/aspnetcore/signalr/legacy-copy.md'));
+  await exitCodeOf(() => ingest.run(ctx(root, { offline: true })));
+
+  await exitCodeOf(() => build.run(ctx(root)));
+  const index = JSON.parse(readFileSync(join(root, '.cache/index.json'), 'utf8'));
+  assert.equal(index.totals.duplicates, 1);
+  assert.equal(index.duplicates.length, 1);
+  const graph = JSON.parse(readFileSync(join(root, '.cache/graph.json'), 'utf8'));
+  const duplicate = index.duplicates[0];
+  const kept = [duplicate.path, duplicate.duplicate_of].find((path) => graph.nodes.includes(`fixture/${path}`));
+  assert.ok(kept, 'exactly one copy of the duplicate survives');
+  assert.ok(!graph.nodes.includes(`fixture/${duplicate.path === kept ? duplicate.duplicate_of : duplicate.path}`));
 });

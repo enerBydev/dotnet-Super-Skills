@@ -152,6 +152,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/markdown.test.mjs` | prueba frontmatter, includes, secciones y links | demuestra el parsing | `npm test` |
 | `test/validate.test.mjs` | prueba casos buenos y malos (descripción, link, presupuesto, versión, router) | demuestra los gates | `npm test` |
 | `test/yaml.test.mjs` | prueba el parser YAML y `sources.yaml` | demuestra el contrato del parser | `npm test` |
+| `test/xml-docs.test.mjs` | prueba el parser de XML doc comments (entidades, tags inline, code, fixture) | demuestra la ingesta de API | `npm test` |
 | `test/cli-args.test.mjs` | prueba `--key value`, `--key=value`, flags y posicionales | evita regresiones del CLI | `npm test` |
 | `test/install.test.mjs` | valida bash y una instalación real en OpenCode | demuestra la distribución | `npm test` |
 | `test/logger-metrics.test.mjs` | prueba traza JSONL y agregación de métricas | demuestra observabilidad | `npm test` |
@@ -160,6 +161,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/retry.test.mjs` | prueba backoff exponencial y agotamiento | demuestra la resiliencia de red | `npm test` |
 | `test/source-lock.test.mjs` | prueba que el lock no cambia sin commit nuevo | demuestra el fix del PR falso | `npm test` |
 | `test/workflows.test.mjs` | prueba que refresh tiene concurrencia sin cancelar runs en curso | evita carreras sobre el lock y la rama de drift | `npm test` |
+| `test/fixtures/api-xml/Demo.xml` | XML de documentación de una assembly de ejemplo | fixture del parser de comentarios XML | `test/xml-docs.test.mjs` |
 | `test/fixtures/docs-repo/aspnetcore/signalr/hubs.md` | página simulada de docs con include y moniker | fixture de ingesta | `test/ingest-build.test.mjs` |
 | `test/fixtures/docs-repo/aspnetcore/signalr/includes/intro.md` | include DocFX | fixture de resolución | `test/ingest-build.test.mjs` |
 | `test/fixtures/docs-repo/aspnetcore/signalr/notes.txt` | archivo no-Markdown | demuestra que se ignora | `test/ingest-build.test.mjs` |
@@ -189,3 +191,4 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `tools/lib/monikers.mjs` | interpreta `monikerRange` de DocFX | filtra docs por versión objetivo | `test/monikers.test.mjs` |
 | `tools/lib/retry.mjs` | reintentos con backoff exponencial | tolera fallos de red transitorios | `test/retry.test.mjs` |
 | `tools/lib/source-lock.mjs` | fusiona y serializa el lock de fuentes | evita PRs de drift falsos | `test/source-lock.test.mjs` |
+| `tools/lib/xml-docs.mjs` | parsea XML doc comments a miembros con secciones y texto plano | convierte la API de .NET en markdown | `test/xml-docs.test.mjs` |
