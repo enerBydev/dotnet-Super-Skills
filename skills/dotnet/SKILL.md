@@ -54,12 +54,13 @@ the task needs them.
 | .NET Aspire: AppHost, resource model, service discovery, integrations, ServiceDefaults, dashboard, deployment | `dotnet-aspire` |
 | Azure hosting and operations: App Service, Container Apps, Functions, managed identity, Key Vault, deployment slots, Application Insights, scaling and cost | `dotnet-cloud` |
 | ADO.NET, Dapper, raw SQL, DbConnection/DbDataReader, pooling, transactions and retries | `dotnet-data` |
+| Architecture: DDD aggregates/bounded contexts, clean architecture, CQRS, modular monolith vs microservices, resilience patterns, architecture test strategy | `dotnet-architecture` |
 
 ## 3. No dedicated skill yet (say it, don't fake it)
 
-Architecture guidance (DDD, CQRS, microservices) and niche third-party libraries
-have no dedicated skill yet. For those topics, use the official documentation at
-https://learn.microsoft.com/dotnet/ and be explicit about what you did not verify.
+Niche third-party libraries have no dedicated skill yet. For those topics, use
+the official documentation at https://learn.microsoft.com/dotnet/ and be
+explicit about what you did not verify.
 
 ## 4. Rules that apply everywhere
 

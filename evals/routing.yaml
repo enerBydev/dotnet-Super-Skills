@@ -74,3 +74,7 @@ cases:
     expect: dotnet-data
   - prompt: "ADO.NET ExecuteReader with CommandBehavior.SequentialAccess for a large blob column"
     expect: dotnet-data
+  - prompt: "How do I structure a Clean Architecture solution with DDD aggregates and CQRS?"
+    expect: dotnet-architecture
+  - prompt: "¿Cómo separo bounded contexts y capas en una arquitectura limpia con DDD?"
+    expect: dotnet-architecture
