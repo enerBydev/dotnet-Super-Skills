@@ -50,6 +50,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `evals/golden-qa/dotnet-signalr.yaml` | hechos mínimos que la skill SignalR debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-testing.yaml` | idem para xUnit | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-maui.yaml` | idem para .NET MAUI | regresión factual | `node tools/cli.mjs eval` |
+| `evals/golden-qa/dotnet-nuget.yaml` | hechos mínimos que la skill NuGet debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `evals/routing.yaml` | casos prompt→skill y umbral mínimo | mide la calidad de las descripciones | `node tools/cli.mjs eval` |
 | `shared/glossary.md` | equivalencias EN→ES de terminología | consistencia de redacción | revisión manual |
 | `shared/metrics-baseline.json` | umbrales de regresión que aplica `report --check` | convierte las métricas en un gate | `test/report.test.mjs` |
@@ -84,6 +85,10 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-maui/references/xaml-and-mvvm.md` | XAML, bindings compilados, MVVM y estilos | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-maui/references/navigation-shell.md` | Shell, rutas, parámetros, modales y back button | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-maui/references/di-platform-performance.md` | DI, plataformas, handlers, trimming/AOT y despliegue | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-nuget/SKILL.md` | dueña de NuGet: empaquetado, versionado y publicación | evita solape con core | `node tools/cli.mjs validate` |
+| `skills/dotnet-nuget/references/packaging.md` | metadata de pack, nuspec vs csproj, símbolos y CPM | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-nuget/references/versioning.md` | SemVer, rangos, floating, lock files y resolución | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-nuget/references/publishing.md` | feeds, API keys, trusted publishing, push y deprecación | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `test/helpers.mjs` | sandboxes, contexto de comando y captura de exit codes | evita duplicación en la suite | usado por `npm test` |
 | `test/adapters.test.mjs` | prueba generación por harness y frontmatters | demuestra portabilidad | `npm test` |
 | `test/audit.test.mjs` | prueba detección de archivos faltantes/sobrantes | demuestra el control del manifiesto | `npm test` |

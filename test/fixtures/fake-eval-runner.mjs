@@ -14,5 +14,6 @@ else if (/ef core/i.test(text)) skill = 'dotnet-efcore';
 else if (/xunit/i.test(text)) skill = 'dotnet-testing';
 else if (/middleware|asp\.net/i.test(text)) skill = 'dotnet-aspnetcore';
 else if (/async|deadlock|ioptions|dependency/i.test(text)) skill = 'dotnet-core';
+else if (/nuget|nupkg/i.test(text)) skill = 'dotnet-nuget';
 else if (/lts|sts/i.test(text)) skill = 'dotnet';
 process.stdout.write(`${skill}\n`);
