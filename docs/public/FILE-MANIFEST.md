@@ -69,6 +69,11 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-aspnetcore/SKILL.md` | dueño de ASP.NET Core | evita solape con core | `node tools/cli.mjs validate` |
 | `skills/dotnet-aspnetcore/references/minimal-apis.md` | endpoints, binding, results y OpenAPI | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-aspnetcore/references/middleware-hosting.md` | orden del pipeline, hosting y configuración | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-security/SKILL.md` | dueña de seguridad: authn/authz, secretos, data protection y hardening web | evita solape con aspnetcore | `node tools/cli.mjs validate` |
+| `skills/dotnet-security/references/authentication-authorization.md` | schemes, JWT/OIDC, políticas, requirements/handlers y claims | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-security/references/secrets-data-protection.md` | user secrets, Key Vault, managed identity, IDataProtector y key ring | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-security/references/web-hardening.md` | CORS, CSRF/antiforgery, headers, rate limiting, HTTPS/HSTS y XSS | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `evals/golden-qa/dotnet-security.yaml` | hechos mínimos que la skill de seguridad debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `skills/dotnet-blazor/SKILL.md` | dueño de Blazor: componentes, render modes, estado y formularios | evita solape con aspnetcore | `node tools/cli.mjs validate` |
 | `skills/dotnet-blazor/references/render-modes.md` | hosting models, render modes, prerendering y límites entre modos | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-blazor/references/components-and-state.md` | parámetros, ciclo de vida, `@key`, cascading, DI, estado y disposal | material cargable bajo demanda | `node tools/cli.mjs eval` |
