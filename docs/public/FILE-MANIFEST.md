@@ -200,3 +200,17 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `tools/lib/retry.mjs` | reintentos con backoff exponencial | tolera fallos de red transitorios | `test/retry.test.mjs` |
 | `tools/lib/source-lock.mjs` | fusiona y serializa el lock de fuentes | evita PRs de drift falsos | `test/source-lock.test.mjs` |
 | `tools/lib/xml-docs.mjs` | parsea XML doc comments a miembros con secciones y texto plano | convierte la API de .NET en markdown | `test/xml-docs.test.mjs` |
+| `gaps.md` | registro append-only de conocimiento que falta o es superficial | cierra el bucle agente → mantenedor con `gaps add/close` | `node tools/cli.mjs gaps list` |
+| `docs/public/DISTILLATION.md` | flujo de destilación asistida con `excerpt`, checklist y prompts | convierte docs en referencias sin perder procedencia | revisión manual |
+| `test/excerpt.test.mjs` | prueba excerpt completo, por sección, `--out` y errores claros | demuestra el recorte de material | `npm test` |
+| `test/gaps.test.mjs` | prueba add/list/close y mutaciones append-only de `gaps.md` | demuestra el bucle de feedback | `npm test` |
+| `test/versions.test.mjs` | prueba el parser de la política, la serialización y `sync --check` | demuestra la matriz de versiones sin red | `npm test` |
+| `test/digest.test.mjs` | prueba el digest con un `exec` falso | demuestra el resumen semanal sin tocar git | `npm test` |
+| `test/fixtures/support-policy.md` | copia real de la tabla de la política de soporte .NET | fixture de `versions sync` sin red | `test/versions.test.mjs` |
+| `tools/commands/excerpt.mjs` | imprime un doc normalizado o una sección H2 | material de destilación recortado | `test/excerpt.test.mjs` |
+| `tools/commands/gaps.mjs` | bucle de feedback en `gaps.md` (add/list/close) | registra lo que falta sin inventarlo | `test/gaps.test.mjs` |
+| `tools/commands/versions.mjs` | regenera `shared/versions.yaml` desde la política de soporte | matriz de versiones viva y verificable | `test/versions.test.mjs` |
+| `tools/commands/digest.mjs` | resumen semanal en `reports/digest.md` | estado legible sin abrir cinco artefactos | `test/digest.test.mjs` |
+| `tools/lib/gaps.mjs` | parseo y mutación append-only de `gaps.md` | bucle de feedback determinista y testeable | `test/gaps.test.mjs` |
+| `tools/lib/support-policy.mjs` | parsea la política de soporte y serializa la matriz de versiones | `versions sync` sin red en tests | `test/versions.test.mjs` |
+| `tools/lib/git-log.mjs` | `git log` inyectable para el digest | historia de fuentes sin tocar git en tests | `test/digest.test.mjs` |

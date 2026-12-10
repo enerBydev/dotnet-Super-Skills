@@ -4,11 +4,15 @@ import { join } from 'node:path';
 import * as adapters from './commands/adapters.mjs';
 import * as audit from './commands/audit.mjs';
 import * as build from './commands/build.mjs';
+import * as digest from './commands/digest.mjs';
 import * as evaluate from './commands/eval.mjs';
+import * as excerpt from './commands/excerpt.mjs';
+import * as gaps from './commands/gaps.mjs';
 import * as ingest from './commands/ingest.mjs';
 import * as report from './commands/report.mjs';
 import * as trace from './commands/trace.mjs';
 import * as validate from './commands/validate.mjs';
+import * as versions from './commands/versions.mjs';
 import { createLogger } from './lib/logger.mjs';
 import { createMetrics } from './lib/metrics.mjs';
 import { findRepoRoot, repoPaths } from './lib/repo.mjs';
@@ -23,6 +27,10 @@ const COMMANDS = {
   report: report.run,
   trace: trace.run,
   audit: audit.run,
+  excerpt: excerpt.run,
+  gaps: gaps.run,
+  versions: versions.run,
+  digest: digest.run,
 };
 
 const USAGE = `dotnet-Super-Skills CLI
@@ -38,6 +46,10 @@ Commands:
   trace       Provenance chain per reference (--skill name, --json, --verify)
   audit       Verify docs/public/FILE-MANIFEST.md against the repository
   report      Aggregate everything into reports/health.md (--check enforces shared/metrics-baseline.json)
+  excerpt     Print one normalized doc or H2 section (--source id, --path rel, --section heading, --out file)
+  gaps        Knowledge-gap feedback loop in gaps.md: add "message" [--skill name] | list | close <n>
+  versions    Regenerate shared/versions.yaml from the support policy (sync, --check, --policy file)
+  digest      Weekly digest into reports/digest.md (--since date, --out file)
   pipeline    Run build,validate,eval,trace,adapters,audit,report sequentially (--steps a,b,c; report runs with --check)
   help        Show this help
 `;
