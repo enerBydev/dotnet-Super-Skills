@@ -48,6 +48,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `evals/golden-qa/dotnet-blazor.yaml` | hechos mínimos que la skill Blazor debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-core.yaml` | idem para C#/BCL | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-efcore.yaml` | idem para EF Core | regresión factual | `node tools/cli.mjs eval` |
+| `evals/golden-qa/dotnet-data.yaml` | hechos mínimos que la skill de acceso a datos debe contener (ADO.NET, Dapper) | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-grpc.yaml` | hechos mínimos que la skill gRPC debe contener (canales, reintentos, gRPC-Web, transcoding) | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-signalr.yaml` | hechos mínimos que la skill SignalR debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-testing.yaml` | idem para xUnit | regresión factual | `node tools/cli.mjs eval` |
@@ -86,6 +87,10 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-efcore/SKILL.md` | dueño de EF Core | evita solape con core | `node tools/cli.mjs validate` |
 | `skills/dotnet-efcore/references/migrations.md` | migraciones y despliegue a producción | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-efcore/references/query-performance.md` | N+1, tracking, split queries y bulk | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-data/SKILL.md` | dueña de ADO.NET y micro-ORMs (Dapper): SQL crudo, pooling y transacciones | evita solape con efcore | `node tools/cli.mjs validate` |
+| `skills/dotnet-data/references/ado-net.md` | DbConnection/DbCommand/DbDataReader, parámetros, execute shapes y CommandBehavior | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-data/references/dapper.md` | APIs de Dapper, multi-mapping, QueryMultiple, type handlers y comparación con EF Core | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-data/references/transactions-and-pooling.md` | DbTransaction, TransactionScope, Unit of Work, pooling, reintentos y testing | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-grpc/SKILL.md` | dueño de gRPC: contratos proto, servicios, canales, deadlines y streaming | evita solape con aspnetcore y signalr | `node tools/cli.mjs validate` |
 | `skills/dotnet-grpc/references/services-protobuf.md` | .proto, Protobuf en .NET, codegen, servicios, interceptores, errores y versionado | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-grpc/references/clients-channels.md` | Grpc.Net.Client, reutilización de canales, client factory, deadlines, reintentos y auth | material cargable bajo demanda | `node tools/cli.mjs eval` |

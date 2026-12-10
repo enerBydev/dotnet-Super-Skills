@@ -11,6 +11,7 @@ else if (/grpc|protobuf/i.test(text)) skill = 'dotnet-grpc';
 else if (/blazor|editform/i.test(text)) skill = 'dotnet-blazor';
 else if (/ml\.net|mlcontext|semantic kernel|ichatclient|iembeddinggenerator/i.test(text)) skill = 'dotnet-ai';
 else if (/maui|collectionview|gotoasync|xaml/i.test(text)) skill = 'dotnet-maui';
+else if (/dapper|ado\.net|dbconnection|micro-orm|commandbehavior/i.test(text)) skill = 'dotnet-data';
 else if (/ef core/i.test(text)) skill = 'dotnet-efcore';
 else if (/xunit/i.test(text)) skill = 'dotnet-testing';
 else if (/aspire|apphost/i.test(text)) skill = 'dotnet-aspire';

@@ -58,3 +58,7 @@ cases:
     expect: dotnet-security
   - prompt: "¿Cómo gestiono secretos con user secrets o Key Vault y persisto las claves de Data Protection?"
     expect: dotnet-security
+  - prompt: "Dapper QueryMultiple vs multi-mapping: how do I map a joined row to two objects with splitOn?"
+    expect: dotnet-data
+  - prompt: "ADO.NET ExecuteReader with CommandBehavior.SequentialAccess for a large blob column"
+    expect: dotnet-data

@@ -43,6 +43,7 @@ the task needs them.
 | Authentication/authorization, JWT/OIDC, policies, secrets, data protection, CORS/CSRF, security headers, rate limiting, HTTPS/HSTS | `dotnet-security` |
 | Blazor: render modes, components, lifecycle, state, forms/validation, prerendering | `dotnet-blazor` |
 | EF Core: DbContext, migrations, LINQ to database, N+1, providers, seeding | `dotnet-efcore` |
+| ADO.NET, Dapper, micro-ORM, raw SQL, DbConnection/DbCommand/DbDataReader, connection pooling, DbTransaction | `dotnet-data` |
 | SignalR: hubs, clients, groups, hub auth, streaming, scale-out, reconnect | `dotnet-signalr` |
 | gRPC: proto/protobuf, Grpc.Tools, services, interceptors, RpcException, channels, deadlines, retries, gRPC-Web, transcoding | `dotnet-grpc` |
 | xUnit, fixtures, theories, integration tests, Testcontainers, dotnet test | `dotnet-testing` |
@@ -53,10 +54,9 @@ the task needs them.
 
 ## 3. No dedicated skill yet (say it, don't fake it)
 
-There is no dedicated skill yet for Azure/cloud deployment or for data access
-beyond EF Core (Dapper, ADO.NET). For those topics, use the official
-documentation at https://learn.microsoft.com/dotnet/ and be explicit about what
-you did not verify.
+There is no dedicated skill yet for Azure/cloud deployment. For that topic,
+use the official documentation at https://learn.microsoft.com/dotnet/ and be
+explicit about what you did not verify.
 
 ## 4. Rules that apply everywhere
 
