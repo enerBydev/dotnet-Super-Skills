@@ -127,6 +127,18 @@ sources:
     ingest: false
     note: Curated manually with attribution; the site has no single docs repo.
 
+  - id: testcontainers
+    title: Testcontainers for .NET documentation
+    kind: site
+    url: https://dotnet.testcontainers.org/
+    public_url: https://dotnet.testcontainers.org/
+    tech:
+      - testcontainers
+    license: MIT
+    cadence: per-release
+    ingest: false
+    note: Curated manually with attribution; the docs live in the testcontainers-dotnet repository.
+
   - id: dapper
     title: Dapper micro-ORM documentation and source
     kind: site

@@ -7,3 +7,17 @@ cases:
       - "IClassFixture<T>"
     sources:
       - https://xunit.net/docs/
+  - skill: dotnet-testing
+    question: How do I share one database container across xUnit classes without tests stepping on each other?
+    must_include:
+      - "ICollectionFixture<DatabaseFixture>"
+      - "unique database"
+    sources:
+      - https://dotnet.testcontainers.org/test_frameworks/xunit_net/
+  - skill: dotnet-testing
+    question: How do I test time-dependent code and HTTP calls without mocking everything?
+    must_include:
+      - "FakeTimeProvider"
+      - "HttpMessageHandler"
+    sources:
+      - https://learn.microsoft.com/dotnet/core/extensions/timeprovider-testing
