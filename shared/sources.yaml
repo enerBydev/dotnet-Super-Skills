@@ -203,6 +203,18 @@ sources:
     ingest: false
     note: Design proposals are not user documentation; curated summaries only.
 
+  - id: azure-docs
+    title: Azure documentation
+    kind: docs-repo
+    url: https://github.com/MicrosoftDocs/azure-docs
+    public_url: https://learn.microsoft.com/azure/
+    tech:
+      - azure
+    license: CC-BY-4.0
+    cadence: daily
+    ingest: false
+    note: Very large repository; pull specific paths on demand instead of ingesting it whole.
+
   - id: dotnet-blog
     title: .NET team blog
     kind: feed

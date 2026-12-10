@@ -46,6 +46,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `evals/golden-qa/dotnet-aspire.yaml` | hechos mínimos que la skill Aspire debe contener (AppHost, service discovery, telemetría) | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-aspnetcore.yaml` | hechos mínimos que la skill web debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-blazor.yaml` | hechos mínimos que la skill Blazor debe contener | regresión factual | `node tools/cli.mjs eval` |
+| `evals/golden-qa/dotnet-cloud.yaml` | hechos mínimos que la skill Cloud (Azure) debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-core.yaml` | idem para C#/BCL | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-efcore.yaml` | idem para EF Core | regresión factual | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-grpc.yaml` | hechos mínimos que la skill gRPC debe contener (canales, reintentos, gRPC-Web, transcoding) | regresión factual | `node tools/cli.mjs eval` |
@@ -83,6 +84,10 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-blazor/references/render-modes.md` | hosting models, render modes, prerendering y límites entre modos | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-blazor/references/components-and-state.md` | parámetros, ciclo de vida, `@key`, cascading, DI, estado y disposal | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-blazor/references/forms-validation.md` | EditForm, inputs, validación y antiforgery | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-cloud/SKILL.md` | dueña de Azure para .NET: hosting, identidad, secretos, despliegue y operación | evita solape con aspnetcore, security y aspire | `node tools/cli.mjs validate` |
+| `skills/dotnet-cloud/references/hosting-models.md` | App Service vs Container Apps vs Functions, planes, cold starts y escalado | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-cloud/references/identity-and-secrets.md` | DefaultAzureCredential, managed identity, Key Vault y App Configuration | material cargable bajo demanda | `node tools/cli.mjs eval` |
+| `skills/dotnet-cloud/references/deployment-and-operations.md` | CI/CD, slots y swaps, health checks, OpenTelemetry y costes | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-efcore/SKILL.md` | dueño de EF Core | evita solape con core | `node tools/cli.mjs validate` |
 | `skills/dotnet-efcore/references/migrations.md` | migraciones y despliegue a producción | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-efcore/references/query-performance.md` | N+1, tracking, split queries y bulk | material cargable bajo demanda | `node tools/cli.mjs eval` |

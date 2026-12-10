@@ -58,3 +58,7 @@ cases:
     expect: dotnet-security
   - prompt: "¿Cómo gestiono secretos con user secrets o Key Vault y persisto las claves de Data Protection?"
     expect: dotnet-security
+  - prompt: "Deploy an ASP.NET Core API to Azure App Service with a staging deployment slot and a health check before swapping"
+    expect: dotnet-cloud
+  - prompt: "¿App Service, Container Apps o Functions para una API .NET con cold start y escalado a cero?"
+    expect: dotnet-cloud

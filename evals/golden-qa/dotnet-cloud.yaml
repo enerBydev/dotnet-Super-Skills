@@ -1,0 +1,26 @@
+# Golden QA for dotnet-cloud.
+cases:
+  - skill: dotnet-cloud
+    question: How do I choose between App Service, Container Apps and Functions for a .NET workload?
+    must_include:
+      - "App Service"
+      - "Container Apps"
+      - "Flex Consumption"
+      - "scale to zero"
+    sources:
+      - https://learn.microsoft.com/azure/app-service/overview
+      - https://learn.microsoft.com/azure/container-apps/overview
+      - https://learn.microsoft.com/azure/azure-functions/functions-scale
+
+  - skill: dotnet-cloud
+    question: How does a .NET app authenticate to Azure and load secrets without connection strings?
+    must_include:
+      - "DefaultAzureCredential"
+      - "ManagedIdentityCredential"
+      - "Key Vault Secrets User"
+      - "App Configuration Data Reader"
+    sources:
+      - https://learn.microsoft.com/dotnet/azure/sdk/authentication/credential-chains
+      - https://learn.microsoft.com/dotnet/azure/sdk/authentication/best-practices
+      - https://learn.microsoft.com/azure/app-service/app-service-key-vault-references
+      - https://learn.microsoft.com/azure/azure-app-configuration/howto-integrate-azure-managed-service-identity
