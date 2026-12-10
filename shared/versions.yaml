@@ -2,13 +2,12 @@
 # Source of truth: https://dotnet.microsoft.com/platform/support/policy/dotnet-core
 # verified_at = when a human/agent last checked the official policy page.
 # policy_last_updated = "Last updated" date shown on that page.
-
-verified_at: "2026-12-08"
-policy_last_updated: "2026-11-10"
+# Regenerate with `node tools/cli.mjs versions sync`; do not edit channels by hand.
+verified_at: "2026-12-10"
+policy_last_updated: "2026-12-08"
 policy_url: https://dotnet.microsoft.com/platform/support/policy/dotnet-core
 current: "11.0"
 lts: "10.0"
-
 channels:
   - version: "8.0"
     release: LTS
