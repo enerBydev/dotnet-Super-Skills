@@ -44,7 +44,9 @@ test('gaps close: moves the nth open entry to Closed preserving its text', async
   const { root, context } = sandboxCtx({ _: ['add', 'keep me'] });
   context.now = NOW;
   await gaps.run(context);
-  await gaps.run(ctx(root, { _: ['add', 'close me'], skill: 'dotnet-efcore' }));
+  const second = ctx(root, { _: ['add', 'close me'], skill: 'dotnet-efcore' });
+  second.now = NOW; // fixed clock: the expectation below assumes both entries share a date
+  await gaps.run(second);
   await gaps.run(ctx(root, { _: ['close', '2'] }));
   const parsed = parseGaps(readFileSync(join(root, 'gaps.md'), 'utf8'));
   assert.deepEqual(parsed.open.map((entry) => entry.message), ['keep me']);

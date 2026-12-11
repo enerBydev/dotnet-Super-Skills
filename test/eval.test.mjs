@@ -22,7 +22,7 @@ test('eval: routing proxy and golden QA pass on the real content', async () => {
 
 test('eval: optional LLM runner mode replaces the lexical proxy', async () => {
   const root = sandbox();
-  const runner = `node ${join(REPO_ROOT, 'test/fixtures/fake-eval-runner.mjs')}`;
+  const runner = `node "${join(REPO_ROOT, 'test/fixtures/fake-eval-runner.mjs')}"`;
   assert.equal(await exitCodeOf(() => evaluate.run(ctx(root, { runner }))), 0);
   const report = JSON.parse(readFileSync(join(root, 'reports/evals.json'), 'utf8'));
   assert.equal(report.routing.mode, 'llm-runner');

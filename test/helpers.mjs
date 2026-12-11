@@ -8,9 +8,9 @@ import { createMetrics } from '../tools/lib/metrics.mjs';
 /** Repository root, resolved from this file (works from any cwd). */
 export const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-/** Isolated temp dir, preferring /tmp/opencode when available. */
+/** Isolated temp dir, preferring /tmp/opencode when available (POSIX-only path). */
 export function tempDir(prefix = 'dss-') {
-  const base = existsSync('/tmp/opencode') ? '/tmp/opencode' : tmpdir();
+  const base = process.platform !== 'win32' && existsSync('/tmp/opencode') ? '/tmp/opencode' : tmpdir();
   return mkdtempSync(join(base, prefix));
 }
 
