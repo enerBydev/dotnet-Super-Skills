@@ -33,10 +33,14 @@ const HAS_BASH = spawnSync('bash', ['--version'], { encoding: 'utf8' }).status =
 const skip = HAS_BASH ? false : 'bash is not available on this platform (install.sh is a bash script)';
 
 function runInstall(script, args, cwd, env = {}) {
+  const merged = { ...process.env, ...env };
+  // A sandboxed HOME must be complete: CI exports XDG_CONFIG_HOME and the
+  // global install would otherwise ignore the fake HOME.
+  if (env.HOME && env.XDG_CONFIG_HOME === undefined) merged.XDG_CONFIG_HOME = join(env.HOME, '.config');
   return spawnSync('bash', [script, ...args], {
     cwd,
     encoding: 'utf8',
-    env: { ...process.env, ...env },
+    env: merged,
   });
 }
 
