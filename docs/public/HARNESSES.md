@@ -18,39 +18,43 @@ Every harness gets two things:
 - **The full skill tree** (`SKILL.md` + `references/`) in a directory the
   harness can read on demand, so references load progressively.
 
-Format of the full tree is the same everywhere: `SKILL.md` with
-`name` + `description` frontmatter (the [Agent Skills](https://agentskills.io)
-shape), except OpenCode, which also carries `id`.
+Entry-point links are relative to the file that contains them, so they resolve
+after install (enforced by `test/install.test.mjs`). The full tree is the
+[Agent Skills](https://agentskills.io) shape (`name` + `description`
+frontmatter), except OpenCode, which also carries `id`.
 
 ## Matrix
 
 Paths are relative to the project root unless marked global. `$HOME` is the
-user home on the install machine.
+user home on the install machine. "project-only" means the vendor documents no
+global location: `--global` is refused for that harness (never silently written
+to the current directory).
 
 | Harness | Project path | Global path | Format | Official source | Notes |
 | --- | --- | --- | --- | --- | --- |
-| OpenCode | `.opencode/skills/` | `~/.config/opencode/skills/` (`$XDG_CONFIG_HOME`) | `SKILL.md` (`id`, `name`, `description`) | this repo (existing adapter) | no separate rule file |
+| OpenCode | `.opencode/skills/` | `${XDG_CONFIG_HOME:-$HOME/.config}/opencode/skills/` | `SKILL.md` (`id`, `name`, `description`) | this repo (existing adapter) | no separate rule file |
 | Claude Code | `.claude/skills/` | `~/.claude/skills/` | `SKILL.md` (`name`, `description`) | this repo (existing adapter) | no separate rule file |
 | Codex | `.codex/dotnet-super-skills/` + `AGENTS.md` block | project-only | `AGENTS.md` + skill tree | this repo (existing adapter) | marked block in `AGENTS.md` |
 | Cursor | `.cursor/rules/` + `.cursor/dotnet-skills/` | project-only | `.mdc` (`description`, `globs`, `alwaysApply`) | <https://cursor.com/docs/context/rules> | rules are `.mdc`, plain `.md` is ignored |
-| Cline | `.clinerules/` + `.cline/skills/` | `~/Documents/Cline/Rules/` + `~/.cline/skills/` | rule `.md` + `SKILL.md` | <https://docs.cline.bot/customization/cline-rules>, <https://docs.cline.bot/features/skills> | also reads `.cline/rules/` |
+| Cline | `.clinerules/` + `.cline/skills/` | `~/.cline/rules/` + `~/.cline/skills/` | rule `.md` + `SKILL.md` | <https://docs.cline.bot/customization/cline-rules>, <https://docs.cline.bot/features/skills> | Cline also reads `.cline/rules/` |
 | Roo Code | `.roo/rules/` + `.roo/skills/` | `~/.roo/rules/` + `~/.roo/skills/` | rule `.md` + `SKILL.md` | <https://docs.roocode.com/features/custom-instructions>, <https://docs.roocode.com/features/skills> | project overrides global |
-| Continue | `.continue/rules/` + `.continue/skills/` | project-only (`.continue` config lives in `$HOME`) | rule `.md` (`name`) + `SKILL.md` | <https://docs.continue.dev/customize/deep-dives/rules>, <https://docs.continue.dev/reference> | rules support `globs`, `alwaysApply` |
-| Windsurf | `.windsurf/rules/` + `.windsurf/AGENTS.md` + `.windsurf/dotnet-skills/` | `~/.codeium/windsurf/` (`global_rules.md`, `rules/`) | rule `.md` (`trigger`) + `AGENTS.md` + `SKILL.md` | <https://docs.windsurf.com/windsurf/cascade/memories> | global rules file is capped at 6k chars, each rule at 12k |
-| GitHub Copilot | `.github/instructions/` + `.github/skills/` + `.github/copilot-instructions.md` | `~/.copilot/instructions/` + `~/.copilot/skills/` | `.instructions.md` (`applyTo`) + `SKILL.md` | <https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions>, <https://code.visualstudio.com/docs/agents/reference/agent-skills-reference> | repo-wide file is `copilot-instructions.md` |
-| Gemini CLI | `.gemini/context/GEMINI.md` + `.gemini/dotnet-skills/` + root `GEMINI.md` | `~/.gemini/GEMINI.md` + `~/.gemini/` | `GEMINI.md` (no frontmatter) + `SKILL.md` | <https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/gemini-md.md> | context files load by directory; `@file.md` imports |
+| Continue | `.continue/rules/` + `.continue/skills/` | project-only | rule `.md` (`name`) + `SKILL.md` | <https://docs.continue.dev/customize/deep-dives/rules>, <https://docs.continue.dev/reference> | rules support `globs`, `alwaysApply` |
+| Windsurf | `.windsurf/rules/` + `.windsurf/AGENTS.md` + `.windsurf/dotnet-skills/` | `~/.codeium/windsurf/memories/global_rules.md` + `~/.codeium/windsurf/dotnet-skills/` | rule `.md` (`trigger`) + `AGENTS.md` + `SKILL.md` | <https://docs.windsurf.com/windsurf/cascade/memories> | global rules file capped at 6,000 chars, each rule at 12,000 |
+| GitHub Copilot | `.github/instructions/` + `.github/skills/` + `.github/copilot-instructions.md` | `~/.copilot/instructions/` + `~/.copilot/skills/` + `~/.copilot/copilot-instructions.md` | `.instructions.md` (`applyTo`) + `SKILL.md` | <https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions>, <https://code.visualstudio.com/docs/agents/reference/agent-skills-reference> | repo-wide file is `copilot-instructions.md` |
+| Gemini CLI | `GEMINI.md` + `.gemini/context/GEMINI.md` + `.gemini/dotnet-skills/` | `~/.gemini/GEMINI.md` + `~/.gemini/dotnet-skills/` | `GEMINI.md` (no frontmatter) + `SKILL.md` | <https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/gemini-md.md> | context files load by directory; `@file.md` imports |
 | Aider | `.aider.conf.yml` + `.aider/CONVENTIONS.md` + `.aider/dotnet-skills/` | `$HOME/.aider.conf.yml` + `$HOME/.aider/` | `.aider.conf.yml` (`read:`) → `CONVENTIONS.md` + skills | <https://aider.chat/docs/usage/conventions.html>, <https://aider.chat/docs/config/aider_conf.html> | no rule discovery: files must be `read` |
-| JetBrains AI Assistant | `.aiassistant/rules/` + `.aiassistant/dotnet-skills/` | project-only | rule `.md` + `SKILL.md` | <https://www.jetbrains.com/help/ai-assistant/configure-project-rules.html> | global install ships the skills only |
+| JetBrains AI Assistant | `.aiassistant/rules/` + `.aiassistant/dotnet-skills/` | project-only | rule `.md` + `SKILL.md` | <https://www.jetbrains.com/help/ai-assistant/configure-project-rules.html> | project rules are project-only |
 
 ## What each adapter contains
 
 ```
 adapters/<harness>/
-  AGENTS.md | GEMINI.md | copilot-instructions.md | CONVENTIONS.md   (as documented above)
-  .aider.conf.yml                                                   (aider only)
-  rules/ | instructions/                                            (rule entry points)
-  skills/ | dotnet-skills/                                           (SKILL.md + references/)
-  context/GEMINI.md                                                 (gemini subdirectory context)
+  AGENTS.md | GEMINI.md | GEMINI.global.md | copilot-instructions.md
+  | CONVENTIONS.md | global_rules.md                          (as documented above)
+  .aider.conf.yml                                            (aider only)
+  rules/ | instructions/                                     (rule entry points)
+  skills/                                                    (SKILL.md + references/)
+  context/GEMINI.md                                          (gemini subdirectory context)
 ```
 
 ## Install examples
@@ -59,7 +63,7 @@ adapters/<harness>/
 # every harness into the current project
 ./install.sh
 
-# one harness, global
+# one harness, global (only harnesses with a documented global path)
 ./install.sh --harness claude --global
 ./install.sh --harness opencode --global
 
@@ -75,25 +79,40 @@ adapters/<harness>/
 
 ## Install, upgrade, uninstall
 
-- `install` copies the adapters; an existing file is skipped unless `--force`.
+- `install` copies the adapters. Existing files are skipped unless `--force`.
 - `upgrade` is `install` with `--force` for every selected harness, then prints
-  how many files were refreshed.
+  how many files were refreshed and backed up.
 - `uninstall` reads the manifest of each managed directory and deletes only the
-  files it lists. Directories left empty are pruned. User files inside a target
-  are never deleted: they survive and are reported.
-- Each managed directory contains a manifest:
+  files it lists as created by this tool. Directories left empty are pruned.
+- Every managed root contains a manifest:
 
   ```json
   {
     "tool": "dotnet-super-skills",
-    "version": 1,
-    "files": ["skills/dotnet-core/SKILL.md", "..."]
+    "version": 2,
+    "base": ".",
+    "files": ["skills/dotnet-core/SKILL.md", "..."],
+    "userFiles": ["GEMINI.md", "..."]
   }
   ```
 
-  The manifest is the only record uninstall trusts: deleting it first makes
-  `uninstall` a no-op for that directory (`not installed (no manifest)`).
+  `files` are removed on uninstall; `userFiles` pre-existed and are never
+  removed. The manifest is the only record uninstall trusts: deleting it makes
+  `uninstall` a no-op for that root (`not installed (no manifest)`).
 
-For Codex and Windsurf the adapter also appends a marked block
-(`<!-- dotnet-super-skills:begin -->` ... `:end -->`) to `AGENTS.md`;
-uninstall removes just that block.
+### Pre-existing user files
+
+A file that already exists is **never overwritten silently or deleted**:
+
+- plain `install` skips it (`skip (exists, use --force)`);
+- `upgrade`/`--force` backs it up to `<file>.backup` (or `.backup.N`) and
+  records it as user-owned;
+- `uninstall` keeps it and reports `kept user file: <path> (backup: <path>)`.
+
+### Safety on uninstall
+
+Manifest entries are validated before anything is deleted: no absolute path,
+no `..` segment, the resolved path must stay inside the manifest base
+(`realpath`), and inside the locations the harness manages. Invalid entries are
+reported and ignored. A marked `AGENTS.md` block is removed only when both
+markers are present: a begin marker without its end leaves the file untouched.

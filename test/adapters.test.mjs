@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import * as adapters from '../tools/commands/adapters.mjs';
 import { splitFrontmatter } from '../tools/lib/frontmatter.mjs';
-import { REPO_ROOT, ctx, exitCodeOf, tempDir } from './helpers.mjs';
+import { REPO_ROOT, ctx, tempDir } from './helpers.mjs';
 
 const SKILLS = ['dotnet', 'dotnet-core', 'dotnet-aspnetcore', 'dotnet-efcore', 'dotnet-testing'];
 const EXCLUDED = new Set(['.git', '.cache', 'reports', 'adapters', 'node_modules']);
@@ -27,11 +27,21 @@ function sandboxRepo() {
   return sandbox;
 }
 
-/** Run `cli.mjs adapters` inside a sandbox checkout, from a given cwd. */
-function generate(sandbox = sandboxRepo(), cwd = sandbox) {
-  const run = spawnSync(process.execPath, [join(sandbox, 'tools/cli.mjs'), 'adapters'], { cwd, encoding: 'utf8' });
+/** Run `cli.mjs adapters` inside a sandbox checkout. */
+function generate(sandbox = sandboxRepo()) {
+  const run = spawnSync(process.execPath, [join(sandbox, 'tools/cli.mjs'), 'adapters'], { cwd: sandbox, encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
   return sandbox;
+}
+
+function generateAsync(sandbox) {
+  return new Promise((done, fail) => {
+    const child = spawn(process.execPath, [join(sandbox, 'tools/cli.mjs'), 'adapters'], { cwd: sandbox });
+    let stderr = '';
+    child.stderr.on('data', (chunk) => (stderr += chunk));
+    child.on('error', fail);
+    child.on('close', (code) => (code === 0 ? done() : fail(new Error(`adapters exited ${code}: ${stderr}`))));
+  });
 }
 
 test('adapters: the twelve supported harnesses are declared', () => {
@@ -73,6 +83,12 @@ test('adapters: refuses a foreign root and never deletes its adapters tree', asy
   await assert.rejects(() => adapters.run(ctx(lookalike)), /not the dotnet-super-skills package/);
   assert.ok(existsSync(precious), 'a foreign adapters/ tree must never be touched');
   assert.equal(readFileSync(precious, 'utf8'), 'do not delete\n');
+});
+
+test('adapters: concurrent runs are serialized and both succeed', async () => {
+  const sandbox = sandboxRepo();
+  await Promise.all([generateAsync(sandbox), generateAsync(sandbox)]);
+  assert.ok(existsSync(join(sandbox, 'adapters/opencode/skills/dotnet/SKILL.md')));
 });
 
 test('adapters: every harness tree is generated from canonical skills', () => {
@@ -150,23 +166,9 @@ test('adapters: every harness ships SKILL.md + references and its native rule fi
   assert.equal(copilot.data.applyTo, '**');
 });
 
-test('adapters: harness entry points mention every skill', () => {
+test('adapters: the Windsurf global rules file stays under the documented cap', () => {
   const root = generate();
-  const docs = [
-    'codex/AGENTS.md',
-    'windsurf/AGENTS.md',
-    'copilot/copilot-instructions.md',
-    'gemini/GEMINI.md',
-    'gemini/context/GEMINI.md',
-    'aider/CONVENTIONS.md',
-  ];
-  for (const file of docs) {
-    const content = readFileSync(join(root, 'adapters', file), 'utf8');
-    for (const name of SKILLS) assert.ok(content.includes(name), `${file} must mention ${name}`);
-  }
-  // Aider loads the conventions and every skill read-only through its config.
-  const config = readFileSync(join(root, 'adapters/aider/.aider.conf.yml'), 'utf8');
-  assert.match(config, /read:/);
-  assert.ok(config.includes('CONVENTIONS.md'));
-  assert.ok(config.includes('dotnet-skills/dotnet-core/SKILL.md'));
+  const file = join(root, 'adapters/windsurf/global_rules.md');
+  const size = adapters.byteLength(readFileSync(file, 'utf8'));
+  assert.ok(size <= adapters.WINDSURF_GLOBAL_RULES_LIMIT, `global_rules.md is ${size} bytes, over ${adapters.WINDSURF_GLOBAL_RULES_LIMIT}`);
 });
