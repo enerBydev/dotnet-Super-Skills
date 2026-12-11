@@ -13,6 +13,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 concurrency:
   group: refresh
@@ -77,3 +78,23 @@ jobs:
             --title "chore(sources): docs drift detected" \
             --body "Automated refresh of the documentation source lock. Review the diff and distill changes into the affected skills." \
             --head "$branch"
+
+      # Alert on any failed step of this job: one issue per failed run URL,
+      # deduplicated against open issues with the same title.
+      - name: Open issue when refresh fails
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="refresh failed: $RUN_URL"
+          gh label create ops --description "Operational failures" --color B60205 --force >/dev/null 2>&1 || true
+          existing=$(gh issue list --label ops --state open --limit 1000 --json title --jq '.[].title' | grep -Fx -- "$title" || true)
+          if [ -n "$existing" ]; then
+            echo "An open issue already tracks this run: $title"
+            exit 0
+          fi
+          gh issue create \
+            --title "$title" \
+            --label ops \
+            --body "The scheduled refresh failed. Run: $RUN_URL"

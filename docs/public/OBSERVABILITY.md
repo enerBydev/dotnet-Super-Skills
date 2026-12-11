@@ -97,6 +97,46 @@ acotada, timeout y un reintento; los fallos son warnings, y con
 | `eval.golden_failures` | <= 0 | `golden_cases - golden_passed` de eval |
 | `trace.unmatched_sources` | <= 0 | gauge `unmatched_sources` de trace |
 
+## Dashboard, retención y alertas
+
+`node tools/dashboard.mjs` condensa los artefactos existentes en
+`reports/dashboard.html`: un único archivo autocontenido (CSS inline, sin
+JavaScript externo, CDN ni imagen remota) con estas secciones:
+
+| Sección | Fuente |
+| --- | --- |
+| Status gates | `reports/latest/{validate,audit,baseline-check}.json`, `reports/evals.json`, `reports/metrics/trace.json` |
+| Skills | tabla **Measured skills** de `reports/health.md` |
+| Baseline | `reports/latest/baseline-check.json` |
+| Evals | `reports/evals.json` (routing + golden QA) |
+| Fresh sources | sección **Source freshness** de `reports/health.md` + gauges de frescura de `reports/metrics/*.json` |
+| Trend | `reports/metrics/history.jsonl` (opcional: si no existe, la sección lo dice) |
+
+Cada artefacto es opcional: lo que falta se pinta como `pending` en vez de
+romper el render. `--json` imprime un resumen (ruta, secciones, filas de
+tendencia y lo podado) en lugar de escribir por consola.
+
+La misma ejecución aplica retención sobre lo generado (nunca sobre fuentes ni
+sobre los artefactos canónicos, que se sobrescriben):
+
+- `--prune-days N` (30 por defecto): antigüedad máxima de `reports/traces/*.jsonl`
+  y de los snapshots con marca de tiempo (`reports/<nombre>-YYYYMMDDTHHMMSS.{html,md,json}`).
+- `--keep N` (200 por defecto): los N archivos más recientes de trazas nunca se
+  podan, aunque superen la ventana.
+- `--now <ISO>`: fija el reloj para que la retención sea determinista y testeable.
+
+La antigüedad sale del timestamp del nombre (`<runId>` empieza por
+`YYYYMMDDTHHMMSS`), no del mtime, así que el resultado no depende del checkout.
+
+## Alertas de CI
+
+`refresh` termina con un paso que solo corre si algo falló (`if: failure()`):
+abre un issue con título `refresh failed: <run url>` y label `ops`. Antes
+comprueba si ya hay un issue abierto con exactamente ese título y, si existe,
+no crea otro (dedupe por ejecución). El workflow declara `issues: write`.
+`validate` genera el dashboard tras el health report y lo sube como artifact
+`dashboard-<os>-node<node>` además de `reports/`.
+
 ## Cómo leer `reports/health.md`
 
 1. **Status**: PASS/FAIL por gate (validate, routing, golden, audit).

@@ -128,6 +128,39 @@ test('workflows: release builds the offline package after the SBOM and attaches 
   assert.match(publish.run, /SHA256SUMS\.asc/, 'gh release create must attach the signature when present');
 });
 
+test('workflows: refresh opens a deduplicated ops issue when the job fails', () => {
+  const doc = loadWorkflow('refresh.yml');
+  assert.equal(doc.permissions.issues, 'write', 'refresh must be allowed to open issues');
+  const steps = doc.jobs.refresh.steps;
+  const alert = steps.find((step) => step.name === 'Open issue when refresh fails');
+  assert.ok(alert, 'refresh must have a final failure alert step');
+  assert.equal(alert.if, 'failure()', 'the alert only runs when a previous step failed');
+  assert.equal(steps[steps.length - 1], alert, 'the alert must be the final step so it sees every failure');
+  assert.match(String(alert.env?.GH_TOKEN), /github\.token/);
+  assert.match(String(alert.env?.RUN_URL), /github\.run_id/, 'the title needs the failing run URL');
+  assert.match(alert.run, /title="refresh failed: \$RUN_URL"/, 'issue title format is fixed');
+  assert.match(alert.run, /gh issue list[^\n]*--state open/, 'dedupe must look at open issues');
+  assert.match(alert.run, /grep -Fx -- "\$title"/, 'dedupe must compare the exact title');
+  assert.match(alert.run, /if \[ -n "\$existing" \][\s\S]*exit 0/, 'an existing open issue stops the step');
+  assert.match(alert.run, /gh issue create[\s\S]*--label ops/, 'the issue is created with the ops label');
+});
+
+test('workflows: validate builds the dashboard before uploading it as an artifact', () => {
+  const doc = loadWorkflow('validate.yml');
+  const steps = doc.jobs.verify.steps;
+  const index = (predicate) => steps.findIndex(predicate);
+  const reportAt = index((step) => step.name === 'Build health report');
+  const buildAt = index((step) => step.name === 'Build dashboard');
+  const uploadAt = index((step) => step.name === 'Upload dashboard');
+  assert.ok(reportAt !== -1 && buildAt !== -1 && uploadAt !== -1, 'report, dashboard build and dashboard upload steps must exist');
+  assert.ok(reportAt < buildAt && buildAt < uploadAt, 'order must be report -> dashboard -> upload');
+  assert.match(steps[buildAt].run, /node tools\/dashboard\.mjs/);
+  const upload = steps[uploadAt];
+  assert.ok(upload.uses.startsWith('actions/upload-artifact@'), 'the dashboard is uploaded with upload-artifact');
+  assert.equal(upload.with.path, 'reports/dashboard.html');
+  assert.match(String(upload.with.name), /dashboard/);
+});
+
 test('dependabot: github-actions ecosystem is updated weekly', () => {
   const doc = parseYaml(readFileSync(join(REPO_ROOT, '.github/dependabot.yml'), 'utf8'));
   assert.equal(doc.version, 2);
