@@ -4,7 +4,7 @@ import { walkFiles } from '../lib/files.mjs';
 import { splitFrontmatter } from '../lib/frontmatter.mjs';
 import { summarizeSourceFreshness } from '../lib/freshness.mjs';
 import { estimateTokens } from '../lib/markdown.mjs';
-import { readMetrics, readMetricsHistory } from '../lib/metrics.mjs';
+import { readMetrics, readMetricsHistory, compactHistory } from '../lib/metrics.mjs';
 import { repoPaths } from '../lib/repo.mjs';
 import { loadSkills, techOf } from '../lib/skills.mjs';
 import { parseYaml } from '../lib/yaml.mjs';
@@ -143,7 +143,9 @@ export async function run(ctx) {
     check: Boolean(args.check),
   });
   const trend = computeTrend({ history: readMetricsHistory(paths.metrics), baseline });
-  const validate = readJson(join(paths.latest, 'validate.json'));
+  // Explicit, opt-in compaction: save() is append-only, so retention only
+  // rewrites history.jsonl when the caller asks for it.
+  const compaction = args['compact-history'] ? compactHistory(paths.metrics, { now: ctx.now ?? Date.now() }) : null;  const validate = readJson(join(paths.latest, 'validate.json'));
   const audit = readJson(join(paths.latest, 'audit.json'));
   const evals = readJson(join(paths.reports, 'evals.json'));
   const versionsConfig = parseYaml(readFileSync(join(paths.shared, 'versions.yaml'), 'utf8')) ?? {};
@@ -207,6 +209,7 @@ export async function run(ctx) {
       lines.push(`| \`${row.metric}\` | ${row.latest ?? '-'} | ${row.previous ?? '-'} | ${delta} | ${row.direction} | ${row.status.toUpperCase()} |`);
     }
   }
+  if (compaction) lines.push('', `- Compacted \`reports/metrics/history.jsonl\`: ${compaction.before} -> ${compaction.after} record(s).`);
 
   lines.push('', '## Measured skills', '', '| Skill | .NET versions | References | Est. tokens | Last synced |', '| --- | --- | --- | --- | --- |');
   for (const row of skillRows) lines.push(`| \`${row.name}\` | ${row.versions} | ${row.refs} | ${row.tokens} | ${row.lastSynced} |`);

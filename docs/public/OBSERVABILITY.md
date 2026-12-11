@@ -39,10 +39,16 @@ compacta a `reports/metrics/history.jsonl`:
 ```
 
 El JSON por comando sigue siendo el snapshot más reciente (compatibilidad con
-el baseline); el JSONL es la serie temporal. La retención está acotada: por
-defecto se conservan los **100 registros más recientes por comando** y nada más
-antiguo de **90 días** (`maxPerCommand`/`maxAgeDays` en las opciones del
-`save()`, `now` inyectable para tests). El archivo vive bajo `reports/`
+el baseline); el JSONL es la serie temporal. El `save()` es **append-only**:
+añade una línea con `appendFileSync` (semántica `O_APPEND`) y nunca relee,
+reescribe ni poda el archivo, así que ejecuciones concurrentes del CLI no
+pierden registros. La retención se aplica al **leer**
+(`readMetricsHistory(dir, { now, keepPerCommand, maxAgeDays })`): conserva los
+**100 registros más recientes por comando** y nada más antiguo de **90 días**
+(valores por defecto; `now` inyectable para tests). La compactación es
+explícita: `node tools/cli.mjs report --compact-history` reescribe
+`history.jsonl` con los registros retenidos usando archivo temporal +
+`rename`, y solo se ejecuta si se pide. El archivo vive bajo `reports/`
 (gitignored), así que no se commitea.
 
 | Métrica | Tipo | Significado |

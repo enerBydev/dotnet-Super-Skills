@@ -170,3 +170,25 @@ test('report: trend section is graceful without history', async () => {
   assert.doesNotMatch(health, /\| Metric \| Latest \|/);
   assert.equal(readCheck(root).ok, true);
 });
+
+test('report --compact-history: rewrites history only when asked, keeping the trend', async () => {
+  const root = sandbox();
+  writeMetrics(root);
+  const now = Date.parse('2026-12-10T00:00:00Z');
+  const record = (runId, gauges) => ({ ts: new Date(now).toISOString(), command: 'validate', runId, gauges, counters: {}, timings: {} });
+  writeHistory(root, Array.from({ length: 120 }, (_, i) => record(`run-${i}`, { errors: 0, warnings: 0 })));
+
+  // Without the flag the file is untouched.
+  assert.equal(await exitCodeOf(() => report.run(ctx(root, { check: true }))), 0);
+  assert.equal(readFileSync(join(root, 'reports/metrics/history.jsonl'), 'utf8').trim().split('\n').length, 120);
+  assert.doesNotMatch(readFileSync(join(root, 'reports/health.md'), 'utf8'), /Compacted/);
+
+  const run = ctx(root, { check: true, 'compact-history': true });
+  run.now = now;
+  assert.equal(await exitCodeOf(() => report.run(run)), 0);
+  const lines = readFileSync(join(root, 'reports/metrics/history.jsonl'), 'utf8').trim().split('\n');
+  assert.equal(lines.length, 100);
+  assert.equal(JSON.parse(lines.at(-1)).runId, 'run-119');
+  assert.match(readFileSync(join(root, 'reports/health.md'), 'utf8'), /Compacted `reports\/metrics\/history\.jsonl`: 120 -> 100 record\(s\)/);
+  assert.equal(readCheck(root).ok, true);
+});
