@@ -68,6 +68,24 @@ Reglas: hechos versionados ("desde .NET 9"), sin volcar páginas enteras, sin
 - Si añades o borras un archivo, actualiza `docs/public/FILE-MANIFEST.md`
   (`audit` falla si no coinciden).
 
+## Compile evals
+
+Los snippets de código de las skills se compilan de verdad:
+
+```bash
+node tools/compile-eval.mjs            # net8.0 con el SDK local (se salta sin SDK >= 8)
+node tools/compile-eval.mjs --docker   # net10.0 dentro de mcr.microsoft.com/dotnet/sdk:10.0
+```
+
+El material vive en `test/fixtures/compile-lab/Snippets.cs` y cada TFM tiene su
+`.csproj` que lo enlaza. La herramienta copia el lab a un directorio temporal,
+así que nunca ensucia el checkout; un error de compilación real devuelve 1,
+mientras que la falta de dotnet o docker (o un daemon sin mounts) solo salta el
+build. Para añadir un snippet, amplía `Snippets.cs` y corre
+`node tools/compile-eval.mjs`: si compila, añade el caso a
+`test/compile-eval.test.mjs` solo cuando pruebe un contrato distinto.
+
+
 ## Ingestar referencia de API (XML doc comments)
 
 `build --api-xml <dir>` lee cada `*.xml` del directorio y escribe un markdown

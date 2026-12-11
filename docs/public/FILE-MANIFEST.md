@@ -148,6 +148,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/adapters.test.mjs` | prueba generación por harness y frontmatters | demuestra portabilidad | `npm test` |
 | `test/audit.test.mjs` | prueba detección de archivos faltantes/sobrantes | demuestra el control del manifiesto | `npm test` |
 | `test/citation.test.mjs` | prueba que CITATION.cff no derive de package.json | mantiene la citación alineada con el release | `npm test` |
+| `test/compile-eval.test.mjs` | compila los snippets de las skills contra net8.0 y verifica que un snippet roto falla | demuestra que el material de las skills compila | `npm test` |
 | `test/e2e.test.mjs` | ejecuta validate/eval/trace sobre el repo real | demuestra el pipeline completo | `npm test` |
 | `test/eval.test.mjs` | prueba routing y regresión golden | demuestra que un hecho eliminado falla | `npm test` |
 | `test/freshness.test.mjs` | prueba parseo estricto de fechas, umbrales 90/180 y resumen de docs normalizados | demuestra la detección de contenido envejecido | `npm test` |
@@ -168,12 +169,16 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/source-lock.test.mjs` | prueba que el lock no cambia sin commit nuevo | demuestra el fix del PR falso | `npm test` |
 | `test/workflows.test.mjs` | prueba que refresh tiene concurrencia sin cancelar runs en curso | evita carreras sobre el lock y la rama de drift | `npm test` |
 | `test/fixtures/api-xml/Demo.xml` | XML de documentación de una assembly de ejemplo | fixture del parser de comentarios XML | `test/xml-docs.test.mjs` |
+| `test/fixtures/compile-lab/Snippets.cs` | snippets representativos de las skills (async, Span, IAsyncEnumerable, records, IOptions, endpoint, EF) | material que el compile eval compila de verdad | `test/compile-eval.test.mjs` |
+| `test/fixtures/compile-lab/net8/CompileLab.csproj` | proyecto net8.0 que enlaza `Snippets.cs` | compila los snippets con el SDK local sin red | `test/compile-eval.test.mjs` |
+| `test/fixtures/compile-lab/net10/CompileLab.csproj` | proyecto net10.0 que enlaza `Snippets.cs` y EF Core 10 | compila los snippets con el SDK 10 dentro de Docker | `node tools/compile-eval.mjs --docker` |
 | `test/fixtures/docs-repo/aspnetcore/signalr/hubs.md` | página simulada de docs con include y moniker | fixture de ingesta | `test/ingest-build.test.mjs` |
 | `test/fixtures/docs-repo/aspnetcore/signalr/includes/intro.md` | include DocFX | fixture de resolución | `test/ingest-build.test.mjs` |
 | `test/fixtures/docs-repo/aspnetcore/signalr/notes.txt` | archivo no-Markdown | demuestra que se ignora | `test/ingest-build.test.mjs` |
 | `test/fixtures/docs-repo/aspnetcore/signalr/legacy.md` | doc con `monikerRange` antiguo | demuestra el filtrado por versión | `test/ingest-build.test.mjs` |
 | `test/fixtures/fake-eval-runner.mjs` | runner LLM determinista de prueba | demuestra el modo `EVAL_RUNNER` | `test/eval.test.mjs` |
 | `tools/cli.mjs` | entrypoint: despacho, traza y métricas por ejecución | unifica todos los comandos | `npm test` |
+| `tools/compile-eval.mjs` | compila los snippets del lab contra net8.0 (SDK local) y net10.0 (Docker opcional) | verifica que el código de las skills compila sin acoplar el CLI a dotnet/docker | `test/compile-eval.test.mjs` |
 | `tools/commands/adapters.mjs` | genera árboles por harness desde el canónico | portabilidad universal | `test/adapters.test.mjs` |
 | `tools/commands/audit.mjs` | contrasta manifiesto y repo | impide documentación mentirosa | `test/audit.test.mjs` |
 | `tools/commands/build.mjs` | normaliza docs crudos (includes, monikers, procedencia) | convierte fuente en conocimiento | `test/ingest-build.test.mjs` |
