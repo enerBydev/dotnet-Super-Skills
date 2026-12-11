@@ -5,6 +5,8 @@ semántico.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
 ### Added
 
 - Skills `dotnet-blazor`, `dotnet-signalr`, `dotnet-maui`, `dotnet-ai`
