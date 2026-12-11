@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <NuGetAudit>false</NuGetAudit>
+    <!-- EF Core is not part of the shared framework: only this project compiles the EF snippet. -->
+    <DefineConstants>$(DefineConstants);EFCORE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Snippets.cs" Link="Snippets.cs" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.0" />
+  </ItemGroup>
+</Project>
