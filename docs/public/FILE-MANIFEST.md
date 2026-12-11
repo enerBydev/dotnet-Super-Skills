@@ -12,7 +12,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | Archivo | Propósito | Razón de existir | Validación / test |
 | --- | --- | --- | --- |
 | `.github/workflows/refresh.yml` | refresca fuentes semanalmente y abre PR si hay docs drift | mantiene la base viva sin intervención | `gh workflow view refresh` tras el push |
-| `.github/workflows/release.yml` | empaqueta, genera SBOM CycloneDX y publica un release al crear un tag | distribución versionada con inventario de dependencias | `gh workflow view release` |
+| `.github/workflows/release.yml` | empaqueta, genera SBOM CycloneDX, construye el bundle offline firmado y publica un release al crear un tag | distribución versionada con inventario de dependencias | `gh workflow view release` |
 | `.github/workflows/validate.yml` | corre tests, validación, evals, adaptadores y auditoría en cada push/PR | impide merges roto | `gh workflow view validate` |
 | `.github/workflows/codeql.yml` | analiza el tooling JavaScript con CodeQL en push/PR a main y semanalmente | detecta vulnerabilidades estáticas con permisos mínimos | `gh workflow view codeql` tras el push |
 | `.github/workflows/scorecard.yml` | puntúa la postura de supply chain con OpenSSF Scorecard (push a main y semanal) | mide y publica el resultado para mejorarlo | `gh workflow view scorecard` tras el push |
@@ -47,6 +47,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `docs/public/PLAN.md` | fases y criterios de aceptación | contrato del MVP | revisión manual |
 | `docs/public/PROVENANCE.md` | origen de la documentación y licencias | auditabilidad legal | `node tools/cli.mjs trace --verify` |
 | `docs/public/RELEASE.md` | proceso de release, rollback y protección de `main` | publicar versiones de forma reproducible y reversible | revisión manual |
+| `docs/public/OFFLINE-INSTALL.md` | verificación de checksum y firma, extracción e instalación por harness sin red | distribución offline auditable | revisión manual |
 | `docs/public/FILE-MANIFEST.md` | este inventario | demuestra función y existencia de cada archivo | `node tools/cli.mjs audit` |
 | `docs/internal/` | notas internas en submódulo privado | separa audiencias y permisos | `git submodule status` |
 | `evals/golden-qa/dotnet-ai.yaml` | hechos mínimos que la skill de IA debe contener (ML.NET, MEAI, Semantic Kernel) | regresión factual | `node tools/cli.mjs eval` |
@@ -168,6 +169,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/xml-docs.test.mjs` | prueba el parser de XML doc comments (entidades, tags inline, code, fixture) | demuestra la ingesta de API | `npm test` |
 | `test/cli-args.test.mjs` | prueba `--key value`, `--key=value`, flags y posicionales | evita regresiones del CLI | `npm test` |
 | `test/install.test.mjs` | valida bash y una instalación real en OpenCode | demuestra la distribución | `npm test` |
+| `test/package.test.mjs` | prueba contenido del bundle, checksum, SKIP de firma sin gpg, firma con gpg falso, tar reproducible y versión en el nombre | demuestra el bundle offline sin red ni gpg real | `npm test` |
 | `test/logger-metrics.test.mjs` | prueba traza JSONL y agregación de métricas | demuestra observabilidad | `npm test` |
 | `test/monikers.test.mjs` | prueba rangos DocFX y comparación de versiones | demuestra el filtrado por versión | `npm test` |
 | `test/report.test.mjs` | prueba la agregación en `health.md` | demuestra el dashboard | `npm test` |
@@ -185,6 +187,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/fixtures/fake-eval-runner.mjs` | runner LLM determinista de prueba | demuestra el modo `EVAL_RUNNER` | `test/eval.test.mjs` |
 | `tools/cli.mjs` | entrypoint: despacho, traza y métricas por ejecución | unifica todos los comandos | `npm test` |
 | `tools/compile-eval.mjs` | compila los snippets del lab contra net8.0 (SDK local) y net10.0 (Docker opcional) | verifica que el código de las skills compila sin acoplar el CLI a dotnet/docker | `test/compile-eval.test.mjs` |
+| `tools/package.mjs` | arma el bundle offline, crea el tar.gz determinista, SHA256SUMS y firma GPG opcional | distribuye el paquete sin red y sin firmar en falso | `test/package.test.mjs` |
 | `tools/commands/adapters.mjs` | genera árboles por harness desde el canónico | portabilidad universal | `test/adapters.test.mjs` |
 | `tools/commands/audit.mjs` | contrasta manifiesto y repo | impide documentación mentirosa | `test/audit.test.mjs` |
 | `tools/commands/build.mjs` | normaliza docs crudos (includes, monikers, procedencia) | convierte fuente en conocimiento | `test/ingest-build.test.mjs` |
