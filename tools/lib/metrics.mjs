@@ -150,6 +150,7 @@ export function readMetricsHistory(dir, { retain = true, ...options } = {}) {
  */
 export function compactHistory(dir, options = {}) {
   const file = join(dir, HISTORY_FILE);
+  if (!existsSync(file)) return { before: 0, after: 0 };
   const records = readHistoryFile(file);
   const kept = pruneHistory(records, options);
   const temp = join(dir, `${HISTORY_FILE}.${process.pid}.tmp`);

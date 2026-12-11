@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { createLogger } from '../tools/lib/logger.mjs';
 import { compactHistory, createMetrics, pruneHistory, readMetricsHistory } from '../tools/lib/metrics.mjs';
@@ -147,6 +147,12 @@ test('metrics: save never rewrites or prunes the history file', () => {
   // ...and only compaction rewrites the file.
   assert.deepEqual(compactHistory(dir, { keepPerCommand: 2, now }), { before: 5, after: 2 });
   assert.deepEqual(readMetricsHistory(dir, { retain: false }).map((record) => record.runId), ['run-4', 'run-5']);
+});
+
+test('metrics: compaction on a directory without history is a no-op', () => {
+  const dir = tempDir('metrics-');
+  assert.deepEqual(compactHistory(dir), { before: 0, after: 0 });
+  assert.equal(existsSync(join(dir, 'history.jsonl')), false);
 });
 
 test('metrics: history retention keeps the newest N records per command', () => {
