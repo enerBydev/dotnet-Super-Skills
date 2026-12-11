@@ -25,6 +25,9 @@ import { sha256 } from './lib/manifest.mjs';
 import { createMetrics } from './lib/metrics.mjs';
 import { findRepoRoot } from './lib/repo.mjs';
 
+/** This package checkout: adapters are only ever generated here (see adapters.assertPackageRoot). */
+const PACKAGE_ROOT = fileURLToPath(new URL('..', import.meta.url));
+
 /** Files copied from the repo root into the offline bundle. */
 export const BUNDLE_FILES = ['install.sh', 'LICENSE', 'NOTICE', 'package.json'];
 /**
@@ -97,10 +100,14 @@ export function offlineReadme(version) {
 export async function assembleBundle(ctx) {
   const { root, log, metrics } = ctx;
   const version = readVersion(root);
-  await adapters.run(ctx);
+  // The adapters generator refuses to run outside the package checkout, so
+  // generate there even when bundling a copy, and source adapters/ from it.
+  await adapters.run({ ...ctx, root: PACKAGE_ROOT });
+  const adaptersDir = join(PACKAGE_ROOT, 'adapters');
 
   for (const dir of BUNDLE_DIRS) {
-    if (!existsSync(join(root, dir))) throw new Error(`offline bundle input missing: ${dir}/`);
+    const source = dir === 'adapters' ? adaptersDir : join(root, dir);
+    if (!existsSync(source)) throw new Error(`offline bundle input missing: ${dir}/`);
   }
   for (const file of BUNDLE_FILES) {
     if (!existsSync(join(root, file))) throw new Error(`offline bundle input missing: ${file}`);
@@ -109,7 +116,9 @@ export async function assembleBundle(ctx) {
   const bundleDir = join(root, 'dist', 'offline', `dotnet-super-skills-offline-${version}`);
   rmSync(bundleDir, { recursive: true, force: true });
   mkdirSync(bundleDir, { recursive: true });
-  for (const dir of BUNDLE_DIRS) cpSync(join(root, dir), join(bundleDir, dir), { recursive: true });
+  for (const dir of BUNDLE_DIRS) {
+    cpSync(dir === 'adapters' ? adaptersDir : join(root, dir), join(bundleDir, dir), { recursive: true });
+  }
   for (const file of BUNDLE_FILES) copyFileSync(join(root, file), join(bundleDir, file));
   writeFileSync(join(bundleDir, 'README.md'), offlineReadme(version));
 

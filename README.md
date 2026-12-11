@@ -50,6 +50,20 @@ cd dotnet-Super-Skills
 ./install.sh uninstall --harness all  # borra solo lo que instaló esta herramienta
 ```
 
+O desde npm, sin clonar:
+
+```bash
+npx dotnet-super-skills install --harness all --project .
+npx dotnet-super-skills list --project .
+npx dotnet-super-skills uninstall --harness all --project .
+```
+
+En Claude Code, como plugin desde el marketplace del repo:
+
+```
+/plugin install dotnet-super-skills --marketplace enerBydev/dotnet-Super-Skills
+```
+
 Harnesses soportados: `opencode`, `claude`, `codex`, `cursor`, `cline`,
 `roo`, `continue`, `windsurf`, `copilot`, `gemini`, `aider`, `jetbrains`
 (o `all`). Rutas y formatos por harness: [HARNESSES.md](docs/public/HARNESSES.md).
@@ -60,11 +74,12 @@ herramienta y no escribe nada. Un archivo que ya existía nunca se sobrescribe e
 silencio: se salta, o con `upgrade`/`--force` se respalda en un backup nuevo
 (`<archivo>.backup.N`, sin reutilizar el anterior) y se conserva. Detalle por
 harness y rutas globales: [HARNESSES.md](docs/public/HARNESSES.md).
+`install.sh` necesita bash (en Windows: WSL o Git Bash).
 
 ## Comandos del pipeline
 
 ```bash
-npm test                              # suite completa (22 tests)
+npm test                              # suite completa
 node tools/cli.mjs pipeline           # build + validate + eval + adapters + audit + report
 node tools/cli.mjs validate           # schema, presupuestos, frescura, links
 node tools/cli.mjs validate --today 2026-12-31  # frescura contra una fecha fija
