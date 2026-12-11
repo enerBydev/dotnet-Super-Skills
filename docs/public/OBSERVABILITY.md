@@ -31,7 +31,19 @@ efímeras (gitignored) y se suben como artifact en CI.
 ## Métricas
 
 `reports/metrics/<command>.json` agrega contadores, gauges y timings de la
-última ejecución de cada comando:
+última ejecución de cada comando. Además, cada `save()` añade una línea JSONL
+compacta a `reports/metrics/history.jsonl`:
+
+```json
+{"ts":"2026-12-10T00:00:00.000Z","command":"validate","runId":"...","gauges":{"errors":0},"counters":{},"timings":{"command":{"count":1,"totalMs":42,"maxMs":42}}}
+```
+
+El JSON por comando sigue siendo el snapshot más reciente (compatibilidad con
+el baseline); el JSONL es la serie temporal. La retención está acotada: por
+defecto se conservan los **100 registros más recientes por comando** y nada más
+antiguo de **90 días** (`maxPerCommand`/`maxAgeDays` en las opciones del
+`save()`, `now` inyectable para tests). El archivo vive bajo `reports/`
+(gitignored), así que no se commitea.
 
 | Métrica | Tipo | Significado |
 | --- | --- | --- |
@@ -80,16 +92,24 @@ acotada, timeout y un reintento; los fallos son warnings, y con
 | `eval.golden_failures` | <= 0 | `golden_cases - golden_passed` de eval |
 | `trace.unmatched_sources` | <= 0 | gauge `unmatched_sources` de trace |
 
+La sección **Trend** de `health.md` cruza el baseline con la serie temporal:
+por cada métrica del baseline muestra el último valor, el anterior, el delta
+(redondeado a 6 decimales), la dirección (`up`/`down`/`flat`) y el estado
+frente al umbral (`OK`/`FAIL`/`MISSING`). Sin histórico, muestra una nota en
+lugar de la tabla. El trend es informativo: no altera el veredicto de
+`--check`.
+
 ## Cómo leer `reports/health.md`
 
 1. **Status**: PASS/FAIL por gate (validate, routing, golden, audit).
 2. **Baseline**: PASS/FAIL por umbral de regresión y violaciones concretas.
-3. **Measured skills**: tamaño y frescura por skill.
-4. **Technology coverage**: qué fuentes registradas aún no tienen skill.
-5. **Traceability**: referencias con fuentes y la más antigua.
-6. **Source freshness**: solo si existe `.cache/normalized`; cuenta docs con
+3. **Trend**: serie temporal por métrica del baseline (último, anterior, delta y dirección) frente al umbral.
+4. **Measured skills**: tamaño y frescura por skill.
+5. **Technology coverage**: qué fuentes registradas aún no tienen skill.
+6. **Traceability**: referencias con fuentes y la más antigua.
+7. **Source freshness**: solo si existe `.cache/normalized`; cuenta docs con
    `ms_date` de más de 365 días y lista los más antiguos.
-7. **Pillars**: recordatorio de comandos.
+8. **Pillars**: recordatorio de comandos.
 
 ## Instrumentar código nuevo
 
