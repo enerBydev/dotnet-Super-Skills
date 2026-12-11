@@ -2,15 +2,20 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAPS_FILE, addGap, closeGap, parseGaps } from '../lib/gaps.mjs';
 
-const USAGE = 'gaps: usage: gaps add "message" [--skill dotnet-x] | gaps list | gaps close <n>';
+const USAGE = 'gaps: usage: gaps add "message" [--skill dotnet-x] [--date YYYY-MM-DD] | gaps list | gaps close <n>';
 
 function readGaps(root) {
   const file = join(root, GAPS_FILE);
   return { file, text: existsSync(file) ? readFileSync(file, 'utf8') : '' };
 }
 
-function today(ctx) {
-  return (ctx.now ? new Date(ctx.now) : new Date()).toISOString().slice(0, 10);
+/**
+ * Calendar date stamped on new entries, always UTC (`YYYY-MM-DD`). UTC keeps
+ * the stamp deterministic across timezones and matches the ISO timestamps used
+ * elsewhere in the CLI; `now` is injectable for tests.
+ */
+export function today(now = new Date()) {
+  return new Date(now).toISOString().slice(0, 10);
 }
 
 /**
@@ -25,7 +30,8 @@ export async function run(ctx) {
 
   if (subcommand === 'add') {
     const message = rest.slice(1).join(' ');
-    const next = addGap(text, { message, skill: args.skill ? String(args.skill) : null, date: today(ctx) });
+    const date = args.date === undefined ? today(ctx.now) : String(args.date);
+    const next = addGap(text, { message, skill: args.skill ? String(args.skill) : null, date });
     writeFileSync(file, next);
     metrics.inc('gaps_added');
     const parsed = parseGaps(next);
