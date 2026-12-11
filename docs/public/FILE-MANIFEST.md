@@ -43,6 +43,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `docs/public/OBSERVABILITY.md` | pilares, métricas, trazas y SLOs | define qué significa estar sano | `node tools/cli.mjs report` |
 | `docs/public/PLAN.md` | fases y criterios de aceptación | contrato del MVP | revisión manual |
 | `docs/public/PROVENANCE.md` | origen de la documentación y licencias | auditabilidad legal | `node tools/cli.mjs trace --verify` |
+| `docs/public/RELEASE.md` | proceso de release, rollback y protección de `main` | publicar versiones de forma reproducible y reversible | revisión manual |
 | `docs/public/FILE-MANIFEST.md` | este inventario | demuestra función y existencia de cada archivo | `node tools/cli.mjs audit` |
 | `docs/internal/` | notas internas en submódulo privado | separa audiencias y permisos | `git submodule status` |
 | `evals/golden-qa/dotnet-ai.yaml` | hechos mínimos que la skill de IA debe contener (ML.NET, MEAI, Semantic Kernel) | regresión factual | `node tools/cli.mjs eval` |

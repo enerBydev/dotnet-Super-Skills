@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildIndex, documentSections, tokenize } from '../mcp/build-index.mjs';
 import { search } from '../mcp/search.mjs';
-import { handleMessage } from '../mcp/server.mjs';
+import { SERVER_INFO, handleMessage } from '../mcp/server.mjs';
 import { REPO_ROOT, tempDir, write } from './helpers.mjs';
 
 function sandbox() {
@@ -118,6 +118,12 @@ test('mcp: index is deterministic and search ranks the expected top result', () 
   assert.equal(search('thread pool starvation', { index, limit: 1 })[0].section, 'Await and deadlocks');
   assert.deepEqual(search('kubernetes', { index }), []);
   assert.throws(() => search(42, { index }), /query must be a string/);
+});
+
+test('mcp: server advertises the package.json version', () => {
+  const pkg = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8'));
+  assert.equal(SERVER_INFO.version, pkg.version, 'MCP serverInfo.version must track package.json');
+  assert.equal(SERVER_INFO.name, 'dotnet-super-skills');
 });
 
 test('mcp: server speaks JSON-RPC over stdio', async () => {
