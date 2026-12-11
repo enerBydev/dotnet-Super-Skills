@@ -1,19 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
 import * as adapters from '../tools/commands/adapters.mjs';
 import { splitFrontmatter } from '../tools/lib/frontmatter.mjs';
 import { REPO_ROOT, ctx, exitCodeOf, tempDir } from './helpers.mjs';
 
 const SKILLS = ['dotnet', 'dotnet-core', 'dotnet-aspnetcore', 'dotnet-efcore', 'dotnet-testing'];
+const EXCLUDED = new Set(['.git', '.cache', 'reports', 'adapters', 'node_modules']);
 
-/** Run the adapter generator once into an isolated root with the real skills. */
-async function generate() {
-  const root = tempDir('adapters-');
-  cpSync(join(REPO_ROOT, 'skills'), join(root, 'skills'), { recursive: true });
-  assert.equal(await exitCodeOf(() => adapters.run(ctx(root))), 0);
-  return root;
+/** Full checkout copy: the generator only runs inside the package it belongs to. */
+function sandboxRepo() {
+  const sandbox = tempDir('adapters-repo-');
+  cpSync(REPO_ROOT, sandbox, {
+    recursive: true,
+    filter(src) {
+      const rel = relative(REPO_ROOT, src);
+      if (rel === '' || rel === '.') return true;
+      const [top, second] = rel.split(sep);
+      if (EXCLUDED.has(top)) return false;
+      if (top === 'docs' && second === 'internal') return false;
+      return true;
+    },
+  });
+  return sandbox;
+}
+
+/** Run `cli.mjs adapters` inside a sandbox checkout, from a given cwd. */
+function generate(sandbox = sandboxRepo(), cwd = sandbox) {
+  const run = spawnSync(process.execPath, [join(sandbox, 'tools/cli.mjs'), 'adapters'], { cwd, encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  return sandbox;
 }
 
 test('adapters: the twelve supported harnesses are declared', () => {
@@ -33,8 +51,32 @@ test('adapters: the twelve supported harnesses are declared', () => {
   ]);
 });
 
-test('adapters: every harness tree is generated from canonical skills', async () => {
-  const root = await generate();
+test('adapters: package root is derived from the module, not the cwd', () => {
+  assert.doesNotThrow(() => adapters.assertPackageRoot(REPO_ROOT));
+  const lookalike = tempDir('adapters-lookalike-');
+  mkdirSync(join(lookalike, 'skills'), { recursive: true });
+  writeFileSync(join(lookalike, 'package.json'), '{}\n');
+  assert.throws(() => adapters.assertPackageRoot(lookalike), /not the dotnet-super-skills package/);
+});
+
+test('adapters: refuses a foreign root and never deletes its adapters tree', async () => {
+  // The destructive repro: a cwd that merely looks like a repo.
+  const lookalike = tempDir('adapters-victim-');
+  mkdirSync(join(lookalike, 'skills/dotnet'), { recursive: true });
+  writeFileSync(join(lookalike, 'package.json'), '{}\n');
+  writeFileSync(join(lookalike, 'skills/dotnet/SKILL.md'), '---\nname: dotnet\ndescription: x\n---\n\n# dotnet\n');
+  const precious = join(lookalike, 'adapters/precious-user-data/file.txt');
+  mkdirSync(join(lookalike, 'adapters/precious-user-data'), { recursive: true });
+  writeFileSync(precious, 'do not delete\n');
+
+  // Same call the CLI makes: the generator rejects before any rmSync.
+  await assert.rejects(() => adapters.run(ctx(lookalike)), /not the dotnet-super-skills package/);
+  assert.ok(existsSync(precious), 'a foreign adapters/ tree must never be touched');
+  assert.equal(readFileSync(precious, 'utf8'), 'do not delete\n');
+});
+
+test('adapters: every harness tree is generated from canonical skills', () => {
+  const root = generate();
 
   assert.ok(existsSync(join(root, 'adapters/opencode/skills/dotnet-core/SKILL.md')));
   assert.ok(existsSync(join(root, 'adapters/claude/skills/dotnet-core/SKILL.md')));
@@ -56,8 +98,8 @@ test('adapters: every harness tree is generated from canonical skills', async ()
   }
 });
 
-test('adapters: every harness ships SKILL.md + references and its native rule file', async () => {
-  const root = await generate();
+test('adapters: every harness ships SKILL.md + references and its native rule file', () => {
+  const root = generate();
   const base = join(root, 'adapters');
 
   // Each harness: full tree (SKILL.md + every reference) plus one compact rule.
@@ -108,8 +150,8 @@ test('adapters: every harness ships SKILL.md + references and its native rule fi
   assert.equal(copilot.data.applyTo, '**');
 });
 
-test('adapters: harness entry points mention every skill', async () => {
-  const root = await generate();
+test('adapters: harness entry points mention every skill', () => {
+  const root = generate();
   const docs = [
     'codex/AGENTS.md',
     'windsurf/AGENTS.md',

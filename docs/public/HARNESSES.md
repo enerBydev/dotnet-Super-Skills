@@ -5,6 +5,11 @@ the official documentation every path was verified against (verified
 2026-12-10). `node tools/cli.mjs adapters` generates one tree per harness under
 `adapters/` and `install.sh` copies it to the harness path.
 
+`adapters` only runs inside this package: the package root comes from
+`import.meta.url` (not the cwd) and the command refuses any other root, so a
+user project is never written to or cleaned. `install.sh` always runs it with
+the package root as cwd.
+
 Every harness gets two things:
 
 - **A compact rule entry point** in the harness-native format (one file per

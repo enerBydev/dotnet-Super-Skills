@@ -1,8 +1,12 @@
-import { mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { mkdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { stringifyFrontmatter } from '../lib/frontmatter.mjs';
 import { repoPaths } from '../lib/repo.mjs';
 import { loadSkills } from '../lib/skills.mjs';
+
+/** Package root, derived from this file (tools/commands/adapters.mjs), not from cwd. */
+export const PACKAGE_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 /**
  * Harness layouts, verified against each vendor's official docs (see
@@ -107,11 +111,32 @@ function ruleBody(skill) {
 }
 
 /**
+ * Refuse to run outside this package. Comparison is by real path so a symlinked
+ * checkout still works, but any other repository (even one with package.json
+ * and skills/) is rejected before anything is deleted.
+ */
+export function assertPackageRoot(root) {
+  const actual = realpathSync(resolve(root));
+  const expected = realpathSync(PACKAGE_ROOT);
+  if (actual !== expected) {
+    throw new Error(
+      `adapters: refusing to run on ${actual}: it is not the dotnet-super-skills package (${expected}). ` +
+        'Adapters are generated only inside the package checkout.',
+    );
+  }
+}
+
+/**
  * Generate harness-specific trees under adapters/ from the canonical skills/.
  * Output is gitignored and regenerated on every run: adapters are output, never input.
  */
 export async function run(ctx) {
   const { root, log, metrics } = ctx;
+  // The generator deletes and replaces adapters/, so it must only ever run
+  // against this package. ctx.root can come from cwd (findRepoRoot), and a
+  // user project that merely has package.json + skills/ would resolve there:
+  // refuse instead of destroying its adapters/ tree.
+  assertPackageRoot(root);
   const paths = repoPaths(root);
   const skills = loadSkills(root);
   if (skills.length === 0) throw new Error('no skills found');

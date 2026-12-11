@@ -186,7 +186,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/fixtures/fake-eval-runner.mjs` | runner LLM determinista de prueba | demuestra el modo `EVAL_RUNNER` | `test/eval.test.mjs` |
 | `tools/cli.mjs` | entrypoint: despacho, traza y métricas por ejecución | unifica todos los comandos | `npm test` |
 | `tools/compile-eval.mjs` | compila los snippets del lab contra net8.0 (SDK local) y net10.0 (Docker opcional) | verifica que el código de las skills compila sin acoplar el CLI a dotnet/docker | `test/compile-eval.test.mjs` |
-| `tools/commands/adapters.mjs` | genera árboles por harness desde el canónico | portabilidad universal | `test/adapters.test.mjs` |
+| `tools/commands/adapters.mjs` | genera árboles por harness desde el canónico; se niega a operar fuera de la raíz del paquete | portabilidad universal sin destruir repos ajenos | `test/adapters.test.mjs` |
 | `tools/commands/audit.mjs` | contrasta manifiesto y repo | impide documentación mentirosa | `test/audit.test.mjs` |
 | `tools/commands/build.mjs` | normaliza docs crudos (includes, monikers, procedencia) | convierte fuente en conocimiento | `test/ingest-build.test.mjs` |
 | `tools/commands/eval.mjs` | routing proxy + golden QA | mide calidad del contenido | `test/eval.test.mjs` |

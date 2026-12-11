@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync as readdir, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { REPO_ROOT, tempDir } from './helpers.mjs';
 
@@ -103,6 +103,41 @@ test('install.sh: install -> upgrade -> uninstall keeps user files', { skip }, (
   // a second uninstall is a no-op, not an error
   const second = runInstall(script, ['uninstall', '--harness', 'cline', '--project', target], sandbox, env);
   assert.equal(second.status, 0, second.stderr);
+});
+
+test('install.sh: from a plain directory it succeeds and writes nothing in cwd', { skip }, () => {
+  const sandbox = sandboxRepo();
+  const script = join(sandbox, 'install.sh');
+  const plain = tempDir('install-plain-'); // no package.json, no skills/
+  const target = tempDir('install-target-');
+  const install = runInstall(script, ['--harness', 'opencode', '--project', target], plain, { HOME: tempDir('install-home-') });
+  assert.equal(install.status, 0, install.stderr);
+  assert.ok(existsSync(join(target, '.opencode/skills/dotnet/SKILL.md')));
+  // Adapter generation ran in the package sandbox, not in the caller's cwd.
+  assert.deepEqual(readdir(plain), []);
+});
+
+test('install.sh: a lookalike repo in cwd keeps its adapters/ tree untouched', { skip }, () => {
+  const sandbox = sandboxRepo();
+  const script = join(sandbox, 'install.sh');
+  // A user project that merely has package.json + skills/: findRepoRoot would
+  // resolve here and the old generator would delete adapters/.
+  const victim = tempDir('install-victim-');
+  mkdirSync(join(victim, 'skills/dotnet'), { recursive: true });
+  writeFileSync(join(victim, 'package.json'), '{}\n');
+  writeFileSync(join(victim, 'skills/dotnet/SKILL.md'), '---\nname: dotnet\ndescription: x\n---\n\n# dotnet\n');
+  const precious = join(victim, 'adapters/precious-user-data/file.txt');
+  mkdirSync(join(victim, 'adapters/precious-user-data'), { recursive: true });
+  writeFileSync(precious, 'do not delete\n');
+
+  const target = tempDir('install-target-');
+  const install = runInstall(script, ['--harness', 'opencode', '--project', target], victim, { HOME: tempDir('install-home-') });
+  assert.equal(install.status, 0, install.stderr);
+  assert.ok(existsSync(join(target, '.opencode/skills/dotnet/SKILL.md')));
+  assert.equal(readFileSync(precious, 'utf8'), 'do not delete\n');
+  // Nothing else appeared in the user's directory.
+  assert.deepEqual(readdir(victim).sort(), ['adapters', 'package.json', 'skills']);
+  assert.deepEqual(readdir(join(victim, 'adapters')), ['precious-user-data']);
 });
 
 test('install.sh: --harness all manages every harness and --global uses HOME', { skip }, () => {

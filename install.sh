@@ -53,7 +53,10 @@ TARGET_ROOT=""
 PENDING=""
 
 if [[ "$COMMAND" != "uninstall" ]]; then
-  node "$ROOT/tools/cli.mjs" adapters >/dev/null
+  # Force the package root: the generator resolves the repo from cwd and
+  # deletes/replaces adapters/, so running it from a user project must never
+  # happen (it would fail, or worse, clobber the user's adapters/ tree).
+  (cd "$ROOT" && node "$ROOT/tools/cli.mjs" adapters >/dev/null)
 fi
 
 # --- manifest --------------------------------------------------------------
