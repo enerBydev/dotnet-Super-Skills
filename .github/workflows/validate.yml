@@ -58,6 +58,18 @@ jobs:
       - name: Build health report
         run: node tools/cli.mjs report --check
 
+      - name: Build dashboard
+        if: always()
+        run: node tools/dashboard.mjs --json
+
+      - name: Upload dashboard
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-${{ matrix.os }}-node${{ matrix.node }}
+          path: reports/dashboard.html
+          retention-days: 14
+
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4

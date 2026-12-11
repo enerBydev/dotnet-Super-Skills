@@ -11,9 +11,9 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 
 | Archivo | Propósito | Razón de existir | Validación / test |
 | --- | --- | --- | --- |
-| `.github/workflows/refresh.yml` | refresca fuentes semanalmente y abre PR si hay docs drift | mantiene la base viva sin intervención | `gh workflow view refresh` tras el push |
+| `.github/workflows/refresh.yml` | refresca fuentes semanalmente, abre PR si hay docs drift y abre un issue `ops` deduplicado si el job falla | mantiene la base viva sin intervención y avisa de fallos | `test/workflows.test.mjs` |
 | `.github/workflows/release.yml` | empaqueta, genera SBOM CycloneDX, construye el bundle offline firmado y publica un release al crear un tag | distribución versionada con inventario de dependencias | `gh workflow view release` |
-| `.github/workflows/validate.yml` | corre tests, validación, evals, adaptadores y auditoría en cada push/PR | impide merges roto | `gh workflow view validate` |
+| `.github/workflows/validate.yml` | corre tests, validación, evals, adaptadores y auditoría en cada push/PR, genera el dashboard y sube dashboard + reports | impide merges roto y publica evidencia operativa | `test/workflows.test.mjs` |
 | `.github/workflows/codeql.yml` | analiza el tooling JavaScript con CodeQL en push/PR a main y semanalmente | detecta vulnerabilidades estáticas con permisos mínimos | `gh workflow view codeql` tras el push |
 | `.github/workflows/scorecard.yml` | puntúa la postura de supply chain con OpenSSF Scorecard (push a main y semanal) | mide y publica el resultado para mejorarlo | `gh workflow view scorecard` tras el push |
 | `.github/dependabot.yml` | actualiza semanalmente las GitHub Actions usadas por los workflows | evita acciones desactualizadas o vulnerables | `test/workflows.test.mjs` |
@@ -181,7 +181,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/report.test.mjs` | prueba la agregación en `health.md` | demuestra el dashboard | `npm test` |
 | `test/retry.test.mjs` | prueba backoff exponencial y agotamiento | demuestra la resiliencia de red | `npm test` |
 | `test/source-lock.test.mjs` | prueba que el lock no cambia sin commit nuevo | demuestra el fix del PR falso | `npm test` |
-| `test/workflows.test.mjs` | prueba concurrencia de refresh, ausencia de `pull_request_target`, pinning de `uses:`, triggers/permisos de CodeQL y Scorecard, SBOM del release y Dependabot | evita carreras sobre el lock, actions sin pin y workflows inseguros | `npm test` |
+| `test/workflows.test.mjs` | prueba concurrencia de refresh, ausencia de `pull_request_target`, pinning de `uses:`, triggers/permisos de CodeQL y Scorecard, SBOM del release, alerta `ops` deduplicada, artifact del dashboard y Dependabot | evita carreras sobre el lock, actions sin pin y workflows inseguros | `npm test` |
 | `test/fixtures/api-xml/Demo.xml` | XML de documentación de una assembly de ejemplo | fixture del parser de comentarios XML | `test/xml-docs.test.mjs` |
 | `test/fixtures/compile-lab/Snippets.cs` | snippets representativos de las skills (async, Span, IAsyncEnumerable, records, IOptions, endpoint, EF) | material que el compile eval compila de verdad | `test/compile-eval.test.mjs` |
 | `test/fixtures/compile-lab/net8/CompileLab.csproj` | proyecto net8.0 que enlaza `Snippets.cs` | compila los snippets con el SDK local sin red | `test/compile-eval.test.mjs` |
@@ -242,3 +242,5 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `tools/lib/git-log.mjs` | `git log` inyectable para el digest | historia de fuentes sin tocar git en tests | `test/digest.test.mjs` |
 | `tools/changelog.mjs` | genera el borrador de CHANGELOG desde commits convencionales (agrupado Keep a Changelog, breaking, ignorados) | automatiza el changelog sin reescribirlo sin revisión | `test/changelog.test.mjs` |
 | `test/changelog.test.mjs` | prueba agrupado, scopes, breaking `!`/footer, ignorados, rango vacío y `--out`/`--write` con un `exec` falso | demuestra el changelog automático sin tocar git | `npm test` |
+| `tools/dashboard.mjs` | renderiza `reports/dashboard.html` autocontenido (gates, skills, baseline, evals, frescura, tendencia) y aplica retención de trazas/snapshots (`--prune-days`, `--keep`, `--now`, `--json`) | dashboard operativo en un archivo sin JS/CDN y limpieza determinista de lo generado | `test/dashboard.test.mjs` |
+| `test/dashboard.test.mjs` | prueba secciones del HTML, ausencia de assets externos, tendencia opcional, poda por ventana/keep con `--now`, errores de flags y escape HTML | demuestra el dashboard y la retención sin red ni reloj real | `npm test` |
