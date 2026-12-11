@@ -9,7 +9,7 @@ las reglas de contenido que el release no cubre.
 | Eje | Dónde vive | Qué responde | Quién lo mueve |
 | --- | --- | --- | --- |
 | Versión del paquete | `package.json` (+ espejos) y el tag `vX.Y.Z` | ¿Cambió el artefacto que instalo? | El PR de release |
-| Aplicabilidad .NET | `shared/versions.yaml` y `versions:` de cada skill/referencia | ¿Para qué versiones de .NET sirve este consejo? | `versions sync` + revisión del contenido |
+| Aplicabilidad .NET | `shared/versions.yaml`; `metadata.versions` en `SKILL.md` y `versions:` en referencias (convención) | ¿Para qué versiones de .NET sirve este consejo? | `versions sync` + revisión del contenido |
 
 Son independientes: un cambio de contenido puede no tocar .NET, y un canal nuevo
 de .NET puede no cambiar el paquete. No se deduce uno del otro.
@@ -40,9 +40,13 @@ aplica la tabla de §2 tal cual.
   (`LTS`/`STS`), `status` (`supported`/`eol`) y `eol`.
 - Se regenera con `node tools/cli.mjs versions sync` desde la política oficial;
   **no se editan canales a mano**. `versions sync --check` sale 1 si el archivo
-  quedó desfasado: es el gate de revisión.
-- `metadata.versions` (SKILL.md) y `versions:` (referencias) solo pueden
-  declarar versiones presentes en la matriz; `validate` rechaza cualquier otra.
+  quedó desfasado, pero es un comando **manual**: ni el pipeline ni ningún
+  workflow lo ejecutan todavía (candidato a paso de CI futuro). No es un gate.
+- `metadata.versions` de `SKILL.md` solo puede declarar versiones presentes en
+  la matriz; `validate` rechaza cualquier otra (`unknown .NET version`). El
+  `versions:` de las referencias es una **convención de aplicabilidad**, no un
+  contrato: `validate` no lo lee, así que una referencia con una versión ausente
+  de la matriz no falla. Se mantiene honesto por revisión, no por gate.
 - `validate` avisa si una skill declara una versión EOL. La guía correcta es
   *upgrade-first*: decir que está fuera de soporte y cómo migrar, sin fingir
   soporte.
@@ -98,6 +102,11 @@ proposed ──> active ──> deprecated ──> retired
      replaced_by: dotnet-x
    ```
 
+   El marcador vive solo en el contenido canónico: los adaptadores copian
+   únicamente `name` y `description` (más `id` en OpenCode), así que quien
+   consume una skill instalada no lo ve. Lo que sí ve es la nota del cuerpo y la
+   anotación del router: esos dos son los avisos reales.
+
 2. En el cuerpo, justo tras el título: `> Deprecated: usa \`dotnet-x\` ...` con
    el motivo y el enlace a la skill sucesora.
 3. En el router, la fila **se queda**, anotada `(deprecada → dotnet-x)`:
@@ -125,10 +134,12 @@ Checklist de retirada (la hace el PR que borra la skill):
 - [ ] `evals/golden-qa/<nombre>.yaml` movido a la sucesora o eliminado (`eval`
       falla si un caso apunta a una skill inexistente).
 - [ ] Casos de `evals/agent/*.yaml` con `expect_skill` antiguo revisados.
-- [ ] `docs/public/FILE-MANIFEST.md`: filas del `SKILL.md` y de sus referencias
-      eliminadas (`audit` falla si no coincide).
-- [ ] `README.md` (tabla de skills) y `.claude-plugin/plugin.json`
-      (`description`) actualizados.
+- [ ] `docs/public/FILE-MANIFEST.md`: filas del `SKILL.md`, de sus referencias y
+      del golden file (`evals/golden-qa/<nombre>.yaml`) eliminadas o trasladadas
+      (`audit` falla si no coincide).
+- [ ] Enumeraciones actualizadas: `README.md` (tabla de skills y recuento tipo
+      "18 skills operativas"), `.claude-plugin/plugin.json` (`description`) y
+      `.claude-plugin/marketplace.json` (`description` del plugin).
 - [ ] `shared/sources.yaml`: ninguna referencia restante cita URLs de la skill
       retirada. Una fuente que quede sin uso puede quedarse en el registro (es
       procedencia, no inventario de skills), pero no se borra si aún se cita.
@@ -156,7 +167,8 @@ Checklist de retirada (la hace el PR que borra la skill):
 ## 5. Política de versiones .NET
 
 - La matriz oficial es `shared/versions.yaml`; se consulta antes de cualquier
-  afirmación de soporte y se refresca con `versions sync --check`.
+  afirmación de soporte, se refresca con `versions sync` y se comprueba con
+  `versions sync --check` (manual, ver §1.2).
 - Hoy declara soportadas **.NET 10 (LTS)** y **.NET 11 (STS)**, y EOL 8.0 y 9.0.
   Las fechas concretas se leen del archivo, no de este documento.
 - Líneas: LTS para trabajo nuevo en producción salvo que el proyecto ya esté
@@ -198,7 +210,8 @@ Antes de abrir el PR:
 - [ ] Renombrada: antigua deprecada con `replaced_by`, ambas en el router, evals
       de las dos.
 - [ ] Retirada: checklist de §3.2 completa.
-- [ ] `versions:` solo con versiones de `shared/versions.yaml`, y `last_verified`
-      solo si se re-verificó de verdad.
+- [ ] `metadata.versions` (SKILL.md) solo con versiones de
+      `shared/versions.yaml`; `versions:` de referencias coherente con la matriz
+      (convención, no gate), y `last_verified` solo si se re-verificó de verdad.
 - [ ] `npm test` verde y `node tools/cli.mjs pipeline` verde.
 - [ ] `CHANGELOG.md` con la entrada revisada a mano.
