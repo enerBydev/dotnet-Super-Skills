@@ -231,3 +231,5 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `tools/lib/gaps.mjs` | parseo y mutación append-only de `gaps.md` | bucle de feedback determinista y testeable | `test/gaps.test.mjs` |
 | `tools/lib/support-policy.mjs` | parsea la política de soporte y serializa la matriz de versiones | `versions sync` sin red en tests | `test/versions.test.mjs` |
 | `tools/lib/git-log.mjs` | `git log` inyectable para el digest | historia de fuentes sin tocar git en tests | `test/digest.test.mjs` |
+| `tools/changelog.mjs` | genera el borrador de CHANGELOG desde commits convencionales (agrupado Keep a Changelog, breaking, ignorados) | automatiza el changelog sin reescribirlo sin revisión | `test/changelog.test.mjs` |
+| `test/changelog.test.mjs` | prueba agrupado, scopes, breaking `!`/footer, ignorados, rango vacío y `--out`/`--write` con un `exec` falso | demuestra el changelog automático sin tocar git | `npm test` |
