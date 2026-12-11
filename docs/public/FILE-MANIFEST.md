@@ -45,6 +45,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `.claude-plugin/plugin.json` | manifiesto del plugin de Claude Code (nombre, versión, autor, licencia) | instala las skills como un plugin versionado | `test/npm-package.test.mjs` |
 | `.claude-plugin/marketplace.json` | catálogo del marketplace con el plugin como `source: "./"` | permite `claude plugin marketplace add enerBydev/dotnet-Super-Skills` | `test/npm-package.test.mjs` |
 | `test/npm-package.test.mjs` | prueba metadatos npm, manifiestos del plugin, contenido de `npm pack --dry-run` y el bin (`--help`, `list`, install/uninstall) | demuestra que el paquete publicado es correcto sin red | `npm test` |
+| `docs/public/API.md` | referencia del CLI (comandos, flags, env, formatos, artefactos, exit codes y recetas) | unifica el contrato del tooling sin inventar flags | `test/api-docs.test.mjs` |
 | `docs/public/ARCHITECTURE.md` | capas, flujo de datos y contratos | explica cómo encaja todo | revisión manual |
 | `docs/public/CONTRIBUTING.md` | cómo añadir fuentes, skills, referencias y tests | mantiene el proyecto extensible | revisión manual |
 | `docs/public/DECISIONS.md` | ADRs públicos | memoria del razonamiento | revisión manual |
@@ -157,6 +158,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-workers/references/scheduling-and-deployment.md` | PeriodicTimer, TimeProvider, plantilla Worker, Windows/systemd/contenedor, health checks y telemetría | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `test/helpers.mjs` | sandboxes, contexto de comando y captura de exit codes | evita duplicación en la suite | usado por `npm test` |
 | `test/adapters.test.mjs` | prueba los 12 árboles por harness, frontmatters nativos y puntos de entrada | demuestra portabilidad | `npm test` |
+| `test/api-docs.test.mjs` | exige que todo comando registrado en `tools/cli.mjs` y toda variable `DOTNET_SKILLS_*` de `tools/` aparezcan en `docs/public/API.md` | evita que la referencia del CLI derive del código | `npm test` |
 | `test/audit.test.mjs` | prueba detección de archivos faltantes/sobrantes | demuestra el control del manifiesto | `npm test` |
 | `test/citation.test.mjs` | prueba que CITATION.cff no derive de package.json | mantiene la citación alineada con el release | `npm test` |
 | `test/compile-eval.test.mjs` | compila los snippets de las skills contra net8.0 y verifica que un snippet roto falla | demuestra que el material de las skills compila | `npm test` |
