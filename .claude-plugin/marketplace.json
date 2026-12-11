@@ -1,0 +1,21 @@
+{
+  "name": "dotnet-super-skills",
+  "owner": {
+    "name": "enerBydev",
+    "url": "https://github.com/enerBydev"
+  },
+  "description": "Universal .NET knowledge skills for AI coding agents, from enerBydev.",
+  "plugins": [
+    {
+      "name": "dotnet-super-skills",
+      "source": "./",
+      "description": "Router plus 18 .NET domain skills (ASP.NET Core, EF Core, Blazor, MAUI, testing, AI, NuGet, Aspire, gRPC, security, workers, perf, cloud, architecture).",
+      "category": "development",
+      "tags": [
+        "dotnet",
+        "csharp",
+        "skills"
+      ]
+    }
+  ]
+}

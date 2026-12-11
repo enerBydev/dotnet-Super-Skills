@@ -1,0 +1,22 @@
+{
+  "name": "dotnet-super-skills",
+  "displayName": "dotnet-Super-Skills",
+  "description": "Universal .NET knowledge skills for AI coding agents: a router that pins the target framework and 18 domain skills (ASP.NET Core, EF Core, Blazor, MAUI, testing, AI, NuGet, Aspire, gRPC, security, workers, perf, cloud, architecture).",
+  "version": "0.2.0",
+  "author": {
+    "name": "enerBydev",
+    "url": "https://github.com/enerBydev"
+  },
+  "homepage": "https://github.com/enerBydev/dotnet-Super-Skills",
+  "repository": "https://github.com/enerBydev/dotnet-Super-Skills",
+  "license": "MIT",
+  "keywords": [
+    "dotnet",
+    "csharp",
+    "aspnetcore",
+    "efcore",
+    "xunit",
+    "ai-agents",
+    "skills"
+  ]
+}

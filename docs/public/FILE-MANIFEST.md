@@ -39,7 +39,11 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `mcp/build-index.mjs` | indexa skills y docs normalizados en secciones H2 con estadísticas BM25 | base del servidor MCP sin dependencias | `test/mcp.test.mjs` |
 | `mcp/search.mjs` | carga el índice y expone `search(query, {limit})` con ranking BM25 y snippets | búsqueda local reutilizable por el servidor | `test/mcp.test.mjs` |
 | `mcp/server.mjs` | servidor MCP JSON-RPC por stdio con la tool `search_dotnet_docs` | expone el conocimiento .NET a agentes MCP | `test/mcp.test.mjs` |
-| `package.json` | scripts y metadatos sin dependencias | orquesta el pipeline | `npm test` |
+| `package.json` | metadatos del paquete npm publicable (bin, files, prepack, publishConfig) y scripts del pipeline | orquesta el pipeline y define qué se publica | `npm test` |
+| `bin/dotnet-super-skills.mjs` | launcher npm `install|upgrade|uninstall|list`: delega en `install.sh` vía bash y falla con error claro sin bash | punto de entrada `npx dotnet-super-skills` para todos los harnesses | `test/package.test.mjs` |
+| `.claude-plugin/plugin.json` | manifiesto del plugin de Claude Code (nombre, versión, autor, licencia) | instala las skills como un plugin versionado | `test/package.test.mjs` |
+| `.claude-plugin/marketplace.json` | catálogo del marketplace con el plugin como `source: "./"` | permite `claude plugin marketplace add enerBydev/dotnet-Super-Skills` | `test/package.test.mjs` |
+| `test/package.test.mjs` | prueba metadatos npm, manifiestos del plugin, contenido de `npm pack --dry-run` y el bin (`--help`, `list`, install/uninstall) | demuestra que el paquete publicado es correcto sin red | `npm test` |
 | `docs/public/ARCHITECTURE.md` | capas, flujo de datos y contratos | explica cómo encaja todo | revisión manual |
 | `docs/public/CONTRIBUTING.md` | cómo añadir fuentes, skills, referencias y tests | mantiene el proyecto extensible | revisión manual |
 | `docs/public/DECISIONS.md` | ADRs públicos | memoria del razonamiento | revisión manual |
@@ -47,6 +51,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `docs/public/PLAN.md` | fases y criterios de aceptación | contrato del MVP | revisión manual |
 | `docs/public/PROVENANCE.md` | origen de la documentación y licencias | auditabilidad legal | `node tools/cli.mjs trace --verify` |
 | `docs/public/RELEASE.md` | proceso de release, rollback y protección de `main` | publicar versiones de forma reproducible y reversible | revisión manual |
+| `docs/public/PUBLISHING.md` | cómo publicar en npm, distribuir el plugin de Claude Code y llegar al resto de harnesses | unifica la distribución y separa lo que solo puede hacer el dueño | revisión manual |
 | `docs/public/FILE-MANIFEST.md` | este inventario | demuestra función y existencia de cada archivo | `node tools/cli.mjs audit` |
 | `docs/internal/` | notas internas en submódulo privado | separa audiencias y permisos | `git submodule status` |
 | `evals/golden-qa/dotnet-ai.yaml` | hechos mínimos que la skill de IA debe contener (ML.NET, MEAI, Semantic Kernel) | regresión factual | `node tools/cli.mjs eval` |
