@@ -20,11 +20,13 @@ Cómo se publica una versión, cómo se deshace y qué restricciones tiene `main
    node tools/cli.mjs pipeline
    ```
 
-5. Abre el PR a `main` y espera a que `validate` pase en verde.
+5. Abre el PR a `develop` (rama de integración); cuando esté todo,
+   promueve `develop` → `main` y espera a que `validate` pase en verde en
+   `main`.
 
 ### 2. Tag y publicación
 
-Con el PR mergeado en `main`:
+Con `develop` ya promovido a `main`:
 
 ```bash
 git checkout main && git pull
@@ -90,3 +92,6 @@ puede retirar del mundo, pero el release y el tag dejan de existir.
 pushear directo). Los admins técnicamente pueden saltársela, pero todo cambio
 de release va por PR para que `validate` corra antes del merge. El push del tag
 es la única escritura directa del proceso, y solo la hacen los mantenedores.
+
+`develop` es la rama de integración y hoy no está protegida: recibe los pushes
+del desarrollo diario, pero la release solo se etiqueta desde `main`.

@@ -73,7 +73,7 @@ the options.
 builder.Services.AddHttpClient<GitHubClient>(client =>
 {
     client.BaseAddress = new Uri("https://api.github.com/");
-    client.DefaultRequestHeaders.UserAgent.ParseAdd("dotnet-super-skills/0.1");
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("dotnet-super-skills");
 });
 ```
 
