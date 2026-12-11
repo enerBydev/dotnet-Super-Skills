@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "test:coverage": "node --experimental-test-coverage --test-coverage-exclude=\"test/**\" --test-coverage-exclude=\"**/install-repo-*/**\" --test-coverage-lines=90 --test-coverage-branches=75 --test-coverage-functions=90 --test test/*.test.mjs",
+    "test:coverage": "node --experimental-test-coverage --test-coverage-include=\"tools/**\" --test-coverage-include=\"mcp/**\" --test-coverage-exclude=\"test/**\" --test-coverage-exclude=\"**/install-repo-*/**\" --test-coverage-lines=90 --test-coverage-branches=75 --test-coverage-functions=90 --test test/*.test.mjs",
     "index": "node mcp/build-index.mjs",
     "mcp": "node mcp/server.mjs",
     "ingest": "node tools/cli.mjs ingest",
