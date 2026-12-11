@@ -28,6 +28,23 @@ mismo `runId` generan archivos separados que se correlacionan por `runId`. Para
 conservar histórico de varias ejecuciones, usa `runId` distintos. Las trazas son
 efímeras (gitignored) y se suben como artifact en CI.
 
+### Jerarquía: `parentRunId`
+
+El subcomando `pipeline` es dueño de su propia ejecución: crea un `runId`, exporta
+`DOTNET_SKILLS_PARENT_RUN_ID=<runId>` a cada paso hijo y escribe
+`reports/traces/<runId>-pipeline.jsonl` con un `step.start` y un `step.end`
+(exit code y `durationMs`) por paso, más `reports/metrics/pipeline.json`. Cuando
+`DOTNET_SKILLS_PARENT_RUN_ID` está definida, **todos** los registros JSONL y el
+`summary()` del logger incluyen `parentRunId`, así que la traza de un paso
+apunta a la del pipeline que lo lanzó:
+
+```json
+{"ts":"...","runId":"step-runId","parentRunId":"pipeline-runId","command":"validate","level":"info","event":"validate.summary"}
+```
+
+Sin la variable, el esquema no cambia (no aparece la clave). La cadena se puede
+seguir por `runId`/`parentRunId` y el nombre de archivo de cada nivel.
+
 ## Métricas
 
 `reports/metrics/<command>.json` agrega contadores, gauges y timings de la

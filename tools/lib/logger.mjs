@@ -4,15 +4,21 @@ import { join } from 'node:path';
 
 /**
  * Structured logger. Every run gets a runId and emits JSONL records so the
- * pipeline can be traced end to end. Human lines go to stderr.
+ * pipeline can be traced end to end. When the run was spawned by another one,
+ * DOTNET_SKILLS_PARENT_RUN_ID links every record back to the parent trace.
+ * Human lines go to stderr.
  */
-export function createLogger(command, { stream = process.stderr, runId = process.env.DOTNET_SKILLS_RUN_ID } = {}) {
+export function createLogger(
+  command,
+  { stream = process.stderr, runId = process.env.DOTNET_SKILLS_RUN_ID, parentRunId = process.env.DOTNET_SKILLS_PARENT_RUN_ID } = {},
+) {
   const id = runId || `${new Date().toISOString().replace(/[-:.]/g, '').slice(0, 15)}-${randomUUID().slice(0, 8)}`;
+  const parent = parentRunId || null;
   const startedAt = Date.now();
   const records = [];
 
   const emit = (level, event, data = {}) => {
-    const record = { ts: new Date().toISOString(), runId: id, command, level, event, ...data };
+    const record = { ts: new Date().toISOString(), runId: id, ...(parent ? { parentRunId: parent } : {}), command, level, event, ...data };
     records.push(record);
     if (stream && level !== 'debug') {
       const extra = data.msg ? ` - ${data.msg}` : '';
@@ -34,6 +40,7 @@ export function createLogger(command, { stream = process.stderr, runId = process
       return {
         command,
         runId: id,
+        ...(parent ? { parentRunId: parent } : {}),
         startedAt: new Date(startedAt).toISOString(),
         durationMs: Date.now() - startedAt,
         ...extra,
