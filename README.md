@@ -1,5 +1,9 @@
 # dotnet-Super-Skills
 
+[![validate](https://github.com/enerBydev/dotnet-Super-Skills/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/enerBydev/dotnet-Super-Skills/actions/workflows/validate.yml)
+[![License: MIT](https://img.shields.io/github/license/enerBydev/dotnet-Super-Skills)](https://github.com/enerBydev/dotnet-Super-Skills/blob/main/LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/enerBydev/dotnet-Super-Skills)](https://github.com/enerBydev/dotnet-Super-Skills/releases/latest)
+
 Skills de conocimiento .NET universales y auto-actualizables para agentes de IA
 (OpenCode, Claude Code, Codex, Cursor…) con un pipeline de verificación
 ejecutable: monitorear, medir, trazar, observar y testear.
