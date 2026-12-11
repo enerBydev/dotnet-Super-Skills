@@ -56,7 +56,25 @@ jobs:
           upload-artifact: false
           upload-release-assets: false
 
+      # Builds dist/dotnet-super-skills-offline-<version>.tar.gz + SHA256SUMS and,
+      # only when a signing key is configured, SHA256SUMS.asc (never faked).
+      - name: Package offline distribution
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          sign=""
+          if [ -n "${GPG_PRIVATE_KEY}" ]; then
+            printf '%s' "${GPG_PRIVATE_KEY}" | gpg --batch --import
+            sign="--sign"
+          else
+            echo "no GPG_PRIVATE_KEY secret: the offline package will be unsigned"
+          fi
+          node tools/package.mjs ${sign}
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.tgz dist/*.cdx.json --generate-notes
+        run: |
+          assets=(dist/*.tgz dist/*.cdx.json dist/*.tar.gz dist/SHA256SUMS)
+          if [ -f dist/SHA256SUMS.asc ]; then assets+=(dist/SHA256SUMS.asc); fi
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" --generate-notes

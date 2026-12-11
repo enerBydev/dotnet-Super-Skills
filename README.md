@@ -90,6 +90,7 @@ adapters/      generado por harness
 - [Observabilidad](docs/public/OBSERVABILITY.md)
 - [Contribuir](docs/public/CONTRIBUTING.md)
 - [Decisiones](docs/public/DECISIONS.md)
+- [Instalación offline](docs/public/OFFLINE-INSTALL.md)
 - [Manifiesto de archivos](docs/public/FILE-MANIFEST.md)
 
 ## Procedencia y licencia

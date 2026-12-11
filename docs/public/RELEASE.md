@@ -43,8 +43,12 @@ El push del tag dispara `.github/workflows/release.yml`:
 - **Package**: genera adaptadores y empaqueta
   `dist/dotnet-super-skills-vX.Y.Z.tgz` con `skills`, `shared`, `adapters`,
   `install.sh`, `README.md`, `LICENSE` y `NOTICE`.
+- **Offline package**: `node tools/package.mjs` construye
+  `dist/dotnet-super-skills-offline-<version>.tar.gz` + `SHA256SUMS` (y
+  `SHA256SUMS.asc` si el repo tiene el secret `GPG_PRIVATE_KEY`; si no, SKIP con
+  motivo). Ver [OFFLINE-INSTALL](OFFLINE-INSTALL.md).
 - **Publish**: crea el GitHub release con notas generadas
-  (`gh release create vX.Y.Z dist/*.tgz --generate-notes`).
+  (`gh release create vX.Y.Z dist/*.tgz dist/*.cdx.json dist/*.tar.gz dist/SHA256SUMS [dist/SHA256SUMS.asc] --generate-notes`).
 
 ### 3. Post-release
 

@@ -106,6 +106,28 @@ test('workflows: release generates a CycloneDX SBOM and attaches it to the GitHu
   assert.match(publish.run, /dist\/\*\.cdx\.json/, 'gh release create must attach the SBOM');
 });
 
+test('workflows: release builds the offline package after the SBOM and attaches tarball, checksums and signature', () => {
+  const doc = loadWorkflow('release.yml');
+  const steps = doc.jobs.release.steps;
+  const index = (predicate) => steps.findIndex(predicate);
+  const sbomAt = index((step) => step.uses?.startsWith('anchore/sbom-action@'));
+  const offlineAt = index((step) => step.name === 'Package offline distribution');
+  const publishAt = index((step) => step.name === 'Publish release');
+  assert.ok(sbomAt !== -1 && offlineAt !== -1 && publishAt !== -1, 'SBOM, offline package and publish steps must exist');
+  assert.ok(sbomAt < offlineAt && offlineAt < publishAt, 'order must be SBOM -> offline package -> publish');
+
+  const offline = steps[offlineAt];
+  assert.match(offline.run, /node tools\/package\.mjs/, 'offline packaging uses tools/package.mjs');
+  assert.match(offline.run, /--sign/, 'signing is opt-in via --sign');
+  assert.match(offline.run, /gpg --batch --import/, 'a configured key is imported');
+  assert.match(String(offline.env?.GPG_PRIVATE_KEY ?? ''), /secrets\.GPG_PRIVATE_KEY/, 'the key comes from a secret, never the repo');
+
+  const publish = steps[publishAt];
+  assert.match(publish.run, /dist\/\*\.tar\.gz/, 'gh release create must attach the offline tarball');
+  assert.match(publish.run, /dist\/SHA256SUMS/, 'gh release create must attach the checksums');
+  assert.match(publish.run, /SHA256SUMS\.asc/, 'gh release create must attach the signature when present');
+});
+
 test('dependabot: github-actions ecosystem is updated weekly', () => {
   const doc = parseYaml(readFileSync(join(REPO_ROOT, '.github/dependabot.yml'), 'utf8'));
   assert.equal(doc.version, 2);
