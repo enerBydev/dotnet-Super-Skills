@@ -48,12 +48,27 @@ cd dotnet-Super-Skills
 ./install.sh --harness claude --global
 ```
 
+O desde npm, sin clonar:
+
+```bash
+npx dotnet-super-skills install --harness all --project .
+npx dotnet-super-skills list --project .
+npx dotnet-super-skills uninstall --harness all --project .
+```
+
+En Claude Code, como plugin desde el marketplace del repo:
+
+```
+/plugin install dotnet-super-skills --marketplace enerBydev/dotnet-Super-Skills
+```
+
 Harnesses soportados: `opencode`, `claude`, `codex`, `cursor` (o `all`).
+`install.sh` necesita bash (en Windows: WSL o Git Bash).
 
 ## Comandos del pipeline
 
 ```bash
-npm test                              # suite completa (22 tests)
+npm test                              # suite completa
 node tools/cli.mjs pipeline           # build + validate + eval + adapters + audit + report
 node tools/cli.mjs validate           # schema, presupuestos, frescura, links
 node tools/cli.mjs validate --today 2026-12-31  # frescura contra una fecha fija

@@ -7,7 +7,7 @@
     "node": ">=20"
   },
   "bin": {
-    "dotnet-super-skills": "bin/dotnet-super-skills.mjs"
+    "dotnet-super-skills": "scripts/dotnet-super-skills.mjs"
   },
   "files": [
     "skills",
@@ -16,7 +16,7 @@
     "mcp",
     "adapters",
     "install.sh",
-    "bin",
+    "scripts",
     "LICENSE",
     "NOTICE",
     "README.md"

@@ -6,9 +6,11 @@ publica el mantenedor: este documento describe el proceso, no lo ejecuta.
 ## npm
 
 El paquete `dotnet-super-skills` incluye `skills/`, `shared/`, `tools/`, `mcp/`,
-`adapters/` (generados por `prepack`), `install.sh`, `bin/`, `LICENSE`, `NOTICE`
-y `README.md`. El launcher `bin/dotnet-super-skills.mjs` expone
-`install|upgrade|uninstall|list` y delega la instalación en `install.sh`.
+`adapters/` (generados por `prepack`), `install.sh`, `scripts/`, `LICENSE`,
+`NOTICE` y `README.md`. El launcher `scripts/dotnet-super-skills.mjs` expone
+`install|upgrade|uninstall|list` y delega la instalación en `install.sh`. Vive
+en `scripts/` y no en `bin/` porque claude.ai rechaza un plugin con archivos en
+`bin/`; npm `bin` puede apuntar a cualquier ruta.
 
 Publicar **solo lo puede hacer el dueño** con su token de npm; nadie más
 necesita credenciales:
@@ -49,10 +51,17 @@ claude plugin install dotnet-super-skills@dotnet-super-skills
 El dueño, antes de anunciarlo, valida y prueba en local:
 
 ```bash
-claude plugin validate . --strict
+claude plugin validate . --strict   # pasa; solo avisa de que falta un icono
 claude plugin marketplace add ./
 claude plugin install dotnet-super-skills@dotnet-super-skills
 ```
+
+`claude plugin validate . --strict` sale 0. El único aviso es que no hay
+icono del directorio (`ICON_MISSING`): no cambia el veredicto y se resuelve
+añadiendo un PNG cuadrado en `.claude-plugin/icon.png` (512 a 2048 px, menos
+de 2 MB) o `icon` en `plugin.json`. Si en el futuro algún aviso lo hiciera
+fallar, usa `claude plugin validate .` sin `--strict`, que también sale 0, y
+revisa el aviso a mano.
 
 Aparecer en el directorio de Anthropic (`claude.ai/directory`) **solo lo puede
 hacer el dueño**: requiere un plan de pago de claude.ai y se envía desde
