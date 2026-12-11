@@ -9,6 +9,10 @@ function readJson(rel) {
   return JSON.parse(readFileSync(join(REPO_ROOT, rel), 'utf8'));
 }
 
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 // Generated or host-specific trees that must never leak into a sandbox.
 const EXCLUDED = new Set(['.git', '.cache', 'reports', 'adapters', 'node_modules']);
 
@@ -126,15 +130,25 @@ test('launcher: list reports every harness target', () => {
   for (const harness of ['opencode', 'claude', 'codex', 'cursor']) assert.match(result.stdout, new RegExp(`^${harness}`, 'm'));
 });
 
+/**
+ * Environment with HOME and XDG_CONFIG_HOME pointed at a temp sandbox: a test
+ * must never be able to read or delete the developer's real global installs.
+ */
+function sandboxEnv(prefix = 'package-home-') {
+  const home = tempDir(prefix);
+  return { ...process.env, HOME: home, XDG_CONFIG_HOME: join(home, '.config'), USERPROFILE: home };
+}
+
 test('launcher: --global says codex/cursor have no global target instead of ignoring it', () => {
-  const list = spawnSync(process.execPath, [LAUNCHER, 'list', '--global', '--project', REPO_ROOT], { encoding: 'utf8' });
+  const env = sandboxEnv();
+  const list = spawnSync(process.execPath, [LAUNCHER, 'list', '--global', '--project', REPO_ROOT], { encoding: 'utf8', env });
   assert.equal(list.status, 0, list.stderr);
-  assert.match(list.stdout, /opencode\s+.*opencode\/skills/);
-  assert.match(list.stdout, /claude\s+.*\.claude\/skills/);
+  assert.match(list.stdout, new RegExp(`opencode\\s+.*${escapeRegExp(join(env.XDG_CONFIG_HOME, 'opencode', 'skills'))}`));
+  assert.match(list.stdout, new RegExp(`claude\\s+.*${escapeRegExp(join(env.HOME, '.claude', 'skills'))}`));
   assert.match(list.stdout, /codex\s+no global target/);
   assert.match(list.stdout, /cursor\s+no global target/);
 
-  const uninstall = spawnSync(process.execPath, [LAUNCHER, 'uninstall', '--global', '--project', REPO_ROOT], { encoding: 'utf8' });
+  const uninstall = spawnSync(process.execPath, [LAUNCHER, 'uninstall', '--global', '--project', REPO_ROOT], { encoding: 'utf8', env });
   assert.equal(uninstall.status, 0, uninstall.stderr);
   assert.match(uninstall.stdout, /codex\s+no global target exists/);
   assert.match(uninstall.stdout, /cursor\s+no global target exists/);
@@ -181,4 +195,28 @@ test('launcher: uninstall keeps a user skill that shares a name with a packaged 
   assert.equal(readFileSync(join(userSkill, 'SKILL.md'), 'utf8'), '# my own dotnet skill\n');
   assert.ok(!existsSync(join(skills, 'dotnet-core')), 'the packaged skills are removed');
   assert.ok(!existsSync(join(skills, '.dotnet-super-skills.json')), 'the ownership marker is removed');
+});
+
+test('launcher: uninstall refuses marker entries that escape the target directory', () => {
+  const sandbox = sandboxRepo();
+  const launcher = join(sandbox, 'scripts', 'dotnet-super-skills.mjs');
+  const target = join(sandbox, 'target');
+  const skills = join(target, '.opencode', 'skills');
+  const victim = join(target, 'victim');
+  mkdirSync(skills, { recursive: true });
+  mkdirSync(victim, { recursive: true });
+  writeFileSync(join(victim, 'keep.txt'), 'must survive\n');
+  // A marker forged or corrupted by hand: both entries point outside skills/.
+  writeFileSync(
+    join(skills, '.dotnet-super-skills.json'),
+    `${JSON.stringify({ package: 'dotnet-super-skills', version: 1, entries: ['../../victim', victim] }, null, 2)}\n`,
+  );
+
+  const uninstall = spawnSync(process.execPath, [launcher, 'uninstall', '--harness', 'opencode', '--project', target], { encoding: 'utf8' });
+  assert.equal(uninstall.status, 0, uninstall.stderr);
+  assert.match(uninstall.stderr, /ignoring unsafe entry.*\.\.\/\.\.\/victim/);
+  assert.match(uninstall.stderr, /ignoring unsafe entry.*victim/);
+  assert.ok(existsSync(join(victim, 'keep.txt')), 'the escaped directory is never deleted');
+  assert.equal(readFileSync(join(victim, 'keep.txt'), 'utf8'), 'must survive\n');
+  assert.ok(!existsSync(join(skills, '.dotnet-super-skills.json')), 'the marker is dropped after the uninstall');
 });

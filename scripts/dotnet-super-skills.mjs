@@ -11,7 +11,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -199,13 +199,38 @@ function countSkillFiles(dir) {
   return count;
 }
 
+/**
+ * Resolve a marker entry against its target root. The marker is data on disk
+ * and can be edited: an absolute path or any `..` escape would let uninstall
+ * delete files outside the target, so those entries are rejected.
+ */
+function containedEntry(dir, entry) {
+  if (typeof entry !== 'string' || entry === '' || isAbsolute(entry)) return null;
+  const root = resolve(dir);
+  const path = resolve(root, entry);
+  const rel = relative(root, path);
+  if (rel === '' || rel.startsWith('..') || isAbsolute(rel)) return null;
+  return path;
+}
+
+/** Valid marker entries, plus the invalid ones for the caller to report. */
+function ownedEntries(dir) {
+  const valid = [];
+  const invalid = [];
+  for (const entry of readOwned(dir)) {
+    if (containedEntry(dir, entry)) valid.push(entry);
+    else invalid.push(entry);
+  }
+  return { valid, invalid };
+}
+
 function summarize(kind, dir) {
   if (!existsSync(dir)) return 'not installed';
   if (kind === 'dedicated') return `${countSkillFiles(dir)} skills`;
-  const owned = new Set(readOwned(dir));
+  const { valid: owned } = ownedEntries(dir);
   const skills = candidates(kind);
   const present = skills.filter((entry) => existsSync(join(dir, entry))).length;
-  const mine = skills.filter((entry) => owned.has(entry)).length;
+  const mine = skills.filter((entry) => owned.includes(entry)).length;
   return `${present}/${skills.length} skills (${mine} owned)`;
 }
 
@@ -225,12 +250,15 @@ function list(options) {
 }
 
 function removeShared(dir, kind) {
-  const owned = readOwned(dir);
-  if (owned.length === 0) return 0;
+  const { valid, invalid } = ownedEntries(dir);
+  for (const entry of invalid) {
+    process.stderr.write(`warn: ignoring unsafe entry in ${join(dir, MARKER)}: ${JSON.stringify(entry)}\n`);
+  }
+  if (valid.length === 0 && invalid.length === 0) return 0;
   let removed = 0;
-  for (const entry of owned) {
-    const path = join(dir, entry);
-    if (!existsSync(path)) continue;
+  for (const entry of valid) {
+    const path = containedEntry(dir, entry);
+    if (!path || !existsSync(path)) continue;
     rmSync(path, { recursive: true, force: true });
     removed++;
   }
