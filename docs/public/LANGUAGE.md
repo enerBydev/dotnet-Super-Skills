@@ -13,7 +13,7 @@ reglas distintas según quién lo lee: un agente o una persona.
 - **Español, espejo de los puntos de entrada.** Cada `skills/<name>/SKILL.es.md`
   es la traducción del `SKILL.md` de su skill, para lectura humana en OpenCode
   (Rune) o en GitHub. No es contenido canónico y ningún harness la carga.
-- **Las referencias no se traducen.** Duplicar 43 documentos técnicos
+- **Las referencias no se traducen.** Duplicar 58 documentos técnicos
   multiplicaría el coste de mantenimiento y el riesgo de divergencia sin mejorar
   el routing: el inglés sigue siendo la fuente de precisión.
 - **La documentación de proyecto** (`docs/public/`, `shared/glossary.md`) sigue

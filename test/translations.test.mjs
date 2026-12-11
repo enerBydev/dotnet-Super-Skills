@@ -26,6 +26,7 @@ test('translations: mirrors declare translation_of + language and mention their 
     const { data, body } = splitFrontmatter(readFileSync(file, 'utf8'));
     assert.equal(data.translation_of, 'SKILL.md', `${name}: translation_of`);
     assert.equal(data.language, 'es', `${name}: language`);
+    assert.match(String(data.source_verified), /^\d{4}-\d{2}-\d{2}$/, `${name}: source_verified`);
     assert.ok(body.includes(name), `${name}: body must mention the skill name`);
     assert.match(body, /los agentes cargan `SKILL\.md`/, `${name}: missing the one-line mirror note`);
   }

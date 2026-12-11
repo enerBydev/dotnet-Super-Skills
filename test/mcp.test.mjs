@@ -188,3 +188,11 @@ test('mcp: repo index build writes a stable artifact under .cache', () => {
   const top = search('EF Core migrations', { index, limit: 1 })[0];
   assert.match(top.path, /^skills\//);
 });
+
+test('mcp: Spanish mirrors are not indexed', () => {
+  const root = sandbox();
+  write(root, 'skills/dotnet-efcore/SKILL.es.md', '# Espejo\n\n## Seccion\n\ncontenido espanol unico\n');
+  const index = buildIndex({ root });
+  assert.ok(index.sections.every((section) => !section.path.endsWith('.es.md')));
+  assert.ok(!JSON.stringify(index.sections).includes('contenido espanol unico'));
+});

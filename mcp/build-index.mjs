@@ -85,7 +85,7 @@ export function buildIndex({ root, out } = {}) {
   if (!root) throw new Error('buildIndex requires root');
   const files = [];
   for (const dir of [join(root, '.cache', 'normalized'), join(root, 'skills')]) {
-    for (const abs of walkFiles(dir, { filter: (name) => name.endsWith('.md') })) files.push(abs);
+    for (const abs of walkFiles(dir, { filter: (name) => name.endsWith('.md') && !name.endsWith('.es.md') })) files.push(abs);
   }
   const docs = files
     .map((abs) => ({ abs, path: relative(root, abs).split(sep).join('/') }))
