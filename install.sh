@@ -159,17 +159,21 @@ install_file() {
   dst="$BASE_DIR/$rel"
   if [[ -e "$dst" ]]; then
     kind="$(manifest_kind "$rel")"
-    if [[ "$kind" == "ours" && "$FORCE" -ne 1 ]]; then
+    if [[ "$kind" == "user" ]]; then
+      # Pre-existing user file: never overwritten silently. A backup is made
+      # fresh on every --force run (the old one is never reused), and it stays
+      # user-owned forever: uninstall will keep it.
+      if [[ "$FORCE" -ne 1 ]]; then
+        echo "skip (user file, use --force): $dst"
+        SKIPPED=$((SKIPPED + 1))
+        return 0
+      fi
+      backup "$dst"
+    elif [[ -e "$dst" && "$FORCE" -ne 1 ]]; then
       echo "skip (exists, use --force): $dst"
       SKIPPED=$((SKIPPED + 1))
       return 0
-    elif [[ "$kind" == "ours" || "$kind" == "user" ]]; then
-      : # ours: refreshed with --force; user: never claimed or re-backed up
-    elif [[ "$FORCE" -ne 1 ]]; then
-      echo "skip (exists, use --force): $dst"
-      SKIPPED=$((SKIPPED + 1))
-      return 0
-    else
+    elif [[ "$kind" != "ours" ]]; then
       backup "$dst"
       track_user "$rel"
     fi
@@ -228,16 +232,28 @@ prune() {
 # Entries are validated first: relative, no `..`, resolving inside BASE_DIR
 # (realpath), and inside an allowed prefix. A tampered manifest cannot make
 # uninstall delete anything outside the managed locations.
+# Never writes: it only removes the owner/pending scratch files of earlier runs
+# and prunes the root when it ends empty.
 remove_manifest() {
   local root="$1" manifest="$1/$MANIFEST_NAME" real_base entries entry file candidate real_file kept prefix ok
   if [[ ! -d "$root" || ! -f "$manifest" ]]; then
     REPORTED+=("not installed (no manifest): $root")
+    if [[ -d "$root" ]]; then
+      rm -f "$root"/.dss-owners.* "$root"/.dss-pending.*
+      rmdir "$root" 2>/dev/null || true
+    fi
     return 0
   fi
   real_base="$(realpath -m -- "$BASE_DIR")"
   entries="$(node - "$manifest" <<'NODE'
 const { readFileSync } = require('node:fs');
 const data = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+// Only the manifest format this version wrote is trusted: an old or foreign
+// format is reported and nothing is deleted.
+if (data.tool !== 'dotnet-super-skills' || data.version !== 2) {
+  console.log(`unsupported\t${data.tool ?? '?'} v${data.version ?? '?'}`);
+  process.exit(0);
+}
 const clean = (path) => typeof path === 'string' && path.length > 0 && !/[\n\r\t]/.test(path);
 for (const [kind, list] of [['ours', data.files], ['user', data.userFiles]]) {
   for (const path of Array.isArray(list) ? list : []) {
@@ -246,8 +262,14 @@ for (const [kind, list] of [['ours', data.files], ['user', data.userFiles]]) {
 }
 NODE
 )"
+  local unsupported=0
   while IFS=$'\t' read -r entry file; do
     [[ -n "$file" ]] || continue
+    if [[ "$entry" == "unsupported" ]]; then
+      REPORTED+=("unsupported manifest format $file, nothing removed: $manifest")
+      unsupported=1
+      continue
+    fi
     if [[ "$entry" == "bad" ]]; then
       REPORTED+=("ignored invalid manifest entry: $file")
       continue
@@ -264,7 +286,12 @@ NODE
     fi
     if [[ -n "$ALLOWED" ]]; then
       ok=0
-      for prefix in $ALLOWED; do [[ "$file" == "$prefix"* ]] && ok=1; done
+      for prefix in $ALLOWED; do
+        # Segment boundary: a directory prefix must be followed by more path,
+        # a file prefix must match exactly (GEMINI.md.orig is not GEMINI.md).
+        if [[ "$prefix" == */ ]]; then [[ "$file" == "$prefix"* ]] && ok=1
+        else [[ "$file" == "$prefix" ]] && ok=1; fi
+      done
       if [[ "$ok" -ne 1 ]]; then
         REPORTED+=("ignored out-of-scope manifest entry: $file")
         continue
@@ -284,15 +311,23 @@ NODE
       prune "$file"
     fi
   done <<<"$entries"
-  rm -f "$manifest" "$root"/.dss-pending.* "$root"/.dss-owners.* "$MANIFEST_OWNERS"
+  rm -f "$root"/.dss-pending.* "$root"/.dss-owners.* "$MANIFEST_OWNERS"
+  if [[ "$unsupported" -eq 1 ]]; then
+    # Old/foreign format: keep the manifest for a human to inspect.
+    echo "left in place: $root"
+    return 0
+  fi
+  rm -f "$manifest"
   echo "uninstalled: $root"
   kept="$(find "$root" -type f 2>/dev/null | wc -l | tr -d ' ')"
   if [[ "$kept" -gt 0 ]]; then REPORTED+=("kept $kept file(s) not installed by this tool in $root"); fi
-  if [[ "$root" != "$BASE_DIR" ]]; then rmdir "$root" 2>/dev/null || true; fi
-  # Prune empty parents of the root (e.g. .github/ after its managed files).
+  # The managed root itself is pruned when empty (never the project/home dir).
+  if [[ "$root" != "$PROJECT_DIR" && "$root" != "$HOME" ]]; then rmdir "$root" 2>/dev/null || true; fi
+  # Prune empty parents of the root (e.g. .github/ after its managed files),
+  # never the project or home directory themselves.
   local dir
   dir="$(dirname "$root")"
-  while [[ "$dir" != "$BASE_DIR" && "$dir" != "/" && "$dir" != "." ]]; do
+  while [[ "$dir" != "$BASE_DIR" && "$dir" != "$PROJECT_DIR" && "$dir" != "$HOME" && "$dir" != "/" && "$dir" != "." ]]; do
     rmdir "$dir" 2>/dev/null || break
     dir="$(dirname "$dir")"
   done
@@ -360,10 +395,18 @@ root_for() {
     gemini|aider) ;;
     *) BASE_DIR="$TARGET_ROOT" ;;
   esac
-  mkdir -p "$TARGET_ROOT"
-  prepare_ownership "$TARGET_ROOT"
   PENDING="$TARGET_ROOT/.dss-pending.$$"
   PENDING_USER="$TARGET_ROOT/.dss-pending-user.$$"
+  if [[ "$COMMAND" == "uninstall" ]]; then
+    # Uninstall must not create anything: no root, no owner index. It still
+    # loads the existing manifest so remove_manifest can validate its base.
+    MANIFEST_ROOT=""
+    OWNERS=""
+    MANIFEST_OWNERS="$TARGET_ROOT/.dss-owners.$$"
+  else
+    mkdir -p "$TARGET_ROOT"
+    prepare_ownership "$TARGET_ROOT"
+  fi
 }
 
 # --- per-harness install ---------------------------------------------------

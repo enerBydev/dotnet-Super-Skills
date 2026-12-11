@@ -250,6 +250,89 @@ test('install.sh: --global is refused (or skipped) for project-only harnesses', 
   assert.ok(existsSync(join(env.HOME, '.config/opencode/skills/dotnet/SKILL.md')));
 });
 
+test('install.sh: a user-owned file is never overwritten silently', { skip }, () => {
+  const sandbox = sandboxRepo();
+  const script = join(sandbox, 'install.sh');
+  const target = tempDir('install-usercfile-');
+  const env = { HOME: tempDir('install-home-') };
+  const file = join(target, 'GEMINI.md');
+  writeFileSync(file, 'original\n');
+
+  // First forced install backs it up and records it as user-owned.
+  const forced = runInstall(script, ['--harness', 'gemini', '--project', target, '--force'], sandbox, env);
+  assert.equal(forced.status, 0, forced.stderr);
+  assert.match(forced.stdout, /backed up: .*GEMINI\.md/);
+  assert.equal(readFileSync(`${file}.backup`, 'utf8'), 'original\n');
+
+  // The user edits it; a plain install must not touch it.
+  writeFileSync(file, 'edited by user\n');
+  const plain = runInstall(script, ['--harness', 'gemini', '--project', target], sandbox, env);
+  assert.equal(plain.status, 0, plain.stderr);
+  assert.match(plain.stdout, /skip \(user file, use --force\)/);
+  assert.equal(readFileSync(file, 'utf8'), 'edited by user\n', 'a user file must survive a plain install');
+
+  // Upgrade makes a NEW backup; the old one is never reused.
+  const upgrade = runInstall(script, ['upgrade', '--harness', 'gemini', '--project', target], sandbox, env);
+  assert.equal(upgrade.status, 0, upgrade.stderr);
+  assert.match(upgrade.stdout, /GEMINI\.md -> .*GEMINI\.md\.backup\.1/);
+  assert.equal(readFileSync(`${file}.backup`, 'utf8'), 'original\n');
+  assert.equal(readFileSync(`${file}.backup.1`, 'utf8'), 'edited by user\n');
+
+  // Uninstall keeps it.
+  const uninstall = runInstall(script, ['uninstall', '--harness', 'gemini', '--project', target], sandbox, env);
+  assert.equal(uninstall.status, 0, uninstall.stderr);
+  assert.ok(existsSync(file), 'uninstall must keep a user file');
+});
+
+test('install.sh: uninstall writes nothing', { skip }, () => {
+  const sandbox = sandboxRepo();
+  const script = join(sandbox, 'install.sh');
+  const target = tempDir('install-nowrite-');
+  const home = tempDir('install-home-');
+
+  const project = runInstall(script, ['uninstall', '--harness', 'all', '--project', target], sandbox, { HOME: home });
+  assert.equal(project.status, 0, project.stderr);
+  assert.deepEqual(readdirSync(target), [], 'a no-op uninstall must not create directories or files');
+
+  const global = runInstall(script, ['uninstall', '--harness', 'all', '--global'], sandbox, { HOME: home });
+  assert.equal(global.status, 0, global.stderr);
+  assert.deepEqual(readdirSync(home), [], 'a no-op global uninstall must not create anything in HOME');
+
+  // A stale scratch file from a crashed run is cleaned and its root pruned.
+  mkdirSync(join(target, '.opencode'), { recursive: true });
+  writeFileSync(join(target, '.opencode/.dss-owners.999'), '');
+  const stale = runInstall(script, ['uninstall', '--harness', 'opencode', '--project', target], sandbox, { HOME: home });
+  assert.equal(stale.status, 0, stale.stderr);
+  assert.ok(!existsSync(join(target, '.opencode')), 'an empty managed root is pruned');
+});
+
+test('install.sh: manifest entries are matched on segment boundaries and by version', { skip }, () => {
+  const sandbox = sandboxRepo();
+  const script = join(sandbox, 'install.sh');
+  const target = tempDir('install-segments-');
+  const home = tempDir('install-home-');
+  // GEMINI.md.orig shares the `GEMINI.md` prefix but is not a managed path.
+  writeFileSync(join(target, 'GEMINI.md.orig'), 'mine\n');
+  mkdirSync(join(target, '.gemini'), { recursive: true });
+  writeFileSync(
+    join(target, '.gemini/.dotnet-super-skills.json'),
+    JSON.stringify({ tool: 'dotnet-super-skills', version: 2, base: '..', files: ['GEMINI.md.orig'], userFiles: [] }, null, 2),
+  );
+  const run = runInstall(script, ['uninstall', '--harness', 'gemini', '--project', target], sandbox, { HOME: home });
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /ignored out-of-scope manifest entry: GEMINI\.md\.orig/);
+  assert.ok(existsSync(join(target, 'GEMINI.md.orig')), 'a prefix lookalike must not be deleted');
+
+  // An old manifest format is reported and left in place.
+  mkdirSync(join(target, '.roo'), { recursive: true });
+  const oldManifest = join(target, '.roo/.dotnet-super-skills.json');
+  writeFileSync(oldManifest, JSON.stringify({ tool: 'dotnet-super-skills', version: 1, files: ['rules/x.md'] }, null, 2));
+  const old = runInstall(script, ['uninstall', '--harness', 'roo', '--project', target], sandbox, { HOME: home });
+  assert.equal(old.status, 0, old.stderr);
+  assert.match(old.stdout, /unsupported manifest format/);
+  assert.ok(existsSync(oldManifest), 'an unsupported manifest is kept for inspection');
+});
+
 test('install.sh: --harness all manages every harness and --global uses HOME', { skip }, () => {
   const sandbox = sandboxRepo();
   const script = join(sandbox, 'install.sh');

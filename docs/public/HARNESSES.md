@@ -104,15 +104,21 @@ adapters/<harness>/
 
 A file that already exists is **never overwritten silently or deleted**:
 
-- plain `install` skips it (`skip (exists, use --force)`);
-- `upgrade`/`--force` backs it up to `<file>.backup` (or `.backup.N`) and
-  records it as user-owned;
+- plain `install` skips it (`skip (exists, use --force)`, or
+  `skip (user file, use --force)` once it is recorded as user-owned);
+- `upgrade`/`--force` backs it up to a **new** `<file>.backup` (or `.backup.N`,
+  never reusing an older backup) and records it as user-owned;
 - `uninstall` keeps it and reports `kept user file: <path> (backup: <path>)`.
+
+Uninstall never writes: it creates no directories or scratch files, removes
+the leftovers of earlier runs and prunes a managed root that ends empty.
 
 ### Safety on uninstall
 
 Manifest entries are validated before anything is deleted: no absolute path,
 no `..` segment, the resolved path must stay inside the manifest base
-(`realpath`), and inside the locations the harness manages. Invalid entries are
-reported and ignored. A marked `AGENTS.md` block is removed only when both
+(`realpath`), and inside the locations the harness manages (matched on segment
+boundaries, so `GEMINI.md.orig` is not `GEMINI.md`). Invalid entries are
+reported and ignored, and a manifest with an unsupported `tool`/`version` is
+left in place untouched. A marked `AGENTS.md` block is removed only when both
 markers are present: a begin marker without its end leaves the file untouched.

@@ -56,8 +56,9 @@ Harnesses soportados: `opencode`, `claude`, `codex`, `cursor`, `cline`,
 
 Cada directorio instalado guarda un manifiesto
 (`.dotnet-super-skills.json`): `uninstall` borra solo los archivos que creó la
-herramienta. Un archivo que ya existía nunca se borra: se salta, o con
-`upgrade`/`--force` se respalda (`<archivo>.backup`) y se conserva. Detalle por
+herramienta y no escribe nada. Un archivo que ya existía nunca se sobrescribe en
+silencio: se salta, o con `upgrade`/`--force` se respalda en un backup nuevo
+(`<archivo>.backup.N`, sin reutilizar el anterior) y se conserva. Detalle por
 harness y rutas globales: [HARNESSES.md](docs/public/HARNESSES.md).
 
 ## Comandos del pipeline
