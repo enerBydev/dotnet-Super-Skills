@@ -46,9 +46,17 @@ git clone https://github.com/enerBydev/dotnet-Super-Skills.git
 cd dotnet-Super-Skills
 ./install.sh --harness all            # en el proyecto actual
 ./install.sh --harness claude --global
+./install.sh upgrade --harness all    # reinstala con --force
+./install.sh uninstall --harness all  # borra solo lo que instaló esta herramienta
 ```
 
-Harnesses soportados: `opencode`, `claude`, `codex`, `cursor` (o `all`).
+Harnesses soportados: `opencode`, `claude`, `codex`, `cursor`, `cline`,
+`roo`, `continue`, `windsurf`, `copilot`, `gemini`, `aider`, `jetbrains`
+(o `all`). Rutas y formatos por harness: [HARNESSES.md](docs/public/HARNESSES.md).
+
+Cada directorio instalado guarda un manifiesto
+(`.dotnet-super-skills.json`): `uninstall` borra solo los archivos que lista y
+conserva (avisando) los archivos del usuario.
 
 ## Comandos del pipeline
 
@@ -61,7 +69,7 @@ node tools/cli.mjs validate --online  # además comprueba los links remotos (war
 node tools/cli.mjs validate --online-strict  # links remotos caídos = error
 node tools/cli.mjs eval               # routing proxy + golden QA
 node tools/cli.mjs trace --verify     # procedencia de cada referencia
-node tools/cli.mjs adapters           # genera adapters/ para los 4 harnesses
+node tools/cli.mjs adapters           # genera adapters/ para los 12 harnesses
 node tools/cli.mjs ingest --source aspnetcore-docs --max-files 50
 node tools/cli.mjs report             # reports/health.md
 ```

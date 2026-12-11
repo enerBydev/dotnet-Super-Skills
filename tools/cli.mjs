@@ -42,7 +42,7 @@ Usage: node tools/cli.mjs <command> [options]
 Commands:
   ingest      Download/refresh documentation sources (--source id, --offline, --max-files N, --config path)
   build       Normalize raw docs into .cache/normalized and .cache/index.json
-  adapters    Generate harness adapters (opencode, claude, codex, cursor) under adapters/
+  adapters    Generate harness adapters (12 harnesses, see docs/public/HARNESSES.md) under adapters/
   validate    Schema, budgets, provenance and link checks for sources and skills
   eval        Routing proxy + golden QA coverage evals
   agent-eval  Real agent evals through a harness CLI (--harness h, --case id, --max-cases N, --timeout ms, --json; needs credentials, costs money)

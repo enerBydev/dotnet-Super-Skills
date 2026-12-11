@@ -35,11 +35,12 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `SUPPORT.md` | dónde pedir ayuda y qué está soportado | reduce ruido en issues | revisión manual |
 | `CODE_OF_CONDUCT.md` | normas de convivencia (Contributor Covenant 2.1) | comunidad sana y exigible | revisión manual |
 | `CITATION.cff` | metadatos de citación académica | atribución correcta del proyecto | revisión manual |
-| `install.sh` | instala adaptadores en OpenCode/Claude/Codex/Cursor | distribución multi-harness | `bash -n install.sh` + smoke en /tmp |
+| `install.sh` | instala, actualiza y desinstala adaptadores en 12 harnesses (instala solo lo que rastrea un manifiesto) | distribución multi-harness reversible | `bash -n install.sh` + `test/install.test.mjs` |
 | `mcp/build-index.mjs` | indexa skills y docs normalizados en secciones H2 con estadísticas BM25 | base del servidor MCP sin dependencias | `test/mcp.test.mjs` |
 | `mcp/search.mjs` | carga el índice y expone `search(query, {limit})` con ranking BM25 y snippets | búsqueda local reutilizable por el servidor | `test/mcp.test.mjs` |
 | `mcp/server.mjs` | servidor MCP JSON-RPC por stdio con la tool `search_dotnet_docs` | expone el conocimiento .NET a agentes MCP | `test/mcp.test.mjs` |
 | `package.json` | scripts y metadatos sin dependencias | orquesta el pipeline | `npm test` |
+| `docs/public/HARNESSES.md` | matriz harness → ruta de proyecto/global, formato, fuente oficial y ejemplos de instalación | documenta cada adaptador sin inventar rutas | revisión manual |
 | `docs/public/ARCHITECTURE.md` | capas, flujo de datos y contratos | explica cómo encaja todo | revisión manual |
 | `docs/public/CONTRIBUTING.md` | cómo añadir fuentes, skills, referencias y tests | mantiene el proyecto extensible | revisión manual |
 | `docs/public/DECISIONS.md` | ADRs públicos | memoria del razonamiento | revisión manual |
@@ -149,7 +150,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-workers/references/queues-and-channels.md` | colas con Channel<T>, capacidad, backpressure, idempotencia y mensajes venenosos | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-workers/references/scheduling-and-deployment.md` | PeriodicTimer, TimeProvider, plantilla Worker, Windows/systemd/contenedor, health checks y telemetría | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `test/helpers.mjs` | sandboxes, contexto de comando y captura de exit codes | evita duplicación en la suite | usado por `npm test` |
-| `test/adapters.test.mjs` | prueba generación por harness y frontmatters | demuestra portabilidad | `npm test` |
+| `test/adapters.test.mjs` | prueba los 12 árboles por harness, frontmatters nativos y puntos de entrada | demuestra portabilidad | `npm test` |
 | `test/audit.test.mjs` | prueba detección de archivos faltantes/sobrantes | demuestra el control del manifiesto | `npm test` |
 | `test/citation.test.mjs` | prueba que CITATION.cff no derive de package.json | mantiene la citación alineada con el release | `npm test` |
 | `test/compile-eval.test.mjs` | compila los snippets de las skills contra net8.0 y verifica que un snippet roto falla | demuestra que el material de las skills compila | `npm test` |
@@ -167,7 +168,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/yaml.test.mjs` | prueba el parser YAML y `sources.yaml` | demuestra el contrato del parser | `npm test` |
 | `test/xml-docs.test.mjs` | prueba el parser de XML doc comments (entidades, tags inline, code, fixture) | demuestra la ingesta de API | `npm test` |
 | `test/cli-args.test.mjs` | prueba `--key value`, `--key=value`, flags y posicionales | evita regresiones del CLI | `npm test` |
-| `test/install.test.mjs` | valida bash y una instalación real en OpenCode | demuestra la distribución | `npm test` |
+| `test/install.test.mjs` | valida bash, la instalación en OpenCode y el ciclo install → upgrade → uninstall con archivos de usuario | demuestra la distribución reversible | `npm test` |
 | `test/logger-metrics.test.mjs` | prueba traza JSONL y agregación de métricas | demuestra observabilidad | `npm test` |
 | `test/monikers.test.mjs` | prueba rangos DocFX y comparación de versiones | demuestra el filtrado por versión | `npm test` |
 | `test/report.test.mjs` | prueba la agregación en `health.md` | demuestra el dashboard | `npm test` |
