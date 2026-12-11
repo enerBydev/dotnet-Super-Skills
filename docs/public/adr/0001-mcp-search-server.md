@@ -18,10 +18,11 @@ El servidor MCP es local, de búsqueda **léxica BM25**, y habla JSON-RPC por
 **stdio**:
 
 - `mcp/build-index.mjs` recorre `skills/**/*.md` y `.cache/normalized/**/*.md`,
-  parte cada documento en secciones H2 (el preámbulo y el texto bajo H1 forman
-  la sección `(intro)`), tokeniza con stopwords y un stemmer ligero propio, y
-  escribe un índice con estadísticas BM25 (`k1 = 1.2`, `b = 0.75`) en
-  `.cache/search-index.json` (`npm run index`). La salida es determinista:
+  parte cada documento en secciones H1/H2 (el preámbulo forma la sección
+  `(intro)`; el texto bajo un H1 es la sección con ese título), tokeniza con
+  stopwords y un stemmer ligero propio, y escribe un índice con estadísticas
+  BM25 (`k1 = 1.2`, `b = 0.75`) en `.cache/search-index.json` (`npm run index`).
+  La salida es determinista:
   documentos ordenados por ruta y términos por nombre.
 - `mcp/search.mjs` carga y valida el índice (`DOTNET_SKILLS_INDEX` puede
   apuntar a otro archivo) y expone `search(query, {limit})` con ranking BM25 y
