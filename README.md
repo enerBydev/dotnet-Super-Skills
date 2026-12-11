@@ -8,7 +8,7 @@ Skills de conocimiento .NET universales y auto-actualizables para agentes de IA
 (OpenCode, Claude Code, Codex, Cursor…) con un pipeline de verificación
 ejecutable: monitorear, medir, trazar, observar y testear.
 
-> Estado: **v0.1.0 (MVP+)**. 18 skills operativas y el pipeline completo. El resto
+> Estado: **v0.2.0**. 18 skills operativas y el pipeline completo. El resto
 > del ecosistema se añade con el mismo patrón (ver roadmap).
 
 ## Qué incluye
