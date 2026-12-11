@@ -46,7 +46,17 @@ jobs:
           tar -czf "dist/dotnet-super-skills-${GITHUB_REF_NAME}.tgz" \
             skills shared adapters install.sh README.md LICENSE NOTICE
 
+      - name: Generate SBOM (CycloneDX)
+        uses: anchore/sbom-action@v0.24.4
+        with:
+          file: dist/dotnet-super-skills-${{ github.ref_name }}.tgz
+          format: cyclonedx-json
+          output-file: dist/dotnet-super-skills-${{ github.ref_name }}.cdx.json
+          artifact-name: dotnet-super-skills-sbom.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.tgz --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/*.tgz dist/*.cdx.json --generate-notes

@@ -1,14 +1,115 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseYaml } from '../tools/lib/yaml.mjs';
 import { REPO_ROOT } from './helpers.mjs';
 
+const WORKFLOWS_DIR = join(REPO_ROOT, '.github/workflows');
+
+function workflowPath(name) {
+  return join(WORKFLOWS_DIR, name);
+}
+
+function loadWorkflow(name) {
+  return parseYaml(readFileSync(workflowPath(name), 'utf8'));
+}
+
+function workflowFiles() {
+  return readdirSync(WORKFLOWS_DIR).filter((file) => file.endsWith('.yml') || file.endsWith('.yaml')).sort();
+}
+
+/** Visit every key/value pair of a parsed YAML document. */
+function walk(node, visit) {
+  if (Array.isArray(node)) {
+    for (const item of node) walk(item, visit);
+  } else if (node && typeof node === 'object') {
+    for (const [key, value] of Object.entries(node)) {
+      visit(key, value);
+      walk(value, visit);
+    }
+  }
+}
+
 test('workflows: refresh serializes runs and never cancels one in progress', () => {
-  const doc = parseYaml(readFileSync(join(REPO_ROOT, '.github/workflows/refresh.yml'), 'utf8'));
+  const doc = loadWorkflow('refresh.yml');
   assert.ok(doc.concurrency, 'refresh.yml must declare concurrency');
   assert.equal(typeof doc.concurrency.group, 'string');
   assert.ok(doc.concurrency.group.trim().length > 0, 'concurrency.group must be a non-empty stable group');
   assert.equal(doc.concurrency['cancel-in-progress'], false, 'refresh must not cancel a run that may be pushing');
+});
+
+test('workflows: no workflow listens on pull_request_target', () => {
+  for (const file of workflowFiles()) {
+    const doc = loadWorkflow(file);
+    const triggers = doc.on ?? {};
+    assert.ok(!Object.hasOwn(triggers, 'pull_request_target'), `${file} must not use pull_request_target`);
+  }
+});
+
+test('workflows: every uses action is pinned to a tag or commit SHA, never a branch', () => {
+  let checked = 0;
+  for (const file of workflowFiles()) {
+    const doc = loadWorkflow(file);
+    walk(doc, (key, value) => {
+      if (key !== 'uses' || typeof value !== 'string') return;
+      checked++;
+      const match = /^[^@\s]+@(.+)$/.exec(value);
+      assert.ok(match, `${file}: uses "${value}" must pin a ref with @`);
+      const ref = match[1];
+      const pinned = /^v\d/.test(ref) || /^[0-9a-f]{40}$/.test(ref);
+      assert.ok(pinned, `${file}: uses "${value}" is not pinned to a version tag or SHA (ref: ${ref})`);
+    });
+  }
+  assert.ok(checked > 0, 'expected at least one uses: action across the workflows');
+});
+
+test('workflows: codeql runs javascript-typescript on push/PR to main and weekly with least permissions', () => {
+  const doc = loadWorkflow('codeql.yml');
+  assert.deepEqual(doc.on.push.branches, ['main']);
+  assert.deepEqual(doc.on.pull_request.branches, ['main']);
+  assert.ok(Array.isArray(doc.on.schedule) && doc.on.schedule.length > 0, 'codeql must run on a schedule');
+  assert.equal(typeof doc.on.schedule[0].cron, 'string');
+  assert.equal(doc.permissions.contents, 'read', 'top-level permissions must be read-only');
+  const job = doc.jobs.analyze;
+  assert.equal(job.permissions['security-events'], 'write');
+  assert.equal(job.permissions.contents, 'read');
+  const init = job.steps.find((step) => step.uses?.startsWith('github/codeql-action/init@'));
+  assert.ok(init, 'codeql must initialize the CodeQL database');
+  assert.equal(init.with.languages, 'javascript-typescript');
+});
+
+test('workflows: scorecard publishes results on push to main and weekly', () => {
+  const doc = loadWorkflow('scorecard.yml');
+  assert.deepEqual(doc.on.push.branches, ['main']);
+  assert.ok(Array.isArray(doc.on.schedule) && doc.on.schedule.length > 0, 'scorecard must run on a schedule');
+  assert.equal(doc.permissions.contents, 'read', 'top-level permissions must be read-only');
+  const job = doc.jobs.analysis;
+  assert.equal(job.permissions['id-token'], 'write');
+  assert.equal(job.permissions['security-events'], 'write');
+  const run = job.steps.find((step) => step.uses?.startsWith('ossf/scorecard-action@'));
+  assert.ok(run, 'scorecard action must be used');
+  assert.equal(run.with.publish_results, true);
+  assert.equal(run.with.results_format, 'sarif');
+});
+
+test('workflows: release generates a CycloneDX SBOM and attaches it to the GitHub release', () => {
+  const doc = loadWorkflow('release.yml');
+  const steps = doc.jobs.release.steps;
+  const sbom = steps.find((step) => step.uses?.startsWith('anchore/sbom-action@'));
+  assert.ok(sbom, 'release must generate an SBOM with anchore/sbom-action');
+  assert.equal(sbom.with.format, 'cyclonedx-json');
+  assert.ok(String(sbom.with['output-file']).startsWith('dist/'), 'SBOM must land in dist/ to be published');
+  assert.equal(sbom.with['upload-release-assets'], false, 'release attachment is done by gh release create');
+  const publish = steps.find((step) => step.name === 'Publish release');
+  assert.ok(publish, 'release must publish');
+  assert.match(publish.run, /dist\/\*\.cdx\.json/, 'gh release create must attach the SBOM');
+});
+
+test('dependabot: github-actions ecosystem is updated weekly', () => {
+  const doc = parseYaml(readFileSync(join(REPO_ROOT, '.github/dependabot.yml'), 'utf8'));
+  assert.equal(doc.version, 2);
+  const update = doc.updates.find((entry) => entry['package-ecosystem'] === 'github-actions');
+  assert.ok(update, 'dependabot must watch github-actions');
+  assert.equal(update.schedule.interval, 'weekly');
 });

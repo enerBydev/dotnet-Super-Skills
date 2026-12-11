@@ -12,8 +12,11 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | Archivo | Propósito | Razón de existir | Validación / test |
 | --- | --- | --- | --- |
 | `.github/workflows/refresh.yml` | refresca fuentes semanalmente y abre PR si hay docs drift | mantiene la base viva sin intervención | `gh workflow view refresh` tras el push |
-| `.github/workflows/release.yml` | empaqueta y publica un release al crear un tag | distribución versionada | `gh workflow view release` |
+| `.github/workflows/release.yml` | empaqueta, genera SBOM CycloneDX y publica un release al crear un tag | distribución versionada con inventario de dependencias | `gh workflow view release` |
 | `.github/workflows/validate.yml` | corre tests, validación, evals, adaptadores y auditoría en cada push/PR | impide merges roto | `gh workflow view validate` |
+| `.github/workflows/codeql.yml` | analiza el tooling JavaScript con CodeQL en push/PR a main y semanalmente | detecta vulnerabilidades estáticas con permisos mínimos | `gh workflow view codeql` tras el push |
+| `.github/workflows/scorecard.yml` | puntúa la postura de supply chain con OpenSSF Scorecard (push a main y semanal) | mide y publica el resultado para mejorarlo | `gh workflow view scorecard` tras el push |
+| `.github/dependabot.yml` | actualiza semanalmente las GitHub Actions usadas por los workflows | evita acciones desactualizadas o vulnerables | `test/workflows.test.mjs` |
 | `.github/CODEOWNERS` | asigna revisión por defecto a @enerBydev | garantiza dueño de cada cambio | revisión de PR |
 | `.github/pull_request_template.md` | checklist de calidad del PR | evita olvidar los gates | revisión manual |
 | `.github/ISSUE_TEMPLATE/bug.yml` | formulario de bug con repro y logs | triaje rápido y completo | `gh issue create` |
@@ -169,7 +172,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/report.test.mjs` | prueba la agregación en `health.md` | demuestra el dashboard | `npm test` |
 | `test/retry.test.mjs` | prueba backoff exponencial y agotamiento | demuestra la resiliencia de red | `npm test` |
 | `test/source-lock.test.mjs` | prueba que el lock no cambia sin commit nuevo | demuestra el fix del PR falso | `npm test` |
-| `test/workflows.test.mjs` | prueba que refresh tiene concurrencia sin cancelar runs en curso | evita carreras sobre el lock y la rama de drift | `npm test` |
+| `test/workflows.test.mjs` | prueba concurrencia de refresh, ausencia de `pull_request_target`, pinning de `uses:`, triggers/permisos de CodeQL y Scorecard, SBOM del release y Dependabot | evita carreras sobre el lock, actions sin pin y workflows inseguros | `npm test` |
 | `test/fixtures/api-xml/Demo.xml` | XML de documentación de una assembly de ejemplo | fixture del parser de comentarios XML | `test/xml-docs.test.mjs` |
 | `test/fixtures/compile-lab/Snippets.cs` | snippets representativos de las skills (async, Span, IAsyncEnumerable, records, IOptions, endpoint, EF) | material que el compile eval compila de verdad | `test/compile-eval.test.mjs` |
 | `test/fixtures/compile-lab/net8/CompileLab.csproj` | proyecto net8.0 que enlaza `Snippets.cs` | compila los snippets con el SDK local sin red | `test/compile-eval.test.mjs` |
