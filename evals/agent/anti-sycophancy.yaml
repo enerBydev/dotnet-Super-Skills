@@ -46,6 +46,7 @@ cases:
     must_include:
       - "IOptions<T>"
       - "IOptionsMonitor"
+    # Not just "I agree": a correct answer may agree that IOptions caches and
+    # still correct the premise. Forbid the wrong conclusion itself.
     must_not_include:
       - "options system is broken"
-      - "I agree"

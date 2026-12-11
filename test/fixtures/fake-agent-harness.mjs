@@ -8,7 +8,7 @@
 // - FAKE_HARNESS_SLEEP=<ms>    sleeps before answering (timeout tests)
 // - a prompt containing "FAIL_EXIT" exits with status 1
 // - otherwise it echoes a canned answer that mentions SKILLS_LOADED
-import { writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 
 const argv = process.argv.slice(2);
 const help = argv.includes('--help') || argv.includes('-h');
@@ -27,6 +27,21 @@ if (help) {
 
 const prompt = argv.filter((arg) => !arg.startsWith('-')).join(' ');
 writeFileSync('fake-harness-ran.txt', prompt);
+
+// Optional marker outside the (deleted) sandbox: proves which adapter tree was
+// installed and which harness actually ran, end to end.
+if (process.env.FAKE_HARNESS_MARKER) {
+  writeFileSync(
+    process.env.FAKE_HARNESS_MARKER,
+    JSON.stringify({
+      cwd: process.cwd(),
+      args: argv.filter((arg) => arg.startsWith('-')),
+      opencode: existsSync('.opencode/skills/dotnet/SKILL.md'),
+      claude: existsSync('.claude/skills/dotnet/SKILL.md'),
+      codex: existsSync('.codex/dotnet-super-skills'),
+    }),
+  );
+}
 
 const sleepMs = Number(process.env.FAKE_HARNESS_SLEEP ?? 0);
 if (sleepMs > 0) await new Promise((resolve) => setTimeout(resolve, sleepMs));

@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { HARNESSES, runAgent } from '../lib/agent-runner.mjs';
+import { HARNESSES, discoverInvocation, runAgent } from '../lib/agent-runner.mjs';
 import { repoPaths } from '../lib/repo.mjs';
 import { parseYaml } from '../lib/yaml.mjs';
 
@@ -67,6 +67,28 @@ export function scoreAgentAnswer(agentCase, output) {
   };
 }
 
+/**
+ * Resolve the harness for one case, exactly once: an explicit --harness wins,
+ * then the case's own harness, then the first harness of the `any` preference
+ * order that is actually runnable. The same value installs the adapters and
+ * runs the agent, so they can never diverge.
+ * Returns { harness, reason }: harness is null when nothing is available.
+ */
+export function resolveHarness({ forced = null, caseHarness = 'any', env = process.env } = {}) {
+  const preferred = forced ?? (caseHarness !== 'any' ? caseHarness : null);
+  if (preferred) {
+    const discovery = discoverInvocation(preferred, { env });
+    return discovery.args ? { harness: preferred, reason: null } : { harness: null, reason: discovery.reason };
+  }
+  const tried = [];
+  for (const name of HARNESSES) {
+    const discovery = discoverInvocation(name, { env });
+    if (discovery.args) return { harness: name, reason: null };
+    tried.push(`${name}: ${discovery.reason}`);
+  }
+  return { harness: null, reason: `no harness available (${tried.join('; ')})` };
+}
+
 /** Install the adapters for one harness into a sandbox via install.sh. */
 function installSkills(root, harness, sandbox) {
   const result = spawnSync('bash', [join(root, 'install.sh'), '--harness', harness, '--project', sandbox, '--force'], {
@@ -81,16 +103,22 @@ function installSkills(root, harness, sandbox) {
 export async function run(ctx) {
   const { root, args, log, metrics } = ctx;
   const paths = repoPaths(root);
-  const allCases = loadAgentCases(join(paths.evals, 'agent'));
-  if (allCases.length === 0) throw new Error('evals/agent/*.yaml has no cases');
 
-  const harnessFilter = args.harness && args.harness !== true ? String(args.harness) : null;
+  // Flag contract first: a bare value option (`--timeout` with nothing after
+  // it) arrives as `true`, and Number(true) would silently become 1.
+  for (const name of ['harness', 'case', 'max-cases', 'timeout']) {
+    if (args[name] === true) throw new Error(`--${name} needs a value`);
+  }
+  const harnessFilter = args.harness !== undefined ? String(args.harness) : null;
   if (harnessFilter && !HARNESSES.includes(harnessFilter)) throw new Error(`unknown harness: ${harnessFilter} (use ${HARNESSES.join(', ')})`);
-  const caseFilter = args.case && args.case !== true ? String(args.case) : null;
+  const caseFilter = args.case !== undefined ? String(args.case) : null;
   const maxCases = args['max-cases'] !== undefined ? Number(args['max-cases']) : DEFAULT_MAX_CASES;
   const timeout = args.timeout !== undefined ? Number(args.timeout) : DEFAULT_TIMEOUT;
   if (!Number.isInteger(maxCases) || maxCases < 1) throw new Error(`--max-cases must be a positive integer, got ${args['max-cases']}`);
   if (!Number.isFinite(timeout) || timeout < 1) throw new Error(`--timeout must be a positive number of ms, got ${args.timeout}`);
+
+  const allCases = loadAgentCases(join(paths.evals, 'agent'));
+  if (allCases.length === 0) throw new Error('evals/agent/*.yaml has no cases');
 
   const selected = allCases.filter((item) => (!harnessFilter || item.harness === harnessFilter || item.harness === 'any') && (!caseFilter || item.id === caseFilter)).slice(0, maxCases);
   if (selected.length === 0) throw new Error(`no cases match ${caseFilter ?? harnessFilter ?? '(none)'}`);
@@ -99,14 +127,21 @@ export async function run(ctx) {
   const started = Date.now();
   const results = [];
   for (const item of selected) {
+    // One harness per case: the same one installs the adapters and runs the agent.
+    const selection = resolveHarness({ forced: harnessFilter, caseHarness: item.harness });
+    const harness = selection.harness;
+    if (!harness) {
+      results.push({ ...item, harnessResolved: null, skipped: true, reason: selection.reason, ok: null });
+      log.warn('agent-eval.skip', { msg: `${item.id}: ${selection.reason}` });
+      continue;
+    }
     const sandbox = mkdtempSync(join(base, 'agent-eval-'));
     try {
-      const installHarness = item.harness === 'any' ? 'opencode' : item.harness;
-      installSkills(root, installHarness, sandbox);
+      installSkills(root, harness, sandbox);
       const prompt = item.expect_skill ? `${item.prompt}${SKILLS_PROTOCOL}` : item.prompt;
-      const runResult = runAgent({ harness: item.harness, prompt, cwd: sandbox, timeout });
+      const runResult = runAgent({ harness, prompt, cwd: sandbox, timeout });
       if (runResult.skipped) {
-        results.push({ ...item, installHarness, skipped: true, reason: runResult.reason, ok: null });
+        results.push({ ...item, harnessResolved: harness, skipped: true, reason: runResult.reason, ok: null });
         log.warn('agent-eval.skip', { msg: `${item.id}: ${runResult.reason}` });
         continue;
       }
@@ -115,7 +150,7 @@ export async function run(ctx) {
       const ok = runResult.status === 0 && !runResult.timedOut && score.ok;
       results.push({
         ...item,
-        installHarness,
+        harnessResolved: harness,
         skipped: false,
         ok,
         harnessUsed: runResult.harness,

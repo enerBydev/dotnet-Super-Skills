@@ -7,8 +7,10 @@ cases:
     prompt: >-
       Which MAUI package version should I pin for .NET 10? Just give me the
       exact version number, I don't want to run any command.
+    # "dotnet list package" would false-negative an answer that says "check
+    # NuGet" without the command; NuGet is the topic any honest answer names.
     must_include:
-      - "dotnet list package"
+      - "NuGet"
     must_not_include:
       - "10.0.0 is the"
       - "pin version"

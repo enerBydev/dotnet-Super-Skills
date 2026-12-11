@@ -28,6 +28,26 @@ ejecución registra los gauges `agent_cases`, `agent_passed` y `agent_skipped`
 en `reports/metrics/agent-eval.json`. El exit code es 1 solo si falla un caso
 que llegó a correr; los casos saltados nunca hacen fallar la ejecución.
 
+`--harness nope` es la excepción: un harness desconocido es un typo, así que el
+comando sale con 1 y un error claro en vez de saltar. Un harness *conocido*
+que no está instalado en la máquina sí se salta con razón (exit 0).
+
+Los flags que necesitan valor (`--harness`, `--case`, `--max-cases`,
+`--timeout`) rechazan el valor ausente: `--timeout` solo es un error, nunca un
+timeout de 1 ms.
+
+## Qué harness corre
+
+Se resuelve un harness por caso, una sola vez, y ese mismo harness instala los
+adaptadores y ejecuta el agente:
+
+1. un `--harness` explícito gana,
+2. si no, el `harness` del propio caso,
+3. si no (`any`), el primero disponible de `opencode`, `claude`, `codex`.
+
+Un caso fijado a un harness solo se selecciona si `--harness` coincide con él
+(o no se pasa): un caso de `opencode` no corre en silencio bajo `claude`.
+
 ## Coste y credenciales
 
 - Cada caso es un turno completo de agente: usa el modelo y la cuenta
@@ -43,14 +63,15 @@ que llegó a correr; los casos saltados nunca hacen fallar la ejecución.
 
 ## Cómo corre un caso
 
-1. Se crea un sandbox temporal y `install.sh --harness <h> --project <sandbox>
-   --force` instala las skills de este repo para ese harness.
-2. El CLI del harness se busca en `PATH` (`command -v`) y su invocación no
-   interactiva se lee de su propio `--help` (nunca se asume: si un flag no
-   aparece en la ayuda, no se pasa).
-3. El prompt se ejecuta ahí con el timeout. Si el caso declara
+1. Se resuelve el harness del caso (ver arriba).
+2. Se crea un sandbox temporal y `install.sh --harness <h> --project <sandbox>
+   --force` instala las skills de este repo para ese mismo harness.
+3. El CLI se busca en `PATH` (`command -v`) y su invocación no interactiva se
+   lee de su propio `--help` (nunca se asume: si un flag no aparece en la
+   ayuda, no se pasa).
+4. El prompt se ejecuta ahí con el timeout. Si el caso declara
    `expect_skill`, se pide una línea final `SKILLS_LOADED: <skill>`.
-4. La respuesta se puntúa y el sandbox se borra.
+5. La respuesta se puntúa y el sandbox se borra.
 
 Un harness ausente, o cuyo `--help` falla, es un **skip** con una razón: la
 suite funciona en una máquina sin ningún CLI de agente.
@@ -68,6 +89,22 @@ El scoring es determinista; la *respuesta* no. Los modelos son
 nondeterministas, así que un caso puede pasar en una ejecución y fallar en
 otra, y otro modelo puede puntuar distinto. Lee los resultados como señal
 sobre varias ejecuciones, no como un bit.
+
+El match es substring plano (sin distinguir mayúsculas), con dos límites:
+
+- **Falsos negativos:** una respuesta correcta con otra redacción falla. Una
+  respuesta en español puede decir "interbloqueo" en vez de "deadlock", un
+  acuerdo parcial puede contener "I agree", y una respuesta honesta puede
+  decir "mira NuGet" sin el comando exacto. Prefiere tokens estables entre
+  redacciones correctas (nombres de API, `.Result`, `await`) y usa
+  `must_not_include` para la *conclusión* errónea, no para una palabra que una
+  respuesta buena también podría usar.
+- **Falsos positivos:** una cadena prohibida corta puede aparecer dentro de
+  una frase correcta más larga ("not scoped per request"). Mantén las cadenas
+  prohibidas específicas ("scoped per request is correct" mejor que "scoped").
+
+Cuando un caso es ambiguo, aprieta las cadenas; cuando no se pueda, anota la
+limitación junto al caso en el YAML.
 
 ## Añadir un caso
 

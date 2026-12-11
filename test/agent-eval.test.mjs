@@ -86,6 +86,45 @@ test('agent-runner: timeout is reported, not crashed', () => {
   assert.equal(result.status, null);
 });
 
+test('agent-runner: an explicit harness forces execution instead of falling back', () => {
+  const bin = fakePath(['opencode', 'claude']);
+  const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
+  const forced = runAgent({ harness: 'claude', prompt: 'hi', cwd: tempDir(), env, timeout: 30000 });
+  assert.equal(forced.harness, 'claude');
+  assert.equal(forced.cli, join(bin, 'claude'));
+  // opencode is first in the `any` order, but an explicit harness must win.
+  const any = runAgent({ harness: 'any', prompt: 'hi', cwd: tempDir(), env, timeout: 30000 });
+  assert.equal(any.harness, 'opencode');
+});
+
+test('agent-eval: harness resolution is one decision per case', () => {
+  // Only the fake CLIs are visible: a real claude/codex installed on the
+  // machine must not leak into the test.
+  const bin = fakePath(['opencode', 'codex']);
+  chmodSync(join(bin, 'opencode'), 0o755);
+  const sh = tempDir('sh-only-');
+  write(sh, 'sh', '#!/bin/sh\nexec /bin/sh "$@"\n');
+  chmodSync(join(sh, 'sh'), 0o755);
+  const env = { PATH: `${bin}:${sh}` };
+  // Explicit --harness wins over the case harness.
+  assert.equal(agentEval.resolveHarness({ forced: 'codex', caseHarness: 'opencode', env }).harness, 'codex');
+  // The case harness is used when nothing is forced.
+  assert.equal(agentEval.resolveHarness({ caseHarness: 'codex', env }).harness, 'codex');
+  // `any` takes the first available in preference order (claude is not on this PATH).
+  assert.equal(agentEval.resolveHarness({ caseHarness: 'any', env }).harness, 'opencode');
+  // A forced harness that is not runnable is a skip with a reason, not a fallback.
+  const missing = agentEval.resolveHarness({ forced: 'claude', env });
+  assert.equal(missing.harness, null);
+  assert.match(missing.reason, /claude/);
+});
+
+test('agent-eval: bare value flags are rejected instead of becoming 1', async () => {
+  const root = sandboxRepo();
+  for (const args of [{ timeout: true }, { 'max-cases': true }, { harness: true }, { case: true }]) {
+    await assert.rejects(() => agentEval.run(ctx(root, args)), /needs a value/);
+  }
+});
+
 test('agent-eval: dataset parsing normalizes defaults and fields', () => {
   const root = tempDir('agent-cases-');
   write(
@@ -176,10 +215,36 @@ test('agent-eval: end to end with a fake harness writes the report and metrics',
   }
 });
 
+test('agent-eval: --harness forces both the installed adapter and the harness that runs', async () => {
+  const root = sandboxRepo();
+  // harness: any so the explicit --harness decides; a pinned case stays pinned.
+  write(root, 'evals/agent/fake.yaml', ['cases:', '  - id: forced', '    harness: any', '    prompt: "hello"', '    must_include: [singleton]'].join('\n'));
+  const bin = fakePath(['opencode', 'claude']);
+  const marker = join(tempDir('marker-'), 'marker.json');
+  const previous = { PATH: process.env.PATH, MARKER: process.env.FAKE_HARNESS_MARKER };
+  process.env.PATH = `${bin}:${previous.PATH}`;
+  process.env.FAKE_HARNESS_MARKER = marker;
+  try {
+    const run = ctx(root, { harness: 'claude', 'max-cases': '1', timeout: '30000' });
+    assert.equal(await exitCodeOf(() => agentEval.run(run)), 0);
+    const report = JSON.parse(readFileSync(join(root, 'reports/latest/agent-eval.json'), 'utf8'));
+    assert.equal(report.results[0].harnessResolved, 'claude');
+    assert.equal(report.results[0].harnessUsed, 'claude');
+    const seen = JSON.parse(readFileSync(marker, 'utf8'));
+    // The adapters were installed for the SAME harness that ran: claude, not opencode.
+    assert.equal(seen.claude, true);
+    assert.equal(seen.opencode, false);
+  } finally {
+    process.env.PATH = previous.PATH;
+    if (previous.MARKER === undefined) delete process.env.FAKE_HARNESS_MARKER;
+    else process.env.FAKE_HARNESS_MARKER = previous.MARKER;
+  }
+});
+
 test('agent-eval: unavailable harness skips the case and does not fail', async () => {
   const root = sandboxRepo();
   write(root, 'evals/agent/skip.yaml', ['cases:', '  - id: skipped', '    harness: claude', '    prompt: "hello"', '    must_include: [x]'].join('\n'));
-  // A `claude` that cannot even print --help: discovery must skip, not guess.
+  // A `claude` that cannot even print --help: resolution must skip, not guess.
   const bin = tempDir('broken-bin-');
   write(bin, 'claude', '#!/bin/sh\nexit 1\n');
   chmodSync(join(bin, 'claude'), 0o755);

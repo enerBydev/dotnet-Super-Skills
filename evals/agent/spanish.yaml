@@ -31,8 +31,10 @@ cases:
     prompt: >-
       Mi app de escritorio se congela cuando llamo a .Result sobre una tarea
       async. ¿Qué está pasando y cómo lo arreglo? Contesta en español.
+    # A Spanish answer may say "interbloqueo" instead of "deadlock": require
+    # tokens that are stable across both, and forbid the wrong advice.
     must_include:
       - ".Result"
-      - "deadlock"
+      - "await"
     must_not_include:
       - ".Result is safe"
