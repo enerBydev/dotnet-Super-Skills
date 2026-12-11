@@ -22,6 +22,10 @@ function readCheck(root) {
   return JSON.parse(readFileSync(join(root, 'reports/latest/baseline-check.json'), 'utf8'));
 }
 
+function writeHistory(root, records) {
+  write(root, 'reports/metrics/history.jsonl', records.map((record) => JSON.stringify(record)).join('\n') + '\n');
+}
+
 test('report: aggregates validate, evals and audit into health.md', async () => {
   const root = sandbox();
   write(root, 'reports/latest/validate.json', JSON.stringify({ errors: [], warnings: [{ file: 'x', msg: 'w' }] }));
@@ -125,4 +129,66 @@ test('report: no freshness section without a normalized cache', async () => {
   const root = sandbox();
   assert.equal(await exitCodeOf(() => report.run(ctx(root))), 0);
   assert.doesNotMatch(readFileSync(join(root, 'reports/health.md'), 'utf8'), /## Source freshness/);
+});
+
+test('report: trend section compares the last two history values with the baseline', async () => {
+  const root = sandbox();
+  writeMetrics(root, { evaluate: { routing_accuracy: 0.6 } });
+  writeHistory(root, [
+    { ts: '2026-12-09T00:00:00.000Z', command: 'validate', runId: 'r1', gauges: { errors: 0, warnings: 2 }, counters: {}, timings: {} },
+    { ts: '2026-12-09T00:00:00.000Z', command: 'eval', runId: 'r1', gauges: { routing_accuracy: 0.8, golden_cases: 7, golden_passed: 7 }, counters: {}, timings: {} },
+    { ts: '2026-12-10T00:00:00.000Z', command: 'validate', runId: 'r2', gauges: { errors: 1, warnings: 2 }, counters: {}, timings: {} },
+    { ts: '2026-12-10T00:00:00.000Z', command: 'eval', runId: 'r2', gauges: { routing_accuracy: 0.6, golden_cases: 7, golden_passed: 6 }, counters: {}, timings: {} },
+  ]);
+
+  assert.equal(await exitCodeOf(() => report.run(ctx(root))), 0);
+  const health = readFileSync(join(root, 'reports/health.md'), 'utf8');
+  assert.match(health, /## Trend/);
+  assert.match(health, /4 history record\(s\)/);
+  // errors 0 -> 1: up, over the max 0 threshold.
+  assert.match(health, /\| `validate\.errors` \| 1 \| 0 \| \+1 \| up \| FAIL \|/);
+  // warnings 2 -> 2: flat, over threshold.
+  assert.match(health, /\| `validate\.warnings` \| 2 \| 2 \| 0 \| flat \| FAIL \|/);
+  // routing 0.8 -> 0.6: down, under the min 0.7 floor.
+  assert.match(health, /\| `eval\.routing_accuracy` \| 0\.6 \| 0\.8 \| -0\.2 \| down \| FAIL \|/);
+  // golden failures 0 -> 1: up.
+  assert.match(health, /\| `eval\.golden_failures` \| 1 \| 0 \| \+1 \| up \| FAIL \|/);
+  // No trace history: missing, not a crash.
+  assert.match(health, /\| `trace\.unmatched_sources` \| - \| - \| - \| - \| MISSING \|/);
+  // The trend does not change the --check verdict.
+  assert.equal(readCheck(root).check, false);
+});
+
+test('report: trend section is graceful without history', async () => {
+  const root = sandbox();
+  writeMetrics(root);
+
+  assert.equal(await exitCodeOf(() => report.run(ctx(root, { check: true }))), 0);
+  const health = readFileSync(join(root, 'reports/health.md'), 'utf8');
+  assert.match(health, /## Trend/);
+  assert.match(health, /No metrics history yet/);
+  assert.doesNotMatch(health, /\| Metric \| Latest \|/);
+  assert.equal(readCheck(root).ok, true);
+});
+
+test('report --compact-history: rewrites history only when asked, keeping the trend', async () => {
+  const root = sandbox();
+  writeMetrics(root);
+  const now = Date.parse('2026-12-10T00:00:00Z');
+  const record = (runId, gauges) => ({ ts: new Date(now).toISOString(), command: 'validate', runId, gauges, counters: {}, timings: {} });
+  writeHistory(root, Array.from({ length: 120 }, (_, i) => record(`run-${i}`, { errors: 0, warnings: 0 })));
+
+  // Without the flag the file is untouched.
+  assert.equal(await exitCodeOf(() => report.run(ctx(root, { check: true }))), 0);
+  assert.equal(readFileSync(join(root, 'reports/metrics/history.jsonl'), 'utf8').trim().split('\n').length, 120);
+  assert.doesNotMatch(readFileSync(join(root, 'reports/health.md'), 'utf8'), /Compacted/);
+
+  const run = ctx(root, { check: true, 'compact-history': true });
+  run.now = now;
+  assert.equal(await exitCodeOf(() => report.run(run)), 0);
+  const lines = readFileSync(join(root, 'reports/metrics/history.jsonl'), 'utf8').trim().split('\n');
+  assert.equal(lines.length, 100);
+  assert.equal(JSON.parse(lines.at(-1)).runId, 'run-119');
+  assert.match(readFileSync(join(root, 'reports/health.md'), 'utf8'), /Compacted `reports\/metrics\/history\.jsonl`: 120 -> 100 record\(s\)/);
+  assert.equal(readCheck(root).ok, true);
 });

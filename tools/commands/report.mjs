@@ -4,7 +4,7 @@ import { walkFiles } from '../lib/files.mjs';
 import { splitFrontmatter } from '../lib/frontmatter.mjs';
 import { summarizeSourceFreshness } from '../lib/freshness.mjs';
 import { estimateTokens } from '../lib/markdown.mjs';
-import { readMetrics } from '../lib/metrics.mjs';
+import { readMetrics, readMetricsHistory, compactHistory } from '../lib/metrics.mjs';
 import { repoPaths } from '../lib/repo.mjs';
 import { loadSkills, techOf } from '../lib/skills.mjs';
 import { parseYaml } from '../lib/yaml.mjs';
@@ -26,7 +26,11 @@ function readNormalizedDocs(normalizedDir) {
 /** Metrics files the baseline depends on; the pipeline guarantees they run first. */
 const BASELINE_SOURCES = ['validate', 'eval', 'trace'];
 
-/** Extract the values named by shared/metrics-baseline.json from metrics files. */
+/**
+ * Extract the values named by shared/metrics-baseline.json from a map of
+ * command -> { gauges }. Used both for the latest metrics files and for each
+ * history record.
+ */
 function baselineMetrics(metricsByCommand) {
   const validate = metricsByCommand.validate?.gauges ?? {};
   const evaluate = metricsByCommand.eval?.gauges ?? {};
@@ -42,6 +46,50 @@ function baselineMetrics(metricsByCommand) {
     ['eval.golden_failures', { value: golden, source: 'eval' }],
     ['trace.unmatched_sources', { value: trace.unmatched_sources, source: 'trace' }],
   ]);
+}
+
+/** Baseline value of one metric inside a single history record (null when absent). */
+function historyValue(metric, record) {
+  const entry = baselineMetrics({ [record.command]: record }).get(metric);
+  return typeof entry?.value === 'number' && Number.isFinite(entry.value) ? entry.value : null;
+}
+
+/**
+ * Latest vs previous history value per baseline metric, with delta, direction
+ * and threshold status. Pure data in, table rows out: no clock dependency.
+ */
+function computeTrend({ history, baseline }) {
+  const sourceOf = (metric) => baselineMetrics({}).get(metric)?.source ?? metric.split('.')[0];
+  const rows = Object.keys(baseline.thresholds).map((metric) => {
+    const source = sourceOf(metric);
+    const records = history.filter((record) => record.command === source);
+    const latestRecord = records.at(-1);
+    const previousRecord = records.at(-2);
+    const latest = latestRecord ? historyValue(metric, latestRecord) : null;
+    const previous = previousRecord ? historyValue(metric, previousRecord) : null;
+    const delta = latest !== null && previous !== null ? Math.round((latest - previous) * 1e6) / 1e6 : null;
+    const direction = delta === null ? '-' : delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
+    const limit = baseline.thresholds[metric] ?? {};
+    const reasons = [];
+    if (latest !== null) {
+      if (limit.max !== undefined && latest > Number(limit.max)) reasons.push(`above max ${limit.max}`);
+      if (limit.min !== undefined && latest < Number(limit.min)) reasons.push(`below min ${limit.min}`);
+    }
+    return {
+      metric,
+      source,
+      latest,
+      previous,
+      delta,
+      direction,
+      ts: latestRecord?.ts ?? null,
+      status: latest === null ? 'missing' : reasons.length ? 'fail' : 'ok',
+    };
+  });
+  return {
+    records: history.length,
+    rows,
+  };
 }
 
 /** Compare measured metrics against the baseline; violations only count with --check. */
@@ -94,7 +142,10 @@ export async function run(ctx) {
     baseline: readJson(join(paths.shared, 'metrics-baseline.json')),
     check: Boolean(args.check),
   });
-  const validate = readJson(join(paths.latest, 'validate.json'));
+  const trend = computeTrend({ history: readMetricsHistory(paths.metrics), baseline });
+  // Explicit, opt-in compaction: save() is append-only, so retention only
+  // rewrites history.jsonl when the caller asks for it.
+  const compaction = args['compact-history'] ? compactHistory(paths.metrics, { now: ctx.now ?? Date.now() }) : null;  const validate = readJson(join(paths.latest, 'validate.json'));
   const audit = readJson(join(paths.latest, 'audit.json'));
   const evals = readJson(join(paths.reports, 'evals.json'));
   const versionsConfig = parseYaml(readFileSync(join(paths.shared, 'versions.yaml'), 'utf8')) ?? {};
@@ -146,6 +197,19 @@ export async function run(ctx) {
   lines.push('');
   lines.push(`- Gate: ${baseline.check ? (baseline.ok ? 'PASS' : `FAIL (${baseline.violations.length} violation(s))`) : 'not enforced (run with --check)'}`);
   for (const violation of baseline.violations) lines.push(`- Violation: ${violation.msg}`);
+
+  lines.push('', '## Trend', '');
+  if (trend.records === 0) {
+    lines.push('- No metrics history yet (`reports/metrics/history.jsonl` is written on every command run).');
+  } else {
+    lines.push(`${trend.records} history record(s) in \`reports/metrics/history.jsonl\`.`, '');
+    lines.push('| Metric | Latest | Previous | Delta | Direction | Baseline |', '| --- | --- | --- | --- | --- | --- |');
+    for (const row of trend.rows) {
+      const delta = row.delta === null ? '-' : `${row.delta > 0 ? '+' : ''}${row.delta}`;
+      lines.push(`| \`${row.metric}\` | ${row.latest ?? '-'} | ${row.previous ?? '-'} | ${delta} | ${row.direction} | ${row.status.toUpperCase()} |`);
+    }
+  }
+  if (compaction) lines.push('', `- Compacted \`reports/metrics/history.jsonl\`: ${compaction.before} -> ${compaction.after} record(s).`);
 
   lines.push('', '## Measured skills', '', '| Skill | .NET versions | References | Est. tokens | Last synced |', '| --- | --- | --- | --- | --- |');
   for (const row of skillRows) lines.push(`| \`${row.name}\` | ${row.versions} | ${row.refs} | ${row.tokens} | ${row.lastSynced} |`);
