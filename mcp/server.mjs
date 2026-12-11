@@ -1,9 +1,13 @@
 #!/usr/bin/env node
+import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { indexPath, loadIndex, search } from './search.mjs';
 
-export const SERVER_INFO = { name: 'dotnet-super-skills', version: '0.1.0' };
+/** package.json is the single source of truth for the advertised version. */
+const PACKAGE = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+
+export const SERVER_INFO = { name: 'dotnet-super-skills', version: PACKAGE.version };
 
 export const TOOLS = [
   {
