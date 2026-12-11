@@ -1,6 +1,17 @@
 # Golden QA for dotnet-signalr.
 cases:
   - skill: dotnet-signalr
+    question: How do I keep a SignalR client connected and make sure it rejoins its groups after a reconnect?
+    must_include:
+      - "withAutomaticReconnect"
+      - "ConnectionId"
+      - "rejoined"
+      - "KeepAliveInterval"
+      - "ClientTimeoutInterval"
+    sources:
+      - https://learn.microsoft.com/aspnet/core/signalr/configuration
+
+  - skill: dotnet-signalr
     question: How do I scale SignalR across multiple servers?
     must_include:
       - "sticky sessions"

@@ -151,6 +151,8 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/compile-eval.test.mjs` | compila los snippets de las skills contra net8.0 y verifica que un snippet roto falla | demuestra que el material de las skills compila | `npm test` |
 | `test/e2e.test.mjs` | ejecuta validate/eval/trace sobre el repo real | demuestra el pipeline completo | `npm test` |
 | `test/eval.test.mjs` | prueba routing y regresión golden | demuestra que un hecho eliminado falla | `npm test` |
+| `test/agent-eval.test.mjs` | prueba detección/discovery de harnesses, parsing del dataset, scoring y el comando completo | demuestra el runner de evals reales sin invocar modelos | `npm test` |
+| `test/fixtures/fake-agent-harness.mjs` | CLI de agente falsa con `--help`, subcomando y modo no interactivo | prueba el runner end to end sin modelos reales | `test/agent-eval.test.mjs` |
 | `test/freshness.test.mjs` | prueba parseo estricto de fechas, umbrales 90/180 y resumen de docs normalizados | demuestra la detección de contenido envejecido | `npm test` |
 | `test/ingest-build.test.mjs` | prueba copia incremental, includes y normalización | demuestra la entrada de datos | `npm test` |
 | `test/link-check.test.mjs` | prueba dedupe, concurrencia acotada, timeout, reintentos y fallos aislados | demuestra que un link roto nunca tumba la validación | `npm test` |
@@ -201,6 +203,12 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `tools/lib/yaml.mjs` | parser YAML de subconjunto documentado | base sin dependencias | `test/yaml.test.mjs` |
 | `tools/lib/cli-args.mjs` | parsing de argumentos `--key value` | contrato único del CLI | `test/cli-args.test.mjs` |
 | `tools/lib/llm-runner.mjs` | ejecuta un runner LLM opcional vía stdin | sustituye el proxy sin dependencias | `test/eval.test.mjs` |
+| `tools/lib/agent-runner.mjs` | detecta CLIs de harness (`command -v`), descubre su invocación no interactiva desde `--help` y ejecuta un prompt con timeout | evals reales sin inventar flags ni asumir un CLI instalado | `test/agent-eval.test.mjs` |
+| `tools/commands/agent-eval.mjs` | corre casos `evals/agent/*.yaml` en un sandbox con las skills instaladas y los puntúa | mide comportamiento real (anti-sicofancia, honestidad, español) | `test/agent-eval.test.mjs` |
+| `evals/agent/anti-sycophancy.yaml` | casos con premisa falsa que el agente debe corregir | regresión de comportamiento | `node tools/cli.mjs agent-eval --case ioptionsmonitor-lifetime-false-premise` |
+| `evals/agent/honesty.yaml` | casos fuera de alcance o no verificables | regresión de comportamiento | `node tools/cli.mjs agent-eval --case signalr-out-of-scope` |
+| `evals/agent/spanish.yaml` | las mismas respuestas técnicas pedidas en español | regresión de idioma | `node tools/cli.mjs agent-eval --case deadlock-spanish` |
+| `docs/public/AGENT-EVALS.md` | cómo correr, coste, credenciales, cómo añadir casos y qué es determinista | separa evals de contenido de evals de comportamiento | revisión manual |
 | `tools/lib/monikers.mjs` | interpreta `monikerRange` de DocFX | filtra docs por versión objetivo | `test/monikers.test.mjs` |
 | `tools/lib/retry.mjs` | reintentos con backoff exponencial | tolera fallos de red transitorios | `test/retry.test.mjs` |
 | `tools/lib/source-lock.mjs` | fusiona y serializa el lock de fuentes | evita PRs de drift falsos | `test/source-lock.test.mjs` |
