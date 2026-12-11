@@ -48,6 +48,11 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `docs/public/ARCHITECTURE.md` | capas, flujo de datos y contratos | explica cómo encaja todo | revisión manual |
 | `docs/public/CONTRIBUTING.md` | cómo añadir fuentes, skills, referencias y tests | mantiene el proyecto extensible | revisión manual |
 | `docs/public/DECISIONS.md` | ADRs públicos | memoria del razonamiento | revisión manual |
+| `docs/public/adr/README.md` | índice y formato MADR-lite de los ADR: estados y numeración | da estructura al registro de decisiones | revisión manual |
+| `docs/public/adr/0001-mcp-search-server.md` | servidor MCP de búsqueda BM25 por stdio en vez de embeddings o vector DB | justifica el compromiso léxico vs semántico y el stdio-only | revisión manual |
+| `docs/public/adr/0002-llm-eval-runner.md` | runner LLM opcional sobre el proxy léxico, harnesses reales con coste/credenciales y harness falso en tests | separa evals de contenido (CI) de evals de comportamiento (opt-in) | revisión manual |
+| `docs/public/adr/0003-npm-and-marketplace-publishing.md` | canales de distribución (npm, marketplace de Claude Code, bundle offline), tag guard y tareas del dueño | deja explícito qué se publica solo y con qué credenciales | revisión manual |
+| `docs/public/adr/0004-bilingual-documentation.md` | inglés canónico para agentes, espejo español de las entradas y referencias en inglés | evita duplicar contexto y mantenimiento sin perder al lector hispanohablante | revisión manual |
 | `docs/public/OBSERVABILITY.md` | pilares, métricas, trazas y SLOs | define qué significa estar sano | `node tools/cli.mjs report` |
 | `docs/public/PLAN.md` | fases y criterios de aceptación | contrato del MVP | revisión manual |
 | `docs/public/PROVENANCE.md` | origen de la documentación y licencias | auditabilidad legal | `node tools/cli.mjs trace --verify` |
