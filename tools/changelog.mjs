@@ -63,7 +63,7 @@ export function parseConventional(commit) {
   const match = /^([A-Za-z]+)(?:\(([^()]+)\))?(!)?:\s*(.+)$/.exec(commit.subject ?? '');
   if (!match) return null;
   const [, type, scope, bang, description] = match;
-  if (!(type in GROUPS)) return null;
+  if (!Object.hasOwn(GROUPS, type)) return null;
   const note = breakingNote(commit.body);
   return { type, scope: scope ?? '', description: description.trim(), breaking: Boolean(bang) || Boolean(note), breakingNote: note };
 }
@@ -118,10 +118,14 @@ export function defaultRange({ cwd, exec = defaultExec }) {
   return name ? `${name}..HEAD` : 'HEAD';
 }
 
-/** Commits in `range` with hash, subject and body; git failures yield []. */
+/** Commits in `range` with hash, subject and body; an empty range is []. */
 export function gitLogCommits({ cwd, range, exec = defaultExec }) {
   const result = exec('git', ['log', range, `--pretty=${FORMAT}`], { cwd });
-  if (result.status !== 0) return [];
+  if (result.status !== 0) {
+    const lines = String(result.stderr ?? '').split('\n').map((line) => line.trim()).filter(Boolean);
+    const detail = lines.find((line) => line.startsWith('fatal:')) ?? lines[0] ?? `exit ${result.status}`;
+    throw new Error(`git log ${range} failed: ${detail}`);
+  }
   return parseCommits(result.stdout);
 }
 
@@ -169,7 +173,14 @@ export function runChangelog({ root = process.cwd(), args = {}, exec = defaultEx
 function main() {
   const root = findRepoRoot();
   const args = parseArgs(process.argv.slice(2));
-  const result = runChangelog({ root, args });
+  let result;
+  try {
+    result = runChangelog({ root, args });
+  } catch (error) {
+    console.error(`changelog: ${error.message}`);
+    process.exitCode = 1;
+    return;
+  }
   if (!args.out && !args.write) process.stdout.write(result.markdown);
 }
 

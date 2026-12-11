@@ -75,10 +75,14 @@ El borrador se genera desde los mensajes de commit convencionales
 
 ```bash
 node tools/changelog.mjs                     # imprime el borrador (markdown a stdout)
-node tools/changelog.mjs --range v0.1.0..HEAD  # rango explícito (por defecto último tag..HEAD)
+node tools/changelog.mjs --range v0.1.0..HEAD  # rango explícito
 node tools/changelog.mjs --out reports/changelog.md  # escribe el borrador en un archivo
 node tools/changelog.mjs --write             # actualiza CHANGELOG.md (solo si se pide)
 ```
+
+Por defecto el rango es del último tag a `HEAD` (`git describe --tags
+--abbrev=0`); si el repo aún no tiene tags, es la historia completa (`HEAD`).
+Un rango inválido falla con exit 1 en vez de imprimir un borrador vacío.
 
 `feat` → Added, `fix` → Fixed, `perf` → Performance, `refactor` → Changed,
 `docs` → Documentation, `test` → Testing, `ci`/`build`/`chore` → Maintenance y

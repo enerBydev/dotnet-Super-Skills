@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  GROUP_ORDER,
   defaultRange,
   gitLogCommits,
   groupCommits,
@@ -43,7 +44,7 @@ function fakeExec({ log = LOG_OUTPUT, tag = 'v0.1.0', logStatus = 0 } = {}) {
   const exec = (command, args) => {
     calls.push([command, ...args]);
     if (args[0] === 'describe') return tag ? { status: 0, stdout: `${tag}\n`, stderr: '' } : { status: 128, stdout: '', stderr: 'fatal: No names found' };
-    if (args[0] === 'log') return { status: logStatus, stdout: log, stderr: '' };
+    if (args[0] === 'log') return { status: logStatus, stdout: logStatus === 0 ? log : '', stderr: logStatus === 0 ? '' : "fatal: ambiguous argument 'typo..HEAD'\nUse -- to separate paths" };
     return { status: 1, stdout: '', stderr: `unexpected: ${args.join(' ')}` };
   };
   exec.calls = calls;
@@ -107,6 +108,15 @@ test('changelog: breaking ! and BREAKING CHANGE footer both go to Breaking', () 
   assert.ok(!groups.Changed.some((entry) => entry.shortHash === '4444444'));
 });
 
+test('changelog: inherited Object keys like constructor/toString are not conventional', () => {
+  const commits = parseCommits([commit('aaaaaaa1111', 'constructor: validate null args'), commit('bbbbbbb2222', 'toString: fix rendering'), commit('ccccccc3333', 'hasOwnProperty: nope')].join('\n'));
+  for (const entry of commits) assert.equal(parseConventional(entry), null);
+  const { groups, ignored } = groupCommits(commits);
+  assert.equal(ignored.length, 3);
+  assert.ok(GROUP_ORDER.every((name) => groups[name].length === 0));
+  assert.match(renderChangelog(commits), /3 commit\(s\).*; 3 ignored/);
+});
+
 test('changelog: non-conventional commits are ignored and counted', () => {
   const { ignored } = groupCommits(parseCommits(LOG_OUTPUT));
   assert.deepEqual(
@@ -139,12 +149,15 @@ test('changelog: default range is last tag..HEAD, or HEAD without tags', () => {
   assert.equal(defaultRange({ cwd: '/repo', exec: fakeExec({ tag: null }) }), 'HEAD');
 });
 
-test('changelog: git log receives the range and a failing git yields no commits', () => {
+test('changelog: git log receives the range and a failing git throws', () => {
   const exec = fakeExec();
   assert.equal(gitLogCommits({ cwd: '/repo', range: 'v1.0.0..HEAD', exec }).length, 13);
   const [, ...args] = exec.calls.find((call) => call[1] === 'log');
   assert.deepEqual(args, ['log', 'v1.0.0..HEAD', '--pretty=%H%x00%s%x00%b%x00']);
-  assert.deepEqual(gitLogCommits({ cwd: '/repo', range: 'HEAD', exec: fakeExec({ logStatus: 128 }) }), []);
+  assert.throws(() => gitLogCommits({ cwd: '/repo', range: 'typo..HEAD', exec: fakeExec({ logStatus: 128 }) }), /git log typo\.\.HEAD failed: fatal: ambiguous argument/);
+  assert.throws(() => runChangelog({ root: '/repo', args: { _: ['typo..HEAD'] }, exec: fakeExec({ logStatus: 128 }) }), /git log typo\.\.HEAD failed/);
+  // An empty range is not a failure: git exits 0 with no output.
+  assert.deepEqual(gitLogCommits({ cwd: '/repo', range: 'HEAD..HEAD', exec: fakeExec({ log: '' }) }), []);
 });
 
 test('changelog: runChangelog prints by default and only writes --out when asked', () => {
