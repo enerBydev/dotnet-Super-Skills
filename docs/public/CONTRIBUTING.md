@@ -68,6 +68,27 @@ Reglas: hechos versionados ("desde .NET 9"), sin volcar páginas enteras, sin
 - Si añades o borras un archivo, actualiza `docs/public/FILE-MANIFEST.md`
   (`audit` falla si no coinciden).
 
+## CHANGELOG
+
+El borrador se genera desde los mensajes de commit convencionales
+(`type(scope)!: resumen`, con `BREAKING CHANGE:` en el footer si aplica):
+
+```bash
+node tools/changelog.mjs                     # imprime el borrador (markdown a stdout)
+node tools/changelog.mjs --range v0.1.0..HEAD  # rango explícito (por defecto último tag..HEAD)
+node tools/changelog.mjs --out reports/changelog.md  # escribe el borrador en un archivo
+node tools/changelog.mjs --write             # actualiza CHANGELOG.md (solo si se pide)
+```
+
+`feat` → Added, `fix` → Fixed, `perf` → Performance, `refactor` → Changed,
+`docs` → Documentation, `test` → Testing, `ci`/`build`/`chore` → Maintenance y
+cualquier cambio breaking (`!` o footer `BREAKING CHANGE:`) a Breaking. Los
+merges y mensajes no convencionales se ignoran pero se cuentan al final del
+borrador. `--write` inserta el bloque entre los marcadores
+`<!-- changelog:start -->` y `<!-- changelog:end -->` bajo `[Unreleased]`: el
+resultado **se revisa a mano** antes de commitear (agrupar, redactar para
+usuarios y mover lo que ya tenga versión asignada).
+
 ## Compile evals
 
 Los snippets de código de las skills se compilan de verdad:
