@@ -28,8 +28,8 @@ IA, más el pipeline que lo mantiene verificable.
 ├──────────────────────────────────────────────────────────────┤
 │  Verificación         test/ + reports/ + docs/public/         │
 ├──────────────────────────────────────────────────────────────┤
-│  Distribución         adapters/ (OpenCode, Claude, Codex,    │
-│                       Cursor) + install.sh                    │
+│  Distribución         adapters/ (12 harnesses) + install.sh   │
+│                       (install / upgrade / uninstall)          │
 ├──────────────────────────────────────────────────────────────┤
 │  Procedencia          .cache/raw ← repos de docs de Microsoft │
 │                       shared/source-lock.json                 │
@@ -106,7 +106,9 @@ Fuente (`shared/sources.yaml`): `id`, `title`, `kind`, `url`, `public_url`,
 ## Harnesses
 
 El core es Markdown + YAML + carga progresiva. Cada adaptador solo cambia el
-frontmatter y el layout:
+frontmatter y el layout. La tabla completa (rutas de proyecto y globales,
+formato, fuente oficial y notas) vive en
+[HARNESSES.md](HARNESSES.md); el resumen:
 
 | Harness | Formato | Layout |
 | --- | --- | --- |
@@ -114,6 +116,14 @@ frontmatter y el layout:
 | Claude Code | `SKILL.md` con `name/description` | `skills/<name>/` |
 | Codex | `AGENTS.md` + árbol de referencia | `dotnet-skills/<name>/` |
 | Cursor | rules `.mdc` + árbol de referencia | `rules/` + `dotnet-skills/` |
+| Cline | rules `.md` + skills | `rules/` + `skills/` |
+| Roo Code | rules `.md` + skills | `rules/` + `skills/` |
+| Continue | rules `.md` (frontmatter `name`) + skills | `rules/` + `skills/` |
+| Windsurf | rules `.md` (`trigger`) + `AGENTS.md` + skills | `rules/` + `skills/` |
+| GitHub Copilot | `*.instructions.md` (`applyTo`) + skills | `instructions/` + `skills/` |
+| Gemini CLI | `GEMINI.md` (raíz y subdirectorio) + skills | `GEMINI.md` + `skills/` |
+| Aider | `CONVENTIONS.md` + `.aider.conf.yml` (`read:`) | `dotnet-skills/` |
+| JetBrains AI Assistant | rules `.md` + skills | `rules/` + `skills/` |
 
 ## Límites conocidos
 
