@@ -28,7 +28,10 @@ function sandboxRepo() {
   return sandbox;
 }
 
-test('install.sh: valid bash and installs the OpenCode adapter', () => {
+// bash is required by install.sh; Windows only has it when Git Bash/WSL is installed.
+const HAS_BASH = spawnSync('bash', ['--version'], { encoding: 'utf8' }).status === 0;
+
+test('install.sh: valid bash and installs the OpenCode adapter', { skip: HAS_BASH ? false : 'bash is not available on this platform (install.sh is a bash script)' }, () => {
   const sandbox = sandboxRepo();
   const script = join(sandbox, 'install.sh');
   const syntax = spawnSync('bash', ['-n', script], { encoding: 'utf8' });
