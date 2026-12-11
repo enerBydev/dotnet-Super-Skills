@@ -376,9 +376,10 @@ node tools/cli.mjs excerpt --source <id> --path <rel> [--section <H2>] [--out <f
 Ejemplo:
 
 ```bash
-node tools/cli.mjs excerpt --source dotnet-docs --path docs/core/async/async-await.md
-node tools/cli.mjs excerpt --source dotnet-docs --path docs/core/async/async-await.md \
-  --section "Avoid blocking calls" --out /tmp/excerpt.md
+# <source-id> y <rel> salen de .cache/index.json (o de la ruta dentro del repo de docs)
+node tools/cli.mjs excerpt --source <source-id> --path <rel>
+node tools/cli.mjs excerpt --source <source-id> --path <rel> \
+  --section "<H2 del documento>" --out /tmp/excerpt.md
 ```
 
 ### `gaps`
@@ -787,7 +788,7 @@ Matices verificados:
 Cinco combinaciones reales:
 
 ```bash
-# 1. PR completo: los mismos gates que corre CI, sin tocar la red
+# 1. Gates principales de CI (validate.yml corre además adapters, report --check y dashboard)
 node tools/cli.mjs validate --today 2026-12-31
 node tools/cli.mjs eval
 node tools/cli.mjs trace --verify
@@ -800,9 +801,9 @@ node tools/cli.mjs pipeline --steps build,validate,eval,trace
 node tools/cli.mjs ingest --source aspnetcore-docs --max-files 50
 node tools/cli.mjs build --version 10.0
 
-# 4. Destilar una sección de un doc normalizado
-node tools/cli.mjs excerpt --source dotnet-docs --path docs/core/async/async-await.md \
-  --section "Avoid blocking calls" --out /tmp/excerpt.md
+# 4. Destilar una sección de un doc normalizado (paths desde .cache/index.json)
+node tools/cli.mjs excerpt --source <source-id> --path <rel> \
+  --section "<H2 del documento>" --out /tmp/excerpt.md
 
 # 5. Cerrar el bucle de gaps y ver el estado semanal
 node tools/cli.mjs gaps add "Async streams: missing cancellation notes" --skill dotnet-core
