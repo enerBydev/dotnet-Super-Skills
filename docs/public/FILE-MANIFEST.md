@@ -47,6 +47,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/npm-package.test.mjs` | prueba metadatos npm, manifiestos del plugin, contenido de `npm pack --dry-run` y el bin (`--help`, `list`, install/uninstall) | demuestra que el paquete publicado es correcto sin red | `npm test` |
 | `docs/public/ARCHITECTURE.md` | capas, flujo de datos y contratos | explica cómo encaja todo | revisión manual |
 | `docs/public/CONTRIBUTING.md` | cómo añadir fuentes, skills, referencias y tests | mantiene el proyecto extensible | revisión manual |
+| `docs/public/LANGUAGE.md` | política bilingüe: inglés canónico para agentes, espejo ES de los puntos de entrada, referencias en inglés y cómo actualizar ambos | define qué se traduce, qué no y el checklist de revisión | `test/translations.test.mjs` |
 | `docs/public/DECISIONS.md` | ADRs públicos | memoria del razonamiento | revisión manual |
 | `docs/public/OBSERVABILITY.md` | pilares, métricas, trazas y SLOs | define qué significa estar sano | `node tools/cli.mjs report` |
 | `docs/public/PLAN.md` | fases y criterios de aceptación | contrato del MVP | revisión manual |
@@ -77,15 +78,19 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `shared/sources.yaml` | registro de fuentes del ecosistema .NET | procedencia central | `node tools/cli.mjs validate` |
 | `shared/versions.yaml` | matriz LTS/STS/EOL | evita responder con versiones muertas | `node tools/cli.mjs validate` |
 | `skills/dotnet/SKILL.md` | router: fija TFM/versión y decide qué skill cargar | punto de entrada único | `node tools/cli.mjs validate` |
+| `skills/dotnet/SKILL.es.md` | espejo ES de `skills/dotnet/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-ai/SKILL.md` | dueña de ML.NET, Microsoft.Extensions.AI y Semantic Kernel | evita solape con core y aspnetcore | `node tools/cli.mjs validate` |
+| `skills/dotnet-ai/SKILL.es.md` | espejo ES de `skills/dotnet-ai/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-ai/references/ml-dotnet.md` | MLContext, pipelines, evaluación, guardado, AutoML y ONNX | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-ai/references/microsoft-extensions-ai.md` | IChatClient, IEmbeddingGenerator, middleware y DI | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-ai/references/semantic-kernel.md` | Kernel, plugins, function calling, filtros, vector stores y agentes | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-aspire/SKILL.md` | dueña de Aspire: AppHost, service discovery, ServiceDefaults, dashboard y despliegue | evita solape con aspnetcore y core | `node tools/cli.mjs validate` |
+| `skills/dotnet-aspire/SKILL.es.md` | espejo ES de `skills/dotnet-aspire/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-aspire/references/app-host.md` | modelo de recursos, referencias, parámetros, run vs publish y red | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-aspire/references/service-defaults.md` | OpenTelemetry, health checks, resiliencia y cuándo modificarlo | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-aspire/references/integrations-deploy.md` | integraciones, manifiesto, despliegue, dashboard y telemetría | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-core/SKILL.md` | dueño de C#, BCL, DI y hosting | evita solape de temas | `node tools/cli.mjs validate` |
+| `skills/dotnet-core/SKILL.es.md` | espejo ES de `skills/dotnet-core/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-core/references/async-await.md` | async correcto, cancellation y deadlocks | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-core/references/dependency-injection.md` | lifetimes, options, HttpClient y scopes | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-core/references/hosting-configuration-logging.md` | generic host, precedencia de configuración, validación de options, logging y shutdown | material cargable bajo demanda | `node tools/cli.mjs eval` |
@@ -96,62 +101,76 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `skills/dotnet-core/references/memory-management.md` | GC, generaciones, raíces, finalizers, WeakReference y KeepAlive | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-core/references/linq.md` | ejecución diferida, IQueryable, Any vs Count, GroupBy/Lookup, proyección y N+1 | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-aspnetcore/SKILL.md` | dueño de ASP.NET Core | evita solape con core | `node tools/cli.mjs validate` |
+| `skills/dotnet-aspnetcore/SKILL.es.md` | espejo ES de `skills/dotnet-aspnetcore/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-aspnetcore/references/minimal-apis.md` | endpoints, binding, results y OpenAPI | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-aspnetcore/references/openapi.md` | OpenAPI integrado: AddOpenApi/MapOpenApi, transformers, TypedResults, comentarios XML, migración desde Swashbuckle y UI solo en desarrollo | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-aspnetcore/references/middleware-hosting.md` | orden del pipeline, hosting y configuración | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-security/SKILL.md` | dueña de seguridad: authn/authz, secretos, data protection y hardening web | evita solape con aspnetcore | `node tools/cli.mjs validate` |
+| `skills/dotnet-security/SKILL.es.md` | espejo ES de `skills/dotnet-security/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-security/references/authentication-authorization.md` | schemes, JWT/OIDC, políticas, requirements/handlers y claims | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-security/references/secrets-data-protection.md` | user secrets, Key Vault, managed identity, IDataProtector y key ring | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-security/references/web-hardening.md` | CORS, CSRF/antiforgery, headers, rate limiting, HTTPS/HSTS y XSS | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-security.yaml` | hechos mínimos que la skill de seguridad debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `skills/dotnet-blazor/SKILL.md` | dueño de Blazor: componentes, render modes, estado y formularios | evita solape con aspnetcore | `node tools/cli.mjs validate` |
+| `skills/dotnet-blazor/SKILL.es.md` | espejo ES de `skills/dotnet-blazor/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-blazor/references/render-modes.md` | hosting models, render modes, prerendering y límites entre modos | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-blazor/references/components-and-state.md` | parámetros, ciclo de vida, `@key`, cascading, DI, estado y disposal | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-blazor/references/forms-validation.md` | EditForm, inputs, validación y antiforgery | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-cloud/SKILL.md` | dueña de Azure para .NET: hosting, identidad, secretos, despliegue y operación | evita solape con aspnetcore, security y aspire | `node tools/cli.mjs validate` |
+| `skills/dotnet-cloud/SKILL.es.md` | espejo ES de `skills/dotnet-cloud/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-cloud/references/hosting-models.md` | App Service vs Container Apps vs Functions, planes, cold starts y escalado | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-cloud/references/identity-and-secrets.md` | DefaultAzureCredential, managed identity, Key Vault y App Configuration | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-cloud/references/deployment-and-operations.md` | CI/CD, slots y swaps, health checks, OpenTelemetry y costes | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-efcore/SKILL.md` | dueño de EF Core | evita solape con core | `node tools/cli.mjs validate` |
+| `skills/dotnet-efcore/SKILL.es.md` | espejo ES de `skills/dotnet-efcore/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-efcore/references/migrations.md` | migraciones y despliegue a producción | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-efcore/references/query-performance.md` | N+1, tracking, split queries y bulk | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-efcore/references/transactions-and-concurrency.md` | transacciones implícitas y explícitas, execution strategies, savepoints, niveles de aislamiento y tokens de concurrencia | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-data/SKILL.md` | dueña de ADO.NET y micro-ORMs (Dapper): SQL crudo, pooling y transacciones | evita solape con efcore | `node tools/cli.mjs validate` |
+| `skills/dotnet-data/SKILL.es.md` | espejo ES de `skills/dotnet-data/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-data/references/ado-net.md` | DbConnection/DbCommand/DbDataReader, parámetros, execute shapes y CommandBehavior | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-data/references/dapper.md` | APIs de Dapper, multi-mapping, QueryMultiple, type handlers y comparación con EF Core | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-data/references/transactions-and-pooling.md` | DbTransaction, TransactionScope, Unit of Work, pooling, reintentos y testing | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-architecture/SKILL.md` | dueña de arquitectura: límites, capas, DDD, CQRS, consistencia, monolito vs microservicios, resiliencia y estrategia de tests | evita solape con aspire, cloud, efcore y testing | `node tools/cli.mjs validate` |
+| `skills/dotnet-architecture/SKILL.es.md` | espejo ES de `skills/dotnet-architecture/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-architecture/references/clean-architecture-ddd.md` | capas vs arquitectura limpia, inversión de dependencias, bloques DDD, contextos delimitados, invariantes del agregado y modelo anémico | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-architecture/references/cqrs-and-messaging.md` | CQRS, handlers y behaviors, eventos de dominio vs integración, outbox, consumidores idempotentes, consistencia eventual y sagas | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-architecture/references/structuring-and-resilience.md` | monolito modular vs microservicios, propiedad del dato, gateway/BFF, políticas de resiliencia, health checks y capacidad | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-architecture/references/testing-strategy.md` | tests de agregados, handlers con fakes, integración con Testcontainers, contratos y punta a punta; fakes vs infraestructura real | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-architecture.yaml` | hechos mínimos que la skill de arquitectura debe contener (Clean Architecture, DDD, CQRS, eventos) | regresión factual | `node tools/cli.mjs eval` |
 | `skills/dotnet-grpc/SKILL.md` | dueño de gRPC: contratos proto, servicios, canales, deadlines y streaming | evita solape con aspnetcore y signalr | `node tools/cli.mjs validate` |
+| `skills/dotnet-grpc/SKILL.es.md` | espejo ES de `skills/dotnet-grpc/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-grpc/references/services-protobuf.md` | .proto, Protobuf en .NET, codegen, servicios, interceptores, errores y versionado | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-grpc/references/clients-channels.md` | Grpc.Net.Client, reutilización de canales, client factory, deadlines, reintentos y auth | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-grpc/references/streaming-interop.md` | tipos de streaming, gRPC-Web, transcoding JSON y rendimiento | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-signalr/SKILL.md` | dueño de SignalR: hubs, clientes, auth, escala y reconexión | evita solape con aspnetcore | `node tools/cli.mjs validate` |
+| `skills/dotnet-signalr/SKILL.es.md` | espejo ES de `skills/dotnet-signalr/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-signalr/references/hubs-and-clients.md` | hubs, `IHubContext`, clientes .NET/JS y streaming | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-signalr/references/auth-and-groups.md` | autenticación, autorización, identidad y grupos | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-signalr/references/scale-and-reliability.md` | backplane, sticky sessions, reconexión, keepalive y límites | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-testing/SKILL.md` | dueño del testing con xUnit | evita solape con efcore | `node tools/cli.mjs validate` |
+| `skills/dotnet-testing/SKILL.es.md` | espejo ES de `skills/dotnet-testing/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-testing/references/xunit.md` | facts/theories/fixtures/paralelismo | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-testing/references/testcontainers-integration.md` | contenedores Docker reales: builders, wait strategies, fixtures, Ryuk, `WebApplicationFactory`, bases de datos por colección y CI sin Docker | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-testing/references/mocking-and-fakes.md` | dobles de prueba: fakes/mocks/stubs, NSubstitute o Moq, `TimeProvider`/`FakeTimeProvider` y fakes de `HttpMessageHandler` | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-perf/SKILL.md` | dueña de rendimiento: medición, profiling, allocations y tuning de GC | evita solape con core y efcore | `node tools/cli.mjs validate` |
+| `skills/dotnet-perf/SKILL.es.md` | espejo ES de `skills/dotnet-perf/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-perf/references/benchmarking.md` | BenchmarkDotNet, metodología de medición y comparación antes/después | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-perf/references/profiling-diagnostics.md` | dotnet-counters/trace/dump/gcdump, EventPipe, OpenTelemetry y flame graphs | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-perf/references/allocations-and-gc.md` | reducir allocations (Span, ArrayPool, boxing), modos de GC, LOH y pooling | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `evals/golden-qa/dotnet-perf.yaml` | hechos mínimos que la skill de rendimiento debe contener | regresión factual | `node tools/cli.mjs eval` |
 | `skills/dotnet-maui/SKILL.md` | dueño de .NET MAUI (XAML, Shell, DI, rendimiento) | evita solape con core | `node tools/cli.mjs validate` |
+| `skills/dotnet-maui/SKILL.es.md` | espejo ES de `skills/dotnet-maui/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-maui/references/xaml-and-mvvm.md` | XAML, bindings compilados, MVVM y estilos | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-maui/references/navigation-shell.md` | Shell, rutas, parámetros, modales y back button | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-maui/references/di-platform-performance.md` | DI, plataformas, handlers, trimming/AOT y despliegue | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-nuget/SKILL.md` | dueña de NuGet: empaquetado, versionado y publicación | evita solape con core | `node tools/cli.mjs validate` |
+| `skills/dotnet-nuget/SKILL.es.md` | espejo ES de `skills/dotnet-nuget/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-nuget/references/packaging.md` | metadata de pack, nuspec vs csproj, símbolos y CPM | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-nuget/references/versioning.md` | SemVer, rangos, floating, lock files y resolución | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-nuget/references/publishing.md` | feeds, API keys, trusted publishing, push y deprecación | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-workers/SKILL.md` | dueña del procesamiento en segundo plano: BackgroundService, colas y despliegue de workers | evita solape con core y aspnetcore | `node tools/cli.mjs validate` |
+| `skills/dotnet-workers/SKILL.es.md` | espejo ES de `skills/dotnet-workers/SKILL.md` para lectura humana | bilingüe ES/EN sin duplicar las referencias | `test/translations.test.mjs` |
 | `skills/dotnet-workers/references/background-services.md` | IHostedService vs BackgroundService, ciclo de vida, shutdown, excepciones y DI con scopes | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-workers/references/queues-and-channels.md` | colas con Channel<T>, capacidad, backpressure, idempotencia y mensajes venenosos | material cargable bajo demanda | `node tools/cli.mjs eval` |
 | `skills/dotnet-workers/references/scheduling-and-deployment.md` | PeriodicTimer, TimeProvider, plantilla Worker, Windows/systemd/contenedor, health checks y telemetría | material cargable bajo demanda | `node tools/cli.mjs eval` |
@@ -169,6 +188,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/link-check.test.mjs` | prueba dedupe, concurrencia acotada, timeout, reintentos y fallos aislados | demuestra que un link roto nunca tumba la validación | `npm test` |
 | `test/manifest.test.mjs` | prueba hashes estables, exclusiones y diffs | demuestra la detección de cambios | `npm test` |
 | `test/markdown.test.mjs` | prueba frontmatter, includes, secciones y links | demuestra el parsing | `npm test` |
+| `test/translations.test.mjs` | exige `SKILL.es.md` por skill con `translation_of`/`language`, mismo número de fences que `SKILL.md` y ningún espejo como punto de entrada de harness | demuestra que el bilingüe no rompe el routing | `npm test` |
 | `test/mcp.test.mjs` | prueba índice BM25, búsqueda y el servidor MCP por stdio | demuestra el servidor de búsqueda | `npm test` |
 | `test/validate.test.mjs` | prueba casos buenos y malos (descripción, link, presupuesto, versión, router) | demuestra los gates | `npm test` |
 | `test/yaml.test.mjs` | prueba el parser YAML y `sources.yaml` | demuestra el contrato del parser | `npm test` |
