@@ -57,6 +57,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `docs/public/PLAN.md` | fases y criterios de aceptación | contrato del MVP | revisión manual |
 | `docs/public/PROVENANCE.md` | origen de la documentación y licencias | auditabilidad legal | `node tools/cli.mjs trace --verify` |
 | `docs/public/RELEASE.md` | proceso de release, rollback y protección de `main` | publicar versiones de forma reproducible y reversible | revisión manual |
+| `docs/public/SKILL-VERSIONING.md` | SemVer del paquete vs aplicabilidad .NET, bumps, ciclo de vida y deprecación de skills, propiedad de temas, política de versiones y cadencia de revisión | evita que contenido y paquete se desincronicen al añadir, renombrar o retirar skills | revisión manual |
 | `docs/public/OFFLINE-INSTALL.md` | verificación de checksum y firma, extracción e instalación por harness sin red | distribución offline auditable | revisión manual |
 | `docs/public/PUBLISHING.md` | cómo publicar en npm, distribuir el plugin de Claude Code y llegar al resto de harnesses | unifica la distribución y separa lo que solo puede hacer el dueño | revisión manual |
 | `docs/public/FILE-MANIFEST.md` | este inventario | demuestra función y existencia de cada archivo | `node tools/cli.mjs audit` |
