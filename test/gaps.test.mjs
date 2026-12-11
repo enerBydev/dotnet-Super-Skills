@@ -137,3 +137,7 @@ test('gaps lib: missing sections are created on demand', () => {
   assert.ok(next.includes('## Closed'));
   assert.equal(GAPS_TEMPLATE.includes('## Closed'), true);
 });
+
+test('gaps add: rejects impossible calendar dates', () => {
+  assert.throws(() => addGap(GAPS_TEMPLATE, { message: 'x', date: '2026-13-40' }), /invalid gap date/);
+});

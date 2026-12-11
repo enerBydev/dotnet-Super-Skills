@@ -85,7 +85,6 @@ build. Para añadir un snippet, amplía `Snippets.cs` y corre
 `node tools/compile-eval.mjs`: si compila, añade el caso a
 `test/compile-eval.test.mjs` solo cuando pruebe un contrato distinto.
 
-
 ## Ingestar referencia de API (XML doc comments)
 
 `build --api-xml <dir>` lee cada `*.xml` del directorio y escribe un markdown

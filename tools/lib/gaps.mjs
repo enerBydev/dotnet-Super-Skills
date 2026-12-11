@@ -1,3 +1,5 @@
+import { parseDate } from './freshness.mjs';
+
 // Append-only knowledge-gap log (gaps.md at the repo root).
 //
 // Entries are never rewritten: `add` appends to "## Open" and `close` moves the
@@ -80,7 +82,7 @@ function appendToSection(lines, heading, entry) {
 export function addGap(text, { message, skill = null, date }) {
   const clean = String(message ?? '').replace(/\s+/g, ' ').trim();
   if (!clean) throw new Error('gap message is empty');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date))) throw new Error(`invalid gap date: ${date}`);
+  if (!parseDate(date)) throw new Error(`invalid gap date: ${date}`);
   const lines = ensureSections(text).split('\n');
   const entry = `- [ ] (${date}) ${skill ? `[${skill}] ` : ''}${clean}`;
   return appendToSection(lines, 'Open', entry).join('\n');
