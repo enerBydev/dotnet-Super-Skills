@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import * as adapters from './commands/adapters.mjs';
+import * as agentEval from './commands/agent-eval.mjs';
 import * as audit from './commands/audit.mjs';
 import * as build from './commands/build.mjs';
 import * as digest from './commands/digest.mjs';
@@ -24,6 +25,7 @@ const COMMANDS = {
   adapters: adapters.run,
   validate: validate.run,
   eval: evaluate.run,
+  'agent-eval': agentEval.run,
   report: report.run,
   trace: trace.run,
   audit: audit.run,
@@ -43,6 +45,7 @@ Commands:
   adapters    Generate harness adapters (opencode, claude, codex, cursor) under adapters/
   validate    Schema, budgets, provenance and link checks for sources and skills
   eval        Routing proxy + golden QA coverage evals
+  agent-eval  Real agent evals through a harness CLI (--harness h, --case id, --max-cases N, --timeout ms, --json; needs credentials, costs money)
   trace       Provenance chain per reference (--skill name, --json, --verify)
   audit       Verify docs/public/FILE-MANIFEST.md against the repository
   report      Aggregate everything into reports/health.md (--check enforces shared/metrics-baseline.json)

@@ -72,3 +72,14 @@ cases:
       - "value equality"
     sources:
       - https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/record
+
+  - skill: dotnet-core
+    question: Why is a singleton depending on a scoped service a bug, and what is the correct lifetime for IOptionsMonitor?
+    must_include:
+      - "captive dependency"
+      - "singleton"
+      - "scoped"
+      - "IOptionsMonitor<T>"
+    sources:
+      - https://learn.microsoft.com/dotnet/core/extensions/dependency-injection
+      - https://learn.microsoft.com/dotnet/core/extensions/options

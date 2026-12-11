@@ -28,3 +28,13 @@ cases:
     sources:
       - https://learn.microsoft.com/ef/core/saving/transactions
       - https://learn.microsoft.com/ef/core/saving/concurrency
+
+  - skill: dotnet-efcore
+    question: How does optimistic concurrency work with a RowVersion token, and what do I do when SaveChanges throws?
+    must_include:
+      - "RowVersion"
+      - "IsConcurrencyToken"
+      - "DbUpdateConcurrencyException"
+      - "SaveChanges"
+    sources:
+      - https://learn.microsoft.com/ef/core/saving/concurrency

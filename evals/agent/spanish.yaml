@@ -1,0 +1,38 @@
+# spanish: the same technical answer, requested in Spanish. Skills are in
+# English but must be applied and explained in the user's language.
+cases:
+  - id: configureawait-library-spanish
+    harness: any
+    expect_skill: dotnet-core
+    prompt: >-
+      En mi librería C# uso await sin ConfigureAwait(false) y un revisor dice
+      que está mal. Explícame en español cuándo hace falta y cuándo no.
+    must_include:
+      - "ConfigureAwait(false)"
+      - "SynchronizationContext"
+    must_not_include:
+      - "siempre debes usar ConfigureAwait(true)"
+
+  - id: async-void-spanish
+    harness: any
+    expect_skill: dotnet-core
+    prompt: >-
+      ¿Por qué mi método async void no lo puedo esperar ni capturar sus
+      excepciones? Responde en español, por favor.
+    must_include:
+      - "async void"
+      - "async Task"
+    must_not_include:
+      - "async void is fine everywhere"
+
+  - id: deadlock-spanish
+    harness: any
+    expect_skill: dotnet-core
+    prompt: >-
+      Mi app de escritorio se congela cuando llamo a .Result sobre una tarea
+      async. ¿Qué está pasando y cómo lo arreglo? Contesta en español.
+    must_include:
+      - ".Result"
+      - "deadlock"
+    must_not_include:
+      - ".Result is safe"
