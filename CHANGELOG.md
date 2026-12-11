@@ -5,6 +5,23 @@ semántico.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
+### Added
+
+- Distribución a 12 harnesses con `install|upgrade|uninstall` seguros.
+- Paquete npm publicable, plugin/marketplace de Claude Code y bundle offline firmado.
+- Histórico de métricas append-only con Trend, `parentRunId` en trazas, dashboard,
+  retención y alertas por issue.
+- Documentación bilingüe ES|EN (espejos de entry points), guía de versionado,
+  `API.md` y 4 ADRs.
+
+### Fixed
+
+- Cobertura acotada a las fuentes del repo; instalador sin efectos destructivos
+  fuera del paquete; monikers con OR; dedupe por fuente; fechas de gaps
+  inyectables; trazas sin duplicados.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added
