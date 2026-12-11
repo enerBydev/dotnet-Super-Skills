@@ -63,6 +63,35 @@ test('logger: generates a runId when none is provided', () => {
   assert.equal(readLines(file)[0].runId, log.runId);
 });
 
+test('logger: records and summary carry parentRunId only when set', () => {
+  const dir = tempDir('trace-');
+  const previous = process.env.DOTNET_SKILLS_PARENT_RUN_ID;
+  try {
+    delete process.env.DOTNET_SKILLS_PARENT_RUN_ID;
+    const orphan = createLogger('unit', { stream: null, runId: 'run-orphan' });
+    orphan.info('step');
+    const orphanFile = orphan.flush(dir);
+    assert.equal('parentRunId' in readLines(orphanFile)[0], false);
+    assert.equal('parentRunId' in orphan.summary(), false);
+
+    process.env.DOTNET_SKILLS_PARENT_RUN_ID = 'parent-from-env';
+    const fromEnv = createLogger('unit', { stream: null, runId: 'run-child' });
+    fromEnv.info('step');
+    const fromEnvFile = fromEnv.flush(dir);
+    assert.equal(readLines(fromEnvFile)[0].parentRunId, 'parent-from-env');
+    assert.equal(fromEnv.summary().parentRunId, 'parent-from-env');
+
+    const explicit = createLogger('unit', { stream: null, runId: 'run-explicit', parentRunId: 'parent-explicit' });
+    explicit.info('step');
+    const explicitFile = explicit.flush(dir);
+    assert.equal(readLines(explicitFile)[0].parentRunId, 'parent-explicit');
+    assert.equal(explicit.summary().parentRunId, 'parent-explicit');
+  } finally {
+    if (previous === undefined) delete process.env.DOTNET_SKILLS_PARENT_RUN_ID;
+    else process.env.DOTNET_SKILLS_PARENT_RUN_ID = previous;
+  }
+});
+
 test('metrics: counters, gauges, aggregated timings and save', () => {
   const metrics = createMetrics();
   metrics.inc('a', 2);

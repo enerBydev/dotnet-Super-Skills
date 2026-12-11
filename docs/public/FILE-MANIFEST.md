@@ -176,7 +176,8 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `test/cli-args.test.mjs` | prueba `--key value`, `--key=value`, flags y posicionales | evita regresiones del CLI | `npm test` |
 | `test/install.test.mjs` | valida bash, la instalación en OpenCode y el ciclo install → upgrade → uninstall con archivos de usuario | demuestra la distribución reversible | `npm test` |
 | `test/package.test.mjs` | prueba contenido del bundle, checksum, SKIP de firma sin gpg, firma con gpg falso, tar reproducible y versión en el nombre | demuestra el bundle offline sin red ni gpg real | `npm test` |
-| `test/logger-metrics.test.mjs` | prueba traza JSONL y agregación de métricas | demuestra observabilidad | `npm test` |
+| `test/logger-metrics.test.mjs` | prueba traza JSONL, `parentRunId` opcional y agregación de métricas | demuestra observabilidad | `npm test` |
+| `test/run-context.test.mjs` | prueba `childEnv`/`pipelineSteps` puros y un pipeline real (`--steps validate`) con `parentRunId` en la traza hija | demuestra la jerarquía de trazas sin ejecutar el CLI en los helpers | `npm test` |
 | `test/monikers.test.mjs` | prueba rangos DocFX y comparación de versiones | demuestra el filtrado por versión | `npm test` |
 | `test/report.test.mjs` | prueba la agregación en `health.md` | demuestra el dashboard | `npm test` |
 | `test/retry.test.mjs` | prueba backoff exponencial y agotamiento | demuestra la resiliencia de red | `npm test` |
@@ -206,7 +207,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `tools/lib/freshness.mjs` | parseo estricto `YYYY-MM-DD`, clasificación 90/180 días y resumen de docs normalizados | convierte la frescura en un gate ejecutable | `test/freshness.test.mjs` |
 | `tools/lib/frontmatter.mjs` | parseo y serialización de frontmatter | contrato común de documentos | `test/markdown.test.mjs` |
 | `tools/lib/link-check.mjs` | comprobación HTTP con concurrencia acotada, dedupe, timeout y reintentos | verifica links reales sin tumbar la validación | `test/link-check.test.mjs` |
-| `tools/lib/logger.mjs` | trazas JSONL con runId | observabilidad de cada ejecución | `node tools/cli.mjs validate` genera traza |
+| `tools/lib/logger.mjs` | trazas JSONL con runId y parentRunId opcional | observabilidad de cada ejecución | `node tools/cli.mjs validate` genera traza |
 | `tools/lib/manifest.mjs` | hashes SHA-256 y diffs de manifiestos | ingesta incremental | `test/manifest.test.mjs` |
 | `tools/lib/markdown.mjs` | includes, secciones, links y utilidades | normalización del contenido | `test/markdown.test.mjs` |
 | `tools/lib/metrics.mjs` | contadores, gauges y timings | medición | `node tools/cli.mjs report` |
@@ -215,6 +216,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | `tools/lib/skills.mjs` | carga de skills y referencias | contrato único de contenido | `test/validate.test.mjs` |
 | `tools/lib/yaml.mjs` | parser YAML de subconjunto documentado | base sin dependencias | `test/yaml.test.mjs` |
 | `tools/lib/cli-args.mjs` | parsing de argumentos `--key value` | contrato único del CLI | `test/cli-args.test.mjs` |
+| `tools/lib/run-context.mjs` | helpers puros de contexto de ejecución: `childEnv` (clona el env y fija `DOTNET_SKILLS_PARENT_RUN_ID`) y `pipelineSteps` | correlaciona trazas padre/hijo sin mutar `process.env` | `test/run-context.test.mjs` |
 | `tools/lib/llm-runner.mjs` | ejecuta un runner LLM opcional vía stdin | sustituye el proxy sin dependencias | `test/eval.test.mjs` |
 | `tools/lib/agent-runner.mjs` | detecta CLIs de harness (`command -v`), descubre su invocación no interactiva desde `--help` y ejecuta un prompt con timeout | evals reales sin inventar flags ni asumir un CLI instalado | `test/agent-eval.test.mjs` |
 | `tools/commands/agent-eval.mjs` | corre casos `evals/agent/*.yaml` en un sandbox con las skills instaladas y los puntúa | mide comportamiento real (anti-sicofancia, honestidad, español) | `test/agent-eval.test.mjs` |

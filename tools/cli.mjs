@@ -18,6 +18,7 @@ import { createLogger } from './lib/logger.mjs';
 import { createMetrics } from './lib/metrics.mjs';
 import { findRepoRoot, repoPaths } from './lib/repo.mjs';
 import { parseArgs } from './lib/cli-args.mjs';
+import { childEnv, pipelineSteps } from './lib/run-context.mjs';
 
 const COMMANDS = {
   ingest: ingest.run,
@@ -57,21 +58,45 @@ Commands:
   help        Show this help
 `;
 
+/**
+ * Sequential pipeline with its own trace: each child command inherits
+ * DOTNET_SKILLS_PARENT_RUN_ID=<pipeline runId>, so a step's JSONL records point
+ * back at `<runId>-pipeline.jsonl` (one step.start/step.end pair per step).
+ */
 function runPipeline(root, args) {
-  const steps = String(args.steps ?? 'build,validate,eval,trace,adapters,audit,report')
-    .split(',')
-    .map((step) => step.trim())
-    .filter(Boolean);
+  const paths = repoPaths(root);
+  const steps = pipelineSteps(args);
+  const log = createLogger('pipeline');
+  const metrics = createMetrics();
+  const started = performance.now();
+  const env = childEnv(process.env, log.runId);
+  let failed = null;
+  let executed = 0;
+  log.info('pipeline.start', { msg: steps.join(',') });
   for (const step of steps) {
-    console.error(`\n==> pipeline: ${step}`);
+    log.info('step.start', { step, msg: step });
+    const stepStarted = performance.now();
     const extra = step === 'report' ? ['--check'] : [];
-    const child = spawnSync(process.execPath, [join(root, 'tools', 'cli.mjs'), step, ...extra], { stdio: 'inherit', cwd: root, env: process.env });
-    if (child.status !== 0) {
-      console.error(`pipeline: step "${step}" failed`);
-      process.exitCode = 1;
-      return;
+    const child = spawnSync(process.execPath, [join(root, 'tools', 'cli.mjs'), step, ...extra], { stdio: 'inherit', cwd: root, env });
+    executed++;
+    const durationMs = Math.round(performance.now() - stepStarted);
+    const exitCode = child.status ?? 1;
+    metrics.observe(step, durationMs);
+    if (exitCode !== 0) {
+      failed = step;
+      log.error('step.end', { step, exitCode, durationMs, msg: child.error ? child.error.message : `step "${step}" failed` });
+      break;
     }
+    log.info('step.end', { step, exitCode, durationMs, msg: `${step} ok (${durationMs}ms)` });
   }
+  const durationMs = Math.round(performance.now() - started);
+  metrics.gauge('steps', executed);
+  metrics.gauge('failed_steps', failed ? 1 : 0);
+  metrics.observe('command', durationMs);
+  metrics.save(join(paths.metrics, 'pipeline.json'), { command: 'pipeline', runId: log.runId });
+  log.info('pipeline.end', { msg: failed ? `failed at ${failed}` : `${steps.length} steps ok`, durationMs });
+  log.flush(paths.traces);
+  if (failed) process.exitCode = 1;
 }
 
 async function main() {
