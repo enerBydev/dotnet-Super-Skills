@@ -82,13 +82,14 @@ jobs:
       - name: Verify the version is on the registry
         if: steps.check.outputs.skip != 'true' && (github.event.inputs.mode || 'publish') == 'publish'
         run: |
-          for attempt in $(seq 1 12); do
+          # Registry propagation after a trusted publish can take a few minutes.
+          for attempt in $(seq 1 20); do
             published="$(npm view dotnet-super-skills@${VERSION} version 2>/dev/null || true)"
             if [ "$published" = "${VERSION}" ]; then
               echo "verified dotnet-super-skills@${VERSION}"
               exit 0
             fi
-            sleep 10
+            sleep 15
           done
-          echo "::error::dotnet-super-skills@${VERSION} not visible on npm after ~2 minutes"
+          echo "::error::dotnet-super-skills@${VERSION} not visible on npm after ~5 minutes"
           exit 1
