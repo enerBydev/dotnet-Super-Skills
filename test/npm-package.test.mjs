@@ -101,7 +101,9 @@ test('package: README documents how to install the plugin from the marketplace',
 
 test('package: npm pack --dry-run ships the expected files and no generated junk', () => {
   const sandbox = sandboxRepo();
-  const pack = spawnSync('npm', ['pack', '--dry-run', '--json'], { cwd: sandbox, encoding: 'utf8' });
+  // On Windows npm is a .cmd shim: spawnSync cannot resolve the bare name.
+  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  const pack = spawnSync(npm, ['pack', '--dry-run', '--json'], { cwd: sandbox, encoding: 'utf8' });
   assert.equal(pack.status, 0, pack.stderr);
   const report = JSON.parse(pack.stdout);
   const [manifest] = Object.values(report);
