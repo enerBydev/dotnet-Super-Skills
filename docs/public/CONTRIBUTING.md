@@ -4,6 +4,12 @@
 
 Node.js >= 20 y git. No hay `npm install`: el tooling usa solo la stdlib.
 
+La CI nativa de Windows solo cubre el tooling Node (pipeline, tests de
+librerías y documentos): `install.sh` es un script POSIX de bash, así que sus
+tests (y los del launcher que lo invoca) se saltan explícitamente en `win32`.
+En Windows el soporte es vía WSL o Git Bash, que no se valida en la matriz; en
+Linux y macOS esos tests siguen corriendo sin cambios.
+
 `docs/internal` es un submódulo privado: el clon público se hace **sin**
 `--recurse-submodules`, y cada mantenedor inicializa el submódulo aparte
 (`git submodule update --init docs/internal`, requiere acceso al repo privado).

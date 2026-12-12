@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { join } from 'node:path';
 import { splitFrontmatter, stringifyFrontmatter } from '../tools/lib/frontmatter.mjs';
 import { classifyLink, estimateTokens, extractLinks, resolveIncludes, slugify, splitSections } from '../tools/lib/markdown.mjs';
+import { tempDir } from './helpers.mjs';
 
 test('frontmatter: split and roundtrip', () => {
   const doc = `---\nname: demo\nmetadata:\n  versions:\n    - "8.0"\n    - "10.0"\n---\n\n# Body\n`;
@@ -15,16 +17,20 @@ test('frontmatter: split and roundtrip', () => {
 });
 
 test('markdown: includes resolve recursively and detect cycles', () => {
+  // Keys must match what path.resolve returns on this platform (on Windows
+  // '/docs/a.md' resolves to 'C:\\docs\\a.md'), so build them from a real dir.
+  const base = tempDir('markdown-includes-');
   const files = {
-    '/docs/a.md': 'A\n[!INCLUDE [b](includes/b.md)]',
-    '/docs/includes/b.md': 'B\n[!INCLUDE [c](c.md)]',
-    '/docs/includes/c.md': 'C',
-    '/docs/x.md': '[!INCLUDE [y](y.md)]',
-    '/docs/y.md': '[!INCLUDE [x](x.md)]',
+    [join(base, 'docs', 'a.md')]: 'A\n[!INCLUDE [b](includes/b.md)]',
+    [join(base, 'docs', 'includes', 'b.md')]: 'B\n[!INCLUDE [c](c.md)]',
+    [join(base, 'docs', 'includes', 'c.md')]: 'C',
+    [join(base, 'docs', 'x.md')]: '[!INCLUDE [y](y.md)]',
+    [join(base, 'docs', 'y.md')]: '[!INCLUDE [x](x.md)]',
   };
   const readFile = (path) => files[path];
-  assert.equal(resolveIncludes('[!INCLUDE [a](a.md)]', { baseDir: '/docs', readFile }), 'A\nB\nC');
-  assert.throws(() => resolveIncludes('[!INCLUDE [x](x.md)]', { baseDir: '/docs', readFile }), /circular/);
+  const baseDir = join(base, 'docs');
+  assert.equal(resolveIncludes('[!INCLUDE [a](a.md)]', { baseDir, readFile }), 'A\nB\nC');
+  assert.throws(() => resolveIncludes('[!INCLUDE [x](x.md)]', { baseDir, readFile }), /circular/);
 });
 
 test('markdown: sections ignore headings inside code fences', () => {

@@ -603,6 +603,8 @@ case "$COMMAND" in
   upgrade) echo "upgraded ($HARNESS, $SCOPE): $INSTALLED file(s) refreshed, $BACKED_UP backed up, $SKIPPED skipped" ;;
   uninstall)
     echo "uninstalled ($HARNESS, $SCOPE): $REMOVED file(s) removed"
-    for line in "${REPORTED[@]}"; do echo "  $line"; done
+    # Bash 3.2 (macOS) treats an empty array expansion as unbound under
+    # set -u (fixed in bash 4.4): only expand it when it has elements.
+    for line in ${REPORTED[@]+"${REPORTED[@]}"}; do echo "  $line"; done
     ;;
 esac
