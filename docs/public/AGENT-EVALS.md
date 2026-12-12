@@ -61,6 +61,53 @@ Un caso fijado a un harness solo se selecciona si `--harness` coincide con él
 - Nunca lo metas en CI sin presupuesto y credencial almacenada: por eso no está
   en el pipeline ni en `npm test`.
 
+## CI
+
+El workflow `.github/workflows/agent-eval.yml` corre estos evals de forma
+opcional: a mano (`workflow_dispatch`) o semanalmente (lunes). **No** forma
+parte de `validate.yml`, `npm test` ni el pipeline.
+
+**Habilitarlo (solo el dueño).** Sin clave configurada el job no falla: el paso
+`Check credentials` avisa con un notice y los pasos que cuestan dinero se
+saltan.
+
+```bash
+gh secret set ANTHROPIC_API_KEY   # harness claude
+gh secret set OPENAI_API_KEY      # harness codex
+gh workflow run agent-eval.yml -f harness=claude -f max_cases=2
+```
+
+**Entradas y topes de coste.**
+
+| Control | Valor | Para qué |
+| --- | --- | --- |
+| `harness` | `claude` (defecto) o `codex` | qué CLI se instala y qué clave se exige |
+| `max_cases` | 2 por defecto, un dígito 1-9 (se valida en el paso) | limita cuántos casos corren |
+| `--timeout` | 300000 ms | un modelo lento no muere al timeout por defecto de 180 s |
+| `timeout-minutes` | 30 | techo del job completo |
+| `concurrency` | `agent-eval`, sin cancelación | una ejecución de pago a la vez, nunca se cancela a mitad |
+
+**Coste.** Cada caso es un turno completo de agente con las skills instaladas:
+el orden de magnitud es decenas de miles de tokens de entrada más unos miles de
+salida. Con precios de modelo frontier (~$3/M entrada, ~$15/M salida) sale
+**~$0.1-0.5 por caso**, es decir **< $1 por ejecución de 2 casos** y unas decenas
+de dólares al año con la semanal. Es una estimación, no una factura: el precio
+real depende del modelo configurado en el harness y de cuánto se alargue la
+respuesta. Mira el gasto en la cuenta antes de subir `max_cases`.
+
+**Artefactos.** `reports/latest/agent-eval.json` se sube siempre como artifact
+`agent-eval-report` (14 días), incluso si la ejecución falla; `--json` además
+imprime el informe en el log. El artifact contiene por caso el estado, el
+timeout, la duración, el scoring y los primeros 4000 caracteres de la respuesta.
+
+**Honestidad sobre los resultados.** Los resultados dependen del modelo y no son
+un bit: el mismo caso puede pasar en una ejecución y fallar en otra. Dato local
+medido (harness `claude`, 1 caso, timeout por defecto de 180 s): **FAIL por
+timeout a los 181 s**. Por eso el workflow usa `--timeout 300000` y por eso un
+job rojo aquí es señal para revisar el log y el artifact, no una prueba de que
+las skills estén mal. Un harness ausente o sin invocación no interactiva
+descubrible es un *skip*, no un fallo.
+
 ## Cómo corre un caso
 
 1. Se resuelve el harness del caso (ver arriba).

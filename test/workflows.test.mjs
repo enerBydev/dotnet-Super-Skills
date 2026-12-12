@@ -188,3 +188,67 @@ test('publish-npm: OIDC only, bound to the trusted-publisher workflow', () => {
   assert.match(publish.run, /npm stage publish/);
   assert.ok(doc.concurrency, 'publishes must be serialized');
 });
+
+test('workflows: agent-eval is manual/weekly, credential-gated and cost-capped', () => {
+  const raw = readFileSync(workflowPath('agent-eval.yml'), 'utf8');
+  const doc = loadWorkflow('agent-eval.yml');
+
+  // Triggers: manual with a harness choice and a case cap, plus a weekly schedule.
+  const dispatch = doc.on.workflow_dispatch;
+  assert.ok(dispatch, 'agent-eval must be dispatchable');
+  assert.deepEqual(dispatch.inputs.harness.options, ['claude', 'codex']);
+  assert.equal(dispatch.inputs.harness.default, 'claude');
+  assert.equal(String(dispatch.inputs.max_cases.default), '2', 'default run is capped at 2 cases');
+  assert.ok(Array.isArray(doc.on.schedule) && doc.on.schedule.length > 0, 'agent-eval must run on a schedule');
+  assert.equal(typeof doc.on.schedule[0].cron, 'string');
+
+  // Least privilege: no write scope anywhere in the document.
+  walk(doc, (key, value) => {
+    if (key !== 'permissions' || !value || typeof value !== 'object') return;
+    for (const [scope, level] of Object.entries(value)) {
+      assert.notEqual(level, 'write', `agent-eval must not request ${scope}: write`);
+    }
+  });
+  assert.equal(doc.permissions.contents, 'read');
+
+  // One serialized run at a time, bounded duration.
+  assert.equal(doc.concurrency.group, 'agent-eval');
+  assert.equal(doc.concurrency['cancel-in-progress'], false, 'a paid run must not be silently cancelled');
+  assert.equal(doc.jobs['agent-eval']['timeout-minutes'], 30);
+
+  // Cost caps on the command itself.
+  const steps = doc.jobs['agent-eval'].steps;
+  const run = steps.find((step) => String(step.run ?? '').includes('tools/cli.mjs agent-eval'));
+  assert.ok(run, 'a step must run the agent-eval command');
+  assert.match(run.run, /--max-cases "\$MAX_CASES"/, 'the case cap comes from the input');
+  assert.match(run.run, /--timeout 300000/, 'the per-case timeout must be raised for slow models');
+  assert.match(run.run, /--json/, 'the summary is printed and uploaded');
+
+  // Keys are wired from secrets at job level, never inside if: (GitHub forbids it).
+  const env = doc.jobs['agent-eval'].env;
+  assert.match(String(env.ANTHROPIC_API_KEY), /secrets\.ANTHROPIC_API_KEY/);
+  assert.match(String(env.OPENAI_API_KEY), /secrets\.OPENAI_API_KEY/);
+  for (const step of steps) {
+    assert.ok(!String(step.if ?? '').includes('secrets.'), 'secrets are not allowed in if:');
+  }
+
+  // No hardcoded credential: every *_API_KEY assignment is a secret reference.
+  const keyLines = raw.split('\n').filter((line) => /_API_KEY:/.test(line));
+  assert.ok(keyLines.length > 0, 'the job must wire the keys from secrets');
+  for (const line of keyLines) {
+    assert.match(line, /_API_KEY:\s*\$\{\{\s*secrets\.[A-Z0-9_]+\s*\}\}$/, `hardcoded credential: ${line.trim()}`);
+  }
+  assert.ok(!/sk-[A-Za-z0-9]/.test(raw), 'no literal API key may appear in the workflow');
+
+  // The harness packages installed are the real npm ones.
+  const install = steps.find((step) => String(step.run ?? '').includes('npm install -g'));
+  assert.ok(install, 'a step installs the harness');
+  assert.match(install.run, /@anthropic-ai\/claude-code/);
+  assert.match(install.run, /@openai\/codex/);
+
+  // The report is uploaded even when the run fails.
+  const upload = steps.find((step) => String(step.uses ?? '').startsWith('actions/upload-artifact@'));
+  assert.ok(upload, 'the report must be uploaded');
+  assert.equal(upload.if, 'always()');
+  assert.equal(upload.with.path, 'reports/latest/agent-eval.json');
+});
