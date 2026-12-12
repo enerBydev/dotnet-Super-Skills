@@ -1,0 +1,92 @@
+name: agent-eval
+
+# Real agent evals are opt-in: they cost money and need a harness API key.
+# Package names verified against npm: @anthropic-ai/claude-code, @openai/codex.
+# Without the matching secret the job skips with a notice instead of failing:
+# enable it with `gh secret set ANTHROPIC_API_KEY` (or OPENAI_API_KEY).
+
+on:
+  workflow_dispatch:
+    inputs:
+      harness:
+        description: Agent harness to run
+        type: choice
+        options: [claude, codex]
+        default: claude
+      max_cases:
+        description: Maximum eval cases (cost cap, single digit 1-9)
+        type: string
+        default: "2"
+  schedule:
+    - cron: "0 5 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-eval
+  cancel-in-progress: false
+
+jobs:
+  agent-eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HARNESS: ${{ inputs.harness || 'claude' }}
+      MAX_CASES: ${{ inputs.max_cases || '2' }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      # GitHub cannot read secrets inside `if:`, so the key check runs once
+      # here and every paid step is gated on its output.
+      - name: Check credentials
+        id: creds
+        run: |
+          case "$HARNESS" in
+            claude) key="$ANTHROPIC_API_KEY" ;;
+            codex) key="$OPENAI_API_KEY" ;;
+            *) echo "::error::unknown harness '$HARNESS'"; exit 1 ;;
+          esac
+          if [ -z "$key" ]; then
+            echo "::notice::Skipping agent evals: no API key secret for harness '$HARNESS'. Add it with: gh secret set ANTHROPIC_API_KEY (or OPENAI_API_KEY for codex)."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.creds.outputs.enabled == 'true'
+        with:
+          submodules: false
+
+      - uses: actions/setup-node@v4
+        if: steps.creds.outputs.enabled == 'true'
+        with:
+          node-version: 22
+
+      - name: Install harness
+        if: steps.creds.outputs.enabled == 'true'
+        run: |
+          if [ "$HARNESS" = "claude" ]; then
+            npm install -g @anthropic-ai/claude-code
+          else
+            npm install -g @openai/codex
+          fi
+
+      - name: Run agent evals
+        if: steps.creds.outputs.enabled == 'true'
+        run: |
+          case "$MAX_CASES" in
+            [1-9]) ;;
+            *) echo "::error::max_cases must be a single digit 1-9, got '$MAX_CASES'"; exit 1 ;;
+          esac
+          node tools/cli.mjs agent-eval --harness "$HARNESS" --max-cases "$MAX_CASES" --timeout 300000 --json
+
+      - name: Upload agent-eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-eval-report
+          path: reports/latest/agent-eval.json
+          if-no-files-found: ignore
+          retention-days: 14
