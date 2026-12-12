@@ -228,10 +228,43 @@ prune() {
   done
 }
 
+# resolve_path <path> [links]: print path with symlinks resolved, like
+# `realpath -m` (which is GNU-only: BSD/macOS realpath has no -m, and older
+# macOS has no realpath at all). Pure bash, so it also works on macOS bash 3.2.
+# Missing components are kept lexically (that is what -m means), and a symlink
+# is followed before `..` is applied to the result, exactly like realpath.
+# Symlink policy: every existing component is resolved; a loop is cut after
+# 40 hops and the remaining path is kept as-is (realpath gives up the same way).
+resolve_path() {
+  local path="$1" links="${2:-0}" resolved todo part next target
+  if [[ "$path" == /* ]]; then resolved="/"; else resolved="$(pwd -P)"; fi
+  todo="${path#/}"
+  while [[ -n "$todo" ]]; do
+    part="${todo%%/*}"
+    if [[ "$todo" == */* ]]; then todo="${todo#*/}"; else todo=""; fi
+    if [[ -z "$part" || "$part" == "." ]]; then continue; fi
+    if [[ "$part" == ".." ]]; then
+      resolved="${resolved%/*}"
+      [[ -n "$resolved" ]] || resolved="/"
+      continue
+    fi
+    next="${resolved%/}/$part"
+    if [[ -L "$next" && "$links" -lt 40 ]]; then
+      target="$(readlink "$next")"
+      if [[ "$target" != /* ]]; then target="${resolved%/}/$target"; fi
+      resolved="$(resolve_path "$target${todo:+/$todo}" $((links + 1)))"
+      todo=""
+      continue
+    fi
+    resolved="$next"
+  done
+  printf '%s\n' "${resolved:-/}"
+}
+
 # remove_manifest <root>: delete only what the manifest lists as ours.
 # Entries are validated first: relative, no `..`, resolving inside BASE_DIR
-# (realpath), and inside an allowed prefix. A tampered manifest cannot make
-# uninstall delete anything outside the managed locations.
+# (symlinks resolved), and inside an allowed prefix. A tampered manifest
+# cannot make uninstall delete anything outside the managed locations.
 # Never writes: it only removes the owner/pending scratch files of earlier runs
 # and prunes the root when it ends empty.
 remove_manifest() {
@@ -244,7 +277,7 @@ remove_manifest() {
     fi
     return 0
   fi
-  real_base="$(realpath -m -- "$BASE_DIR")"
+  real_base="$(resolve_path "$BASE_DIR")"
   entries="$(node - "$manifest" <<'NODE'
 const { readFileSync } = require('node:fs');
 const data = JSON.parse(readFileSync(process.argv[2], 'utf8'));
@@ -279,7 +312,7 @@ NODE
       REPORTED+=("ignored unsafe manifest entry: $file")
       continue
     fi
-    real_file="$(realpath -m -- "$candidate")"
+    real_file="$(resolve_path "$candidate")"
     if [[ "$real_file" != "$real_base/"* ]]; then
       REPORTED+=("ignored unsafe manifest entry: $file")
       continue

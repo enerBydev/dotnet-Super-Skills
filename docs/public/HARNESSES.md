@@ -117,7 +117,7 @@ the leftovers of earlier runs and prunes a managed root that ends empty.
 
 Manifest entries are validated before anything is deleted: no absolute path,
 no `..` segment, the resolved path must stay inside the manifest base
-(`realpath`), and inside the locations the harness manages (matched on segment
+(resolución de symlinks portable, sin `realpath -m`), and inside the locations the harness manages (matched on segment
 boundaries, so `GEMINI.md.orig` is not `GEMINI.md`). Invalid entries are
 reported and ignored, and a manifest with an unsupported `tool`/`version` is
 left in place untouched. A marked `AGENTS.md` block is removed only when both
