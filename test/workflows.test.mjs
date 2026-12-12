@@ -168,3 +168,23 @@ test('dependabot: github-actions ecosystem is updated weekly', () => {
   assert.ok(update, 'dependabot must watch github-actions');
   assert.equal(update.schedule.interval, 'weekly');
 });
+
+test('publish-npm: OIDC only, bound to the trusted-publisher workflow', () => {
+  const doc = parseYaml(readFileSync(join(REPO_ROOT, '.github/workflows/publish-npm.yml'), 'utf8'));
+  assert.equal(doc.name, 'publish-npm');
+  assert.equal(doc.permissions['id-token'], 'write', 'Trusted Publishing needs id-token: write');
+  assert.equal(doc.permissions.contents, 'read');
+  const raw = readFileSync(join(REPO_ROOT, '.github/workflows/publish-npm.yml'), 'utf8');
+  const configOnly = raw
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('#'))
+    .join('\n');
+  assert.ok(!/NODE_AUTH_TOKEN/.test(configOnly), 'a token would bypass Trusted Publishing');
+  assert.ok(!/registry-url/.test(configOnly), 'setup-node registry-url writes a token auth line');
+  const steps = doc.jobs.publish.steps;
+  const publish = steps.find((step) => String(step.name).includes('Publish via OIDC'));
+  assert.ok(publish, 'a publish step is required');
+  assert.match(publish.run, /npm publish/);
+  assert.match(publish.run, /npm stage publish/);
+  assert.ok(doc.concurrency, 'publishes must be serialized');
+});

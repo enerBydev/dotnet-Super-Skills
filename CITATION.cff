@@ -3,8 +3,8 @@ message: "If you use these skills, cite them as described below."
 title: dotnet-Super-Skills
 abstract: Universal, self-updating .NET knowledge skills for AI coding agents, with a verifiable knowledge pipeline.
 type: software
-version: 0.3.0
-date-released: "2026-12-11"
+version: 0.3.1
+date-released: "2026-12-12"
 authors:
   - family-names: enerBydev
     name: enerBydev

@@ -1,0 +1,94 @@
+name: publish-npm
+
+# Publishes to npm through OIDC Trusted Publishing: no npm token or 2FA secret
+# is stored. The npm Trusted Publisher is bound to THIS workflow filename
+# (publish-npm.yml), so do not rename it without recreating the connection.
+#
+# Releases created by release.yml with GITHUB_TOKEN do not emit downstream
+# workflow events, so after a release publish it with workflow_dispatch (or
+# approve a staged publish).
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "stage validates OIDC without going live; publish makes the version public"
+        type: choice
+        options: [publish, stage]
+        default: publish
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Node 22 ships npm 10; Trusted Publishing needs npm >= 11.5.1.
+      - name: Ensure npm supports Trusted Publishing
+        run: |
+          npm install -g npm@latest
+          npm --version
+
+      - name: Guard version against the release tag
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          if [ "${{ github.event_name }}" = "release" ]; then
+            tag="${{ github.event.release.tag_name }}"
+            if [ "$tag" != "v${version}" ]; then
+              echo "::error::release tag ${tag} does not match package version v${version}"
+              exit 1
+            fi
+          fi
+          echo "publishing dotnet-super-skills@${version}"
+
+      - name: Skip when the version is already published
+        id: check
+        run: |
+          if npm view "dotnet-super-skills@${VERSION}" version >/dev/null 2>&1; then
+            echo "dotnet-super-skills@${VERSION} already exists on npm; nothing to do"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # No NODE_AUTH_TOKEN / registry-url on purpose: npm performs the OIDC
+      # exchange itself and a token would bypass Trusted Publishing.
+      - name: Publish via OIDC
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          mode="${{ github.event.inputs.mode || 'publish' }}"
+          if [ "$mode" = "stage" ]; then
+            npm stage publish
+          else
+            npm publish
+          fi
+
+      - name: Verify the version is on the registry
+        if: steps.check.outputs.skip != 'true' && (github.event.inputs.mode || 'publish') == 'publish'
+        run: |
+          for attempt in $(seq 1 12); do
+            published="$(npm view dotnet-super-skills@${VERSION} version 2>/dev/null || true)"
+            if [ "$published" = "${VERSION}" ]; then
+              echo "verified dotnet-super-skills@${VERSION}"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::dotnet-super-skills@${VERSION} not visible on npm after ~2 minutes"
+          exit 1

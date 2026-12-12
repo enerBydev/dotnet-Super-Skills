@@ -12,6 +12,7 @@ Las rutas terminadas en `/` son directorios especiales (p. ej. submódulos).
 | Archivo | Propósito | Razón de existir | Validación / test |
 | --- | --- | --- | --- |
 | `.github/workflows/refresh.yml` | refresca fuentes semanalmente, abre PR si hay docs drift y abre un issue `ops` deduplicado si el job falla | mantiene la base viva sin intervención y avisa de fallos | `test/workflows.test.mjs` |
+| `.github/workflows/publish-npm.yml` | publica en npm con OIDC Trusted Publishing (sin tokens), guard de versión, idempotencia y verificación | cierra el ciclo de publicación de forma segura y reproducible | `test/workflows.test.mjs` |
 | `.github/workflows/release.yml` | empaqueta, genera SBOM CycloneDX, construye el bundle offline firmado y publica un release al crear un tag | distribución versionada con inventario de dependencias | `gh workflow view release` |
 | `.github/workflows/validate.yml` | corre tests, validación, evals, adaptadores y auditoría en cada push/PR, genera el dashboard y sube dashboard + reports | impide merges roto y publica evidencia operativa | `test/workflows.test.mjs` |
 | `.github/workflows/codeql.yml` | analiza el tooling JavaScript con CodeQL en push/PR a main y semanalmente | detecta vulnerabilidades estáticas con permisos mínimos | `gh workflow view codeql` tras el push |

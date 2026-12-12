@@ -12,14 +12,35 @@ El paquete `dotnet-super-skills` incluye `skills/`, `shared/`, `tools/`, `mcp/`,
 en `scripts/` y no en `bin/` porque claude.ai rechaza un plugin con archivos en
 `bin/`; npm `bin` puede apuntar a cualquier ruta.
 
-Publicar **solo lo puede hacer el dueño** con su token de npm; nadie más
-necesita credenciales:
+Publicar lo hace el dueño, o CI sin credenciales mediante **Trusted
+Publishing** (OIDC):
 
 ```bash
-npm login                                  # una vez, en la máquina del dueño
+npm login                                  # solo si publicas a mano
 npm test && node tools/cli.mjs pipeline     # gates antes de publicar
 npm pack --dry-run                          # revisa el contenido del tarball
 npm publish                                # usa publishConfig.access=public
+```
+
+### Trusted Publishing (OIDC, recomendado)
+
+El Trusted Publisher de npm está vinculado al repo
+`enerBydev/dotnet-Super-Skills` y al workflow **`.github/workflows/publish-npm.yml`**
+(nombre exacto: si se renombra, hay que borrar y recrear la conexión en
+npmjs.com → Settings → Trusted Publisher). Con él, CI pública sin token ni 2FA:
+
+- `workflow_dispatch` con `mode=publish` (o `mode=stage` para validar OIDC sin
+  publicar; `npm stage approve` lo publica después).
+- También se dispara con `release: published`, pero un release creado por
+  `release.yml` con `GITHUB_TOKEN` no emite eventos a otros workflows: tras un
+  release, despacha `publish-npm` a mano.
+- Requisitos que ya cumple el workflow: `permissions: id-token: write`, npm
+  >= 11.5.1 (Node 22 trae npm 10, el workflow actualiza npm), sin
+  `NODE_AUTH_TOKEN` ni `registry-url`, runner de GitHub.
+
+```bash
+gh workflow run publish-npm.yml -R enerBydev/dotnet-Super-Skills --ref main -f mode=publish
+gh run watch $(gh run list -R enerBydev/dotnet-Super-Skills --workflow publish-npm --limit 1 --json databaseId --jq '.[0].databaseId') -R enerBydev/dotnet-Super-Skills --exit-status
 ```
 
 Comprobar y probar lo publicado:

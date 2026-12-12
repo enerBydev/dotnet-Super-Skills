@@ -1,6 +1,6 @@
 {
   "name": "dotnet-super-skills",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "description": "Universal, self-updating .NET knowledge skills for AI coding agents (OpenCode, Claude Code, Codex, Cursor).",
   "engines": {

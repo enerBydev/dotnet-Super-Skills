@@ -5,6 +5,13 @@ semántico.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-12
+
+### Added
+
+- Workflow `publish-npm.yml`: publica en npm con OIDC Trusted Publishing (sin
+  tokens), con guard de versión, idempotencia y verificación en el registro.
+
 ## [0.3.0] - 2026-12-11
 
 ### Added
