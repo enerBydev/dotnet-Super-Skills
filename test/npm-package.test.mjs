@@ -33,8 +33,17 @@ function sandboxRepo() {
   return sandbox;
 }
 
-// bash is required by install.sh, which the launcher delegates to; Windows only has it with Git Bash/WSL.
+// The launcher delegates install/upgrade to install.sh, a POSIX bash script:
+// the native Windows leg is not covered (Windows support is WSL or Git Bash).
+const WIN32_SKIP =
+  'install.sh is POSIX; Windows support is via WSL or Git Bash and is not covered by the native Windows CI leg';
 const HAS_BASH = spawnSync('bash', ['--version'], { encoding: 'utf8' }).status === 0;
+const BASH_SKIP =
+  process.platform === 'win32'
+    ? WIN32_SKIP
+    : HAS_BASH
+      ? false
+      : 'bash is not available on this platform (install.sh is a bash script)';
 const LAUNCHER = join(REPO_ROOT, 'scripts', 'dotnet-super-skills.mjs');
 
 test('package: metadata is installable (bin, files, prepack, public access)', () => {
@@ -154,7 +163,7 @@ test('launcher: --global says codex/cursor have no global target instead of igno
   assert.match(uninstall.stdout, /cursor\s+no global target exists/);
 });
 
-test('launcher: install and uninstall round-trip in a sandbox', { skip: HAS_BASH ? false : 'bash is not available on this platform (install.sh is a bash script)' }, () => {
+test('launcher: install and uninstall round-trip in a sandbox', { skip: BASH_SKIP }, () => {
   const sandbox = sandboxRepo();
   const launcher = join(sandbox, 'scripts', 'dotnet-super-skills.mjs');
   const target = join(sandbox, 'target');
@@ -172,7 +181,7 @@ test('launcher: install and uninstall round-trip in a sandbox', { skip: HAS_BASH
   assert.match(run('uninstall', '--harness', 'opencode', '--project', target).stdout, /nothing to uninstall/);
 });
 
-test('launcher: uninstall keeps a user skill that shares a name with a packaged one', { skip: HAS_BASH ? false : 'bash is not available on this platform (install.sh is a bash script)' }, () => {
+test('launcher: uninstall keeps a user skill that shares a name with a packaged one', { skip: BASH_SKIP }, () => {
   const sandbox = sandboxRepo();
   const launcher = join(sandbox, 'scripts', 'dotnet-super-skills.mjs');
   const target = join(sandbox, 'target');

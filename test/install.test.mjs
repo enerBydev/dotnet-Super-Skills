@@ -28,9 +28,16 @@ function sandboxRepo() {
   return sandbox;
 }
 
-// bash is required by install.sh; Windows only has it when Git Bash/WSL is installed.
+// install.sh is a POSIX bash script: the native Windows leg runs without it.
+const WIN32_SKIP =
+  'install.sh is POSIX; Windows support is via WSL or Git Bash and is not covered by the native Windows CI leg';
 const HAS_BASH = spawnSync('bash', ['--version'], { encoding: 'utf8' }).status === 0;
-const skip = HAS_BASH ? false : 'bash is not available on this platform (install.sh is a bash script)';
+const skip =
+  process.platform === 'win32'
+    ? WIN32_SKIP
+    : HAS_BASH
+      ? false
+      : 'bash is not available on this platform (install.sh is a bash script)';
 
 function runInstall(script, args, cwd, env = {}) {
   const merged = { ...process.env, ...env };
