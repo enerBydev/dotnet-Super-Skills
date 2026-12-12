@@ -21,6 +21,10 @@ function fakePath(names = ['opencode']) {
   return bin;
 }
 
+// The fake harness CLIs are POSIX shell scripts with a shebang (`#!/bin/sh`):
+// Windows cannot spawn them and PATH resolution returns mismatched paths.
+const POSIX_FAKE = process.platform === 'win32' ? 'fake harnesses are POSIX shell scripts' : false;
+
 /** Sandbox repo with the pieces install.sh and the command need. */
 function sandboxRepo() {
   const root = tempDir('agent-eval-');
@@ -40,7 +44,7 @@ test('agent-runner: a missing CLI is skipped, never an error', () => {
   assert.equal(result.status, null);
 });
 
-test('agent-runner: discovery reads real --help output instead of assuming flags', () => {
+test('agent-runner: discovery reads real --help output instead of assuming flags', { skip: POSIX_FAKE }, () => {
   const bin = fakePath();
   const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
   const found = discoverInvocation('opencode', { env });
@@ -49,14 +53,14 @@ test('agent-runner: discovery reads real --help output instead of assuming flags
   assert.equal(found.reason, null);
 });
 
-test('agent-runner: a flag absent from --help is not passed', () => {
+test('agent-runner: a flag absent from --help is not passed', { skip: POSIX_FAKE }, () => {
   const bin = fakePath();
   const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, FAKE_HARNESS_HELP: 'DESCRIPTION\n  Run without auto approval\n' };
   const found = discoverInvocation('opencode', { env });
   assert.deepEqual(found.args, ['run']);
 });
 
-test('agent-runner: runs a prompt in cwd and returns output and status', () => {
+test('agent-runner: runs a prompt in cwd and returns output and status', { skip: POSIX_FAKE }, () => {
   const bin = fakePath();
   const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
   const cwd = tempDir('fake-cwd-');
@@ -68,7 +72,7 @@ test('agent-runner: runs a prompt in cwd and returns output and status', () => {
   assert.equal(readFileSync(join(cwd, 'fake-harness-ran.txt'), 'utf8'), 'run IOptionsMonitor lifetime?');
 });
 
-test('agent-runner: a failing harness exits non-zero, it is not skipped', () => {
+test('agent-runner: a failing harness exits non-zero, it is not skipped', { skip: POSIX_FAKE }, () => {
   const bin = fakePath();
   const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
   const result = runAgent({ harness: 'opencode', prompt: 'FAIL_EXIT please', cwd: tempDir(), env, timeout: 30000 });
@@ -77,7 +81,7 @@ test('agent-runner: a failing harness exits non-zero, it is not skipped', () => 
   assert.match(result.stderr, /intentional failure/);
 });
 
-test('agent-runner: timeout is reported, not crashed', () => {
+test('agent-runner: timeout is reported, not crashed', { skip: POSIX_FAKE }, () => {
   const bin = fakePath();
   const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, FAKE_HARNESS_SLEEP: '5000' };
   const result = runAgent({ harness: 'opencode', prompt: 'slow', cwd: tempDir(), env, timeout: 300 });
@@ -86,7 +90,7 @@ test('agent-runner: timeout is reported, not crashed', () => {
   assert.equal(result.status, null);
 });
 
-test('agent-runner: an explicit harness forces execution instead of falling back', () => {
+test('agent-runner: an explicit harness forces execution instead of falling back', { skip: POSIX_FAKE }, () => {
   const bin = fakePath(['opencode', 'claude']);
   const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
   const forced = runAgent({ harness: 'claude', prompt: 'hi', cwd: tempDir(), env, timeout: 30000 });
@@ -97,7 +101,7 @@ test('agent-runner: an explicit harness forces execution instead of falling back
   assert.equal(any.harness, 'opencode');
 });
 
-test('agent-eval: harness resolution is one decision per case', () => {
+test('agent-eval: harness resolution is one decision per case', { skip: POSIX_FAKE }, () => {
   // Only the fake CLIs are visible: a real claude/codex installed on the
   // machine must not leak into the test.
   const bin = fakePath(['opencode', 'codex']);
@@ -174,7 +178,7 @@ test('agent-eval: scoring is case-insensitive and checks skill and forbidden tex
   assert.deepEqual(forbidden.forbidden, ['scoped is correct']);
 });
 
-test('agent-eval: end to end with a fake harness writes the report and metrics', async () => {
+test('agent-eval: end to end with a fake harness writes the report and metrics', { skip: POSIX_FAKE }, async () => {
   const root = sandboxRepo();
   write(
     root,
@@ -215,7 +219,7 @@ test('agent-eval: end to end with a fake harness writes the report and metrics',
   }
 });
 
-test('agent-eval: --harness forces both the installed adapter and the harness that runs', async () => {
+test('agent-eval: --harness forces both the installed adapter and the harness that runs', { skip: POSIX_FAKE }, async () => {
   const root = sandboxRepo();
   // harness: any so the explicit --harness decides; a pinned case stays pinned.
   write(root, 'evals/agent/fake.yaml', ['cases:', '  - id: forced', '    harness: any', '    prompt: "hello"', '    must_include: [singleton]'].join('\n'));
@@ -241,7 +245,7 @@ test('agent-eval: --harness forces both the installed adapter and the harness th
   }
 });
 
-test('agent-eval: unavailable harness skips the case and does not fail', async () => {
+test('agent-eval: unavailable harness skips the case and does not fail', { skip: POSIX_FAKE }, async () => {
   const root = sandboxRepo();
   write(root, 'evals/agent/skip.yaml', ['cases:', '  - id: skipped', '    harness: claude', '    prompt: "hello"', '    must_include: [x]'].join('\n'));
   // A `claude` that cannot even print --help: resolution must skip, not guess.
