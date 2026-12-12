@@ -3,6 +3,14 @@
   "version": "0.3.1",
   "type": "module",
   "description": "Universal, self-updating .NET knowledge skills for AI coding agents (OpenCode, Claude Code, Codex, Cursor).",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/enerBydev/dotnet-Super-Skills.git"
+  },
+  "homepage": "https://github.com/enerBydev/dotnet-Super-Skills#readme",
+  "bugs": {
+    "url": "https://github.com/enerBydev/dotnet-Super-Skills/issues"
+  },
   "engines": {
     "node": ">=20"
   },
